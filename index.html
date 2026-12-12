@@ -37,6 +37,49 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
 #attack{width:76px;height:76px;background:linear-gradient(145deg,#b88b45,#75502b);font-size:15px}
 #message{position:absolute;top:105px;left:50%;transform:translateX(-50%);background:#101b2bcc;padding:10px 16px;border-radius:12px;font-size:12px;white-space:nowrap}
 #hint{position:absolute;bottom:178px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap}
+  
+/* RPG STATUS WINDOW */
+#statusBtn{
+  position:absolute;top:95px;left:16px;
+  pointer-events:auto;
+  background:#182e48dd;color:white;
+  border:1px solid #d4b36a;
+  padding:9px 14px;border-radius:10px;
+}
+#statusPanel{
+  display:none;
+  position:absolute;
+  top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:min(340px,88vw);
+  background:#12243bf2;
+  border:1px solid #d5b66c;
+  border-radius:16px;
+  padding:18px;
+  pointer-events:auto;
+  box-shadow:0 8px 35px #0009;
+}
+#statusPanel h2{
+  text-align:center;color:#e8c879;
+  margin:0 0 14px;
+}
+.statRow{
+  display:flex;justify-content:space-between;
+  align-items:center;
+  padding:9px 4px;
+  border-bottom:1px solid #ffffff22;
+  font-size:14px;
+}
+.statRow button{
+  background:#b18a46;color:white;
+  border:0;border-radius:7px;
+  padding:5px 12px;font-weight:bold;
+}
+#closeStatus{
+  width:100%;margin-top:14px;
+  background:#70512e;color:white;
+  padding:10px;border:0;border-radius:8px;
+}
 </style>
 </head>
 <body>
@@ -49,6 +92,17 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
     HP 100 / 100
   </div>
   <div id="level">始まりの島</div>
+  
+<button id="statusBtn">STATUS</button>
+
+<div id="statusPanel">
+  <h2>CHARACTER STATUS</h2>
+  <div id="levelInfo"></div>
+  <div id="expInfo"></div>
+  <div id="pointInfo"></div>
+  <div id="statList"></div>
+  <button id="closeStatus">CLOSE</button>
+</div>
   <div id="message">神々に抗う冒険が始まる。</div>
   <div id="hint">左：移動　画面右側：カメラ操作</div>
   <div id="joystick"><div id="stick"></div></div>
@@ -243,6 +297,164 @@ for(const x of [-.25,.25]){
 monster.position.set(5,1.1,-4);
 scene.add(monster);
 
+
+// ==============================
+// PROJECT DIVINITY RPG SYSTEM
+// ==============================
+
+const character = {
+  level: 1,
+  exp: 0,
+  nextExp: 100,
+  points: 0,
+  stats: {
+    POW: 5,
+    INT: 5,
+    SPD: 5,
+    VIT: 5,
+    LUC: 5,
+    DEX: 5
+  },
+  hp: 100,
+  maxHp: 100
+};
+
+let monsterHP = 50;
+const monsterMaxHP = 50;
+
+const statInfo = {
+  POW: "物理攻撃力",
+  INT: "魔法攻撃力",
+  SPD: "攻撃速度",
+  VIT: "HP・防御力",
+  LUC: "クリティカル",
+  DEX: "命中・遠距離"
+};
+
+function updateRPGUI(){
+  document.getElementById("status").innerHTML =
+    `冒険者 Lv.${character.level}
+    <div id="hp"><div id="hpbar"></div></div>
+    HP ${character.hp} / ${character.maxHp}`;
+
+  document.getElementById("hpbar").style.width =
+    (character.hp / character.maxHp * 100) + "%";
+
+  document.getElementById("levelInfo").textContent =
+    "LEVEL : " + character.level;
+
+  document.getElementById("expInfo").textContent =
+    "EXP : " + character.exp + " / " + character.nextExp;
+
+  document.getElementById("pointInfo").textContent =
+    "未使用ポイント : " + character.points;
+
+  const list = document.getElementById("statList");
+  list.innerHTML = "";
+
+  for(const key of Object.keys(character.stats)){
+    const row = document.createElement("div");
+    row.className = "statRow";
+
+    const name = document.createElement("span");
+    name.textContent =
+      key + " : " + character.stats[key];
+
+    const button = document.createElement("button");
+    button.textContent = "+";
+    button.disabled = character.points <= 0;
+
+    button.onclick = () => {
+      if(character.points <= 0) return;
+
+      character.stats[key]++;
+      character.points--;
+
+      if(key === "VIT"){
+        character.maxHp += 10;
+        character.hp += 10;
+      }
+
+      updateRPGUI();
+    };
+
+    row.append(name,button);
+    list.appendChild(row);
+  }
+}
+
+document.getElementById("statusBtn").onclick = () => {
+  document.getElementById("statusPanel").style.display = "block";
+};
+
+document.getElementById("closeStatus").onclick = () => {
+  document.getElementById("statusPanel").style.display = "none";
+};
+
+function gainEXP(amount){
+  character.exp += amount;
+
+  while(character.exp >= character.nextExp &&
+        character.level < 150){
+
+    character.exp -= character.nextExp;
+    character.level++;
+    character.points += 3;
+    character.nextExp =
+      Math.floor(character.nextExp * 1.25);
+
+    character.maxHp += 20;
+    character.hp = character.maxHp;
+
+    document.getElementById("message").textContent =
+      "LEVEL UP! Lv." + character.level;
+  }
+
+  if(character.level >= 150){
+    character.exp = Math.min(
+      character.exp,character.nextExp
+    );
+  }
+
+  updateRPGUI();
+}
+
+function defeatMonster(){
+  monsterHP = monsterMaxHP;
+  monster.visible = false;
+
+  gainEXP(50);
+
+  document.getElementById("message").textContent =
+    "スライム討伐！ EXP +50";
+
+  setTimeout(()=>{
+    monster.position.set(
+      Math.random()*12-6,
+      1.1,
+      Math.random()*-12-3
+    );
+    monster.visible = true;
+  },3000);
+}
+
+function damageMonster(){
+  if(!monster.visible) return;
+
+  const damage = 5 + character.stats.POW * 2;
+  monsterHP -= damage;
+
+  document.getElementById("message").textContent =
+    "ダメージ！ " + damage +
+    " / 敵HP " + Math.max(0,monsterHP);
+
+  if(monsterHP <= 0){
+    defeatMonster();
+  }
+}
+
+updateRPGUI();
+  
 // CAMERA
 let cameraAngle=0;
 let cameraPitch=.35;
@@ -323,20 +535,29 @@ document.getElementById("jump").addEventListener("pointerdown",()=>{
 });
 
 // ATTACK
+
+// ATTACK
 let attacking=0;
+
 document.getElementById("attack").addEventListener("pointerdown",()=>{
   attacking=.35;
+
   const d=player.position.distanceTo(monster.position);
-  if(d<3.5){
+
+  if(d<3.5 && monster.visible){
     monster.scale.setScalar(.65);
+
     setTimeout(()=>{
-      monster.scale.setScalar(1);
+      if(monster.visible) monster.scale.setScalar(1);
     },180);
-    document.getElementById("message").textContent="スライムに攻撃した！";
+
+    damageMonster();
   }else{
-    document.getElementById("message").textContent="敵が遠すぎる！";
+    document.getElementById("message").textContent =
+      "敵が近くにいない！";
   }
 });
+
 
 // GAME LOOP
 const clock=new THREE.Clock();
