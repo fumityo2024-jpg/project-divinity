@@ -157,6 +157,29 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
   font-size: 10px;
 }
 
+/* DAMAGE POPUP */
+.damagePopup {
+  position: absolute;
+  color: #ff5555;
+  font-size: 24px;
+  font-weight: 900;
+  text-shadow: 2px 2px 4px #000;
+  pointer-events: none;
+  z-index: 30;
+  animation: damageFloat 0.8s ease-out forwards;
+}
+
+@keyframes damageFloat {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -65px) scale(0.8);
+  }
+}
+
 </style>
 </head>
 <body>
@@ -553,6 +576,24 @@ function updateMonsterHPUI(){
 }
 
 
+function showDamagePopup(damage){
+  const popup = document.createElement("div");
+
+  popup.className = "damagePopup";
+  popup.textContent = "-" + damage;
+
+  const game = document.getElementById("game");
+
+  popup.style.left = "50%";
+  popup.style.top = "35%";
+
+  game.appendChild(popup);
+
+  setTimeout(()=>{
+    popup.remove();
+  },800);
+}
+
 function damageMonster(){
   if(!monster.visible) return;
 
@@ -560,6 +601,7 @@ function damageMonster(){
   monsterHP -= damage;
 
   monsterHP = Math.max(0, monsterHP);
+ showDamagePopup(damage); 
 
   updateMonsterHPUI();
 
