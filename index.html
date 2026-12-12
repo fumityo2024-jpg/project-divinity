@@ -226,6 +226,86 @@ html, body {
   border-radius:8px;
 }
 
+/* ===== BLACKSMITH ===== */
+
+#blacksmithBtn{
+  position:absolute;
+  top:195px;
+  left:16px;
+  pointer-events:auto;
+  background:#382b20ee;
+  color:#f5d58a;
+  border:1px solid #d5b66c;
+  padding:9px 14px;
+  border-radius:10px;
+  font-weight:bold;
+}
+
+#blacksmithPanel{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(360px,88vw);
+  max-height:80vh;
+  overflow-y:auto;
+  background:#12243bf5;
+  border:1px solid #d5b66c;
+  border-radius:16px;
+  padding:15px;
+  pointer-events:auto;
+  z-index:110;
+  box-shadow:0 8px 35px #0009;
+}
+
+#blacksmithPanel h2{
+  text-align:center;
+  color:#e8c879;
+  font-size:18px;
+  margin:0 0 14px;
+}
+
+.recipe{
+  background:#ffffff0d;
+  border:1px solid #ffffff25;
+  border-radius:10px;
+  padding:11px;
+  margin-bottom:10px;
+}
+
+.recipeName{
+  color:#f5d58a;
+  font-weight:bold;
+  font-size:14px;
+}
+
+.recipeInfo{
+  color:#ccc;
+  font-size:11px;
+  margin:7px 0;
+}
+
+.recipe button{
+  width:100%;
+  padding:9px;
+  border:0;
+  border-radius:7px;
+  background:#96713a;
+  color:white;
+  font-weight:bold;
+}
+
+#closeBlacksmith{
+  width:100%;
+  padding:9px;
+  border:0;
+  border-radius:8px;
+  background:#70512e;
+  color:white;
+  margin-top:5px;
+}
+
 </style>
 </head>
 
@@ -255,6 +335,14 @@ html, body {
   <button id="statusBtn">STATUS</button>
 
 <button id="inventoryBtn">INVENTORY</button>
+
+<button id="blacksmithBtn">BLACKSMITH</button>
+
+<div id="blacksmithPanel">
+  <h2>BLACKSMITH</h2>
+  <div id="recipeList"></div>
+  <button id="closeBlacksmith">CLOSE</button>
+</div>
 
 <div id="inventoryPanel">
   <h2>ITEM INVENTORY</h2>
@@ -711,6 +799,139 @@ const itemDrops = {
 };
 
 let inventory = [];
+
+// ===== EQUIPMENT SYSTEM =====
+
+const equipment = {
+  weapon: null,
+  armor: null,
+  accessory: null
+};
+
+const recipes = [
+  {
+    id:"sword",
+    name:"アイアンソード",
+    type:"weapon",
+    material:"スライムゼリー",
+    amount:3,
+    bonus:10
+  },
+  {
+    id:"armor",
+    name:"レザーアーマー",
+    type:"armor",
+    material:"ゴブリンの牙",
+    amount:3,
+    bonus:5
+  },
+  {
+    id:"ring",
+    name:"マジックリング",
+    type:"accessory",
+    material:"魔力の結晶",
+    amount:2,
+    bonus:30
+  }
+];
+
+let defense = 0;
+let bonusMaxHP = 0;
+
+function getItemCount(name){
+  return inventory.filter(item=>item.name===name).length;
+}
+
+function craftItem(id){
+  
+// ===== BLACKSMITH UI =====
+
+function updateBlacksmithUI(){
+  const list = document.getElementById("recipeList");
+  if(!list)return;
+
+  list.innerHTML = "";
+
+  recipes.forEach(recipe=>{
+    const owned = getItemCount(recipe.material);
+    const equipped = equipment[recipe.type]?.id===recipe.id;
+
+    const row = document.createElement("div");
+    row.className = "recipe";
+
+    row.innerHTML = `
+      <div class="recipeName">${recipe.name}</div>
+      <div class="recipeInfo">
+        必要素材：${recipe.material} × ${recipe.amount}<br>
+        所持数：${owned}<br>
+        効果：${
+          recipe.type==="weapon" ? "攻撃力 +" :
+          recipe.type==="armor" ? "防御力 +" : "最大HP +"
+        }${recipe.bonus}
+      </div>
+      <button ${owned<recipe.amount || equipped ? "disabled" : ""}>
+        ${equipped ? "装備中" : owned<recipe.amount ? "素材不足" : "作成する"}
+      </button>
+    `;
+
+    row.querySelector("button").addEventListener("click",()=>{
+      craftItem(recipe.id);
+      updateBlacksmithUI();
+    });
+
+    list.appendChild(row);
+  });
+}
+
+document.getElementById("blacksmithBtn").addEventListener("click",()=>{
+  updateBlacksmithUI();
+  document.getElementById("blacksmithPanel").style.display="block";
+});
+
+document.getElementById("closeBlacksmith").addEventListener("click",()=>{
+  document.getElementById("blacksmithPanel").style.display="none";
+});
+
+  const recipe = recipes.find(item=>item.id===id);
+
+  if(!recipe)return;
+
+  if(getItemCount(recipe.material)<recipe.amount){
+    document.getElementById("message").textContent =
+      "素材が足りません！";
+    return;
+  }
+
+  for(let i=0;i<recipe.amount;i++){
+    const index = inventory.findIndex(
+      item=>item.name===recipe.material
+    );
+    inventory.splice(index,1);
+  }
+
+  if(recipe.type==="weapon"){
+    equipment.weapon=recipe;
+  }
+
+  if(recipe.type==="armor"){
+    equipment.armor=recipe;
+    defense=recipe.bonus;
+  }
+
+  if(recipe.type==="accessory"){
+    equipment.accessory=recipe;
+    bonusMaxHP=recipe.bonus;
+    character.maxHp += recipe.bonus;
+    character.hp += recipe.bonus;
+  }
+
+  document.getElementById("message").textContent =
+    recipe.name+"を作成・装備しました！";
+
+  updateInventoryUI();
+  updateRPGUI();
+  updateBlacksmithUI();
+}
 
 function dropMonsterItem(type){
   const drops = itemDrops[type];
