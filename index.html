@@ -431,6 +431,26 @@ const character = {
 let monsterHP = 50;
 const monsterMaxHP = 50;
 
+const monsterTypes = {
+  slime: {
+    name: "スライム",
+    level: 1,
+    maxHP: 50,
+    exp: 50,
+    color: 0x55dd77
+  },
+
+  goblin: {
+    name: "ゴブリン",
+    level: 3,
+    maxHP: 120,
+    exp: 100,
+    color: 0xdd5555
+  }
+};
+
+let currentMonsterType = "slime";
+
 const statInfo = {
   POW: "物理攻撃力",
   INT: "魔法攻撃力",
