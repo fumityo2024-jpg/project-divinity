@@ -180,6 +180,28 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
   }
 }
 
+/* MONSTER SELECT */
+#monsterSelect {
+  position: absolute;
+  top: 27%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 20;
+}
+
+#monsterSelect button {
+  background: #182e48ee;
+  color: white;
+  border: 1px solid #d4b36a;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: bold;
+}
+
 </style>
 </head>
 <body>
@@ -192,6 +214,12 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
   </div>
   <div id="monsterHPText">50 / 50</div>
 </div>
+  
+<div id="monsterSelect">
+  <button id="slimeBtn">スライム</button>
+  <button id="goblinBtn">ゴブリン</button>
+</div>
+
 
 <div id="ui">
   <div id="logo">PROJECT: DIVINITY</div>
@@ -395,6 +423,60 @@ slime.position.y=.65;
 slime.castShadow=true;
 monster.add(slime);
 
+// GOBLIN MODEL
+const goblinGroup = new THREE.Group();
+
+const goblinMat = new THREE.MeshStandardMaterial({
+  color: 0x8dbb45,
+  roughness: 0.8
+});
+
+const goblinBody = new THREE.Mesh(
+  new THREE.BoxGeometry(0.9, 1.1, 0.55),
+  goblinMat
+);
+goblinBody.position.y = 1;
+goblinBody.castShadow = true;
+goblinGroup.add(goblinBody);
+
+// HEAD
+const goblinHead = new THREE.Mesh(
+  new THREE.SphereGeometry(0.48, 16, 16),
+  goblinMat
+);
+goblinHead.position.y = 1.85;
+goblinGroup.add(goblinHead);
+
+// EARS
+const earGeometry = new THREE.ConeGeometry(0.2, 0.65, 4);
+
+const leftEar = new THREE.Mesh(earGeometry, goblinMat);
+leftEar.position.set(-0.55, 1.9, 0);
+leftEar.rotation.z = Math.PI / 2;
+goblinGroup.add(leftEar);
+
+const rightEar = new THREE.Mesh(earGeometry, goblinMat);
+rightEar.position.set(0.55, 1.9, 0);
+rightEar.rotation.z = -Math.PI / 2;
+goblinGroup.add(rightEar);
+
+// EYES
+const eyeMat = new THREE.MeshBasicMaterial({
+  color: 0xff3333
+});
+
+for(let x of [-0.18, 0.18]){
+  const eye = new THREE.Mesh(
+    new THREE.SphereGeometry(0.07, 8, 8),
+    eyeMat
+  );
+  eye.position.set(x, 1.9, 0.43);
+  goblinGroup.add(eye);
+}
+
+monster.add(goblinGroup);
+goblinGroup.visible = false;
+
 const eyeMat=new THREE.MeshStandardMaterial({color:0x182b30});
 for(const x of [-.25,.25]){
   const eye=new THREE.Mesh(
@@ -429,7 +511,7 @@ const character = {
 };
 
 let monsterHP = 50;
-const monsterMaxHP = 50;
+let monsterMaxHP = 50;
 
 const monsterTypes = {
   slime: {
@@ -458,6 +540,39 @@ const statInfo = {
   VIT: "HP・防御力",
   LUC: "クリティカル",
   DEX: "命中・遠距離"
+};
+
+
+
+function changeMonsterType(type){
+  if(!monsterTypes[type]) return;
+
+  currentMonsterType = type;
+
+  slime.visible = type === "slime";
+  goblinGroup.visible = type === "goblin";
+
+  monsterMaxHP = monsterTypes[type].maxHP;
+  monsterHP = monsterMaxHP;
+
+  monster.visible = true;
+
+  updateMonsterHPUI();
+
+  document.getElementById("monsterName").textContent =
+    monsterTypes[type].name +
+    " Lv." + monsterTypes[type].level;
+
+  document.getElementById("message").textContent =
+    monsterTypes[type].name + "が出現した！";
+}
+
+document.getElementById("slimeBtn").onclick = ()=>{
+  changeMonsterType("slime");
+};
+
+document.getElementById("goblinBtn").onclick = ()=>{
+  changeMonsterType("goblin");
 };
 
 function updateRPGUI(){
@@ -550,18 +665,21 @@ function gainEXP(amount){
 }
 
 
-function defeatMonster(){
-  monsterHP = monsterMaxHP;
-  monster.visible = false;
 
+function defeatMonster(){
+  const defeatedType = monsterTypes[currentMonsterType];
+
+  monster.visible = false;
   updateMonsterHPUI();
 
-  gainEXP(50);
+  gainEXP(defeatedType.exp);
 
   document.getElementById("message").textContent =
-    "スライム討伐！ EXP +50";
+    defeatedType.name + "討伐！ EXP +" + defeatedType.exp;
 
   setTimeout(()=>{
+    monsterHP = monsterMaxHP;
+
     monster.position.set(
       Math.random()*12-6,
       1.1,
@@ -572,7 +690,7 @@ function defeatMonster(){
     updateMonsterHPUI();
 
     document.getElementById("message").textContent =
-      "スライムが出現した！";
+      defeatedType.name + "が復活した！";
   },3000);
 }
 
