@@ -890,25 +890,34 @@ window.addEventListener("resize",()=>{
 });
 </script>
  
-<script>
-// ダブルタップによる拡大を防止
-let lastTouchEnd = 0;
 
-document.addEventListener("touchend", function(event) {
+<script>
+let lastTapTime = 0;
+
+document.addEventListener("touchstart", function(e) {
+  if (e.touches.length > 1) {
+    e.preventDefault();
+  }
+}, { passive: false });
+
+document.addEventListener("touchend", function(e) {
   const now = Date.now();
 
-  if (now - lastTouchEnd <= 350) {
-    event.preventDefault();
+  if (now - lastTapTime < 400) {
+    e.preventDefault();
   }
 
-  lastTouchEnd = now;
+  lastTapTime = now;
 }, { passive: false });
 
-// ピンチ操作による拡大も防止
-document.addEventListener("gesturestart", function(event) {
-  event.preventDefault();
+document.addEventListener("gesturestart", function(e) {
+  e.preventDefault();
+}, { passive: false });
+
+document.addEventListener("dblclick", function(e) {
+  e.preventDefault();
 }, { passive: false });
 </script>
- 
+
 </body>
 </html>
