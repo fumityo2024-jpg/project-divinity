@@ -155,6 +155,77 @@ html, body {
   touch-action: none;
 }
 
+/* ===== INVENTORY WINDOW ===== */
+#inventoryBtn{
+  position:absolute;
+  top:145px;
+  left:16px;
+  pointer-events:auto;
+  background:#182e48dd;
+  color:white;
+  border:1px solid #d4b36a;
+  padding:9px 14px;
+  border-radius:10px;
+}
+
+#inventoryPanel{
+  display:none;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:min(340px,85vw);
+  max-height:78vh;
+  overflow-y:auto;
+  background:#12243bf5;
+  border:1px solid #d5b66c;
+  border-radius:16px;
+  padding:14px;
+  pointer-events:auto;
+  box-shadow:0 8px 35px #0009;
+  z-index:100;
+}
+
+#inventoryPanel h2{
+  text-align:center;
+  color:#e8c879;
+  font-size:17px;
+  margin:0 0 12px;
+}
+
+.inventoryItem{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:11px 8px;
+  margin-bottom:7px;
+  background:#ffffff0d;
+  border:1px solid #ffffff22;
+  border-radius:9px;
+  font-size:12px;
+}
+
+.inventoryItem.COMMON{color:#eeeeee}
+.inventoryItem.RARE{color:#62c5ff}
+.inventoryItem.EPIC{color:#d99aff}
+
+#inventoryEmpty{
+  text-align:center;
+  color:#aaa;
+  padding:25px 5px;
+  font-size:12px;
+}
+
+#closeInventory{
+  width:100%;
+  margin-top:10px;
+  background:#70512e;
+  color:white;
+  padding:9px;
+  border:0;
+  border-radius:8px;
+}
+
 </style>
 </head>
 
@@ -182,6 +253,14 @@ html, body {
   <div id="level">始まりの島</div>
 
   <button id="statusBtn">STATUS</button>
+
+<button id="inventoryBtn">INVENTORY</button>
+
+<div id="inventoryPanel">
+  <h2>ITEM INVENTORY</h2>
+  <div id="inventoryList"></div>
+  <button id="closeInventory">CLOSE</button>
+</div>
 
   <div id="statusPanel">
     <h2>CHARACTER STATUS</h2>
@@ -617,37 +696,144 @@ function gainEXP(amount){
   updateRPGUI();
 }
 
-// DEFEAT MONSTER
-function defeatMonster(){
-  const defeatedType=currentMonsterType;
-  const info=monsterTypes[defeatedType];
+// ===== ITEM DROP SYSTEM =====
+const itemDrops = {
+  slime: [
+    {name:"スライムゼリー", rate:70, rarity:"COMMON"},
+    {name:"魔力の結晶", rate:20, rarity:"RARE"},
+    {name:"蒼い核", rate:5, rarity:"EPIC"}
+  ],
+  goblin: [
+    {name:"ゴブリンの牙", rate:70, rarity:"COMMON"},
+    {name:"古びた短剣", rate:20, rarity:"RARE"},
+    {name:"戦士の宝石", rate:5, rarity:"EPIC"}
+  ]
+};
 
-  monster.visible=false;
+let inventory = [];
+
+function dropMonsterItem(type){
+  const drops = itemDrops[type];
+  const roll = Math.random()*100;
+
+  let total = 0;
+
+  for(const item of drops){
+    total += item.rate;
+
+    if(roll < total){
+      inventory.push({
+        name:item.name,
+        rarity:item.rarity
+      });
+updateInventoryUI();
+      return item;
+    }
+  }
+
+  return null;
+}
+
+// ===== INVENTORY UI =====
+
+function updateInventoryUI(){
+  const list = document.getElementById("inventoryList");
+
+  if(!list)return;
+
+  list.innerHTML = "";
+
+  if(inventory.length === 0){
+    list.innerHTML =
+      '<div id="inventoryEmpty">まだアイテムを持っていません</div>';
+    return;
+  }
+
+  const counts = {};
+
+  inventory.forEach(item=>{
+    const key = item.name+"_"+item.rarity;
+
+    if(!counts[key]){
+      counts[key] = {
+        name:item.name,
+        rarity:item.rarity,
+        count:0
+      };
+    }
+
+    counts[key].count++;
+  });
+
+  Object.values(counts).forEach(item=>{
+    const row = document.createElement("div");
+
+    row.className = "inventoryItem "+item.rarity;
+
+    row.innerHTML = `
+      <span>${item.name}</span>
+      <span>× ${item.count}</span>
+    `;
+
+    list.appendChild(row);
+  });
+}
+
+// OPEN / CLOSE
+document.getElementById("inventoryBtn").addEventListener("click",()=>{
+  updateInventoryUI();
+  document.getElementById("inventoryPanel").style.display="block";
+});
+
+document.getElementById("closeInventory").addEventListener("click",()=>{
+  document.getElementById("inventoryPanel").style.display="none";
+});
+
+// DEFEAT MONSTER
+
+function defeatMonster(){
+  const defeatedType = currentMonsterType;
+  const info = monsterTypes[defeatedType];
+
+  monster.visible = false;
   updateMonsterHPUI();
   gainEXP(info.exp);
 
-  document.getElementById("message").textContent=
-    info.name+"討伐！ EXP +"+info.exp;
+  // アイテムドロップ
+  const droppedItem = dropMonsterItem(defeatedType);
 
-  respawnTimer=setTimeout(()=>{
-    respawnTimer=null;
+  let message = info.name+"討伐！ EXP +"+info.exp;
 
-    // 別のモンスターに切り替わっていたら復活させない
-    if(currentMonsterType!==defeatedType)return;
+  if(droppedItem){
+    message += " / "+droppedItem.name+"を獲得！";
+  }else{
+    message += " / アイテムなし";
+  }
 
-    monsterHP=monsterMaxHP;
+  document.getElementById("message").textContent = message;
+
+  respawnTimer = setTimeout(()=>{
+    respawnTimer = null;
+
+    if(currentMonsterType !== defeatedType)return;
+
+    monsterHP = monsterMaxHP;
+
     monster.position.set(
       Math.random()*12-6,
       1.1,
       Math.random()*-12-3
     );
-    monster.visible=true;
+
+    monster.visible = true;
     updateMonsterHPUI();
 
-    document.getElementById("message").textContent=
+    document.getElementById("message").textContent =
       info.name+"が復活した！";
+
   },3000);
 }
+
 
 // DAMAGE POPUP
 function showDamagePopup(damage,isCritical=false){
