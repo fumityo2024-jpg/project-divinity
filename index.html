@@ -144,6 +144,17 @@ body{
 @media screen and (orientation:landscape){
   #hint{display:none!important}
 }
+  
+/* スマホの誤操作による画面拡大を防止 */
+html, body {
+  touch-action: manipulation;
+  overscroll-behavior: none;
+}
+
+#game {
+  touch-action: none;
+}
+
 </style>
 </head>
 
