@@ -889,5 +889,26 @@ window.addEventListener("resize",()=>{
   renderer.setSize(innerWidth,innerHeight);
 });
 </script>
+ 
+<script>
+// ダブルタップによる拡大を防止
+let lastTouchEnd = 0;
+
+document.addEventListener("touchend", function(event) {
+  const now = Date.now();
+
+  if (now - lastTouchEnd <= 350) {
+    event.preventDefault();
+  }
+
+  lastTouchEnd = now;
+}, { passive: false });
+
+// ピンチ操作による拡大も防止
+document.addEventListener("gesturestart", function(event) {
+  event.preventDefault();
+}, { passive: false });
+</script>
+ 
 </body>
 </html>
