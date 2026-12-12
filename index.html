@@ -584,8 +584,17 @@ function showDamagePopup(damage){
 
   const game = document.getElementById("game");
 
-  popup.style.left = "50%";
-  popup.style.top = "35%";
+  const pos = monster.position.clone();
+  pos.y += 2.2;
+  pos.project(camera);
+
+  const rect = renderer.domElement.getBoundingClientRect();
+
+  const x = (pos.x * 0.5 + 0.5) * rect.width;
+  const y = (-pos.y * 0.5 + 0.5) * rect.height;
+
+  popup.style.left = x + "px";
+  popup.style.top = y + "px";
 
   game.appendChild(popup);
 
@@ -593,6 +602,7 @@ function showDamagePopup(damage){
     popup.remove();
   },800);
 }
+
 
 function damageMonster(){
   if(!monster.visible) return;
