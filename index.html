@@ -842,55 +842,8 @@ function getItemCount(name){
   return inventory.filter(item=>item.name===name).length;
 }
 
+
 function craftItem(id){
-  
-// ===== BLACKSMITH UI =====
-
-function updateBlacksmithUI(){
-  const list = document.getElementById("recipeList");
-  if(!list)return;
-
-  list.innerHTML = "";
-
-  recipes.forEach(recipe=>{
-    const owned = getItemCount(recipe.material);
-    const equipped = equipment[recipe.type]?.id===recipe.id;
-
-    const row = document.createElement("div");
-    row.className = "recipe";
-
-    row.innerHTML = `
-      <div class="recipeName">${recipe.name}</div>
-      <div class="recipeInfo">
-        必要素材：${recipe.material} × ${recipe.amount}<br>
-        所持数：${owned}<br>
-        効果：${
-          recipe.type==="weapon" ? "攻撃力 +" :
-          recipe.type==="armor" ? "防御力 +" : "最大HP +"
-        }${recipe.bonus}
-      </div>
-      <button ${owned<recipe.amount || equipped ? "disabled" : ""}>
-        ${equipped ? "装備中" : owned<recipe.amount ? "素材不足" : "作成する"}
-      </button>
-    `;
-
-    row.querySelector("button").addEventListener("click",()=>{
-      craftItem(recipe.id);
-      updateBlacksmithUI();
-    });
-
-    list.appendChild(row);
-  });
-}
-
-document.getElementById("blacksmithBtn").addEventListener("click",()=>{
-  updateBlacksmithUI();
-  document.getElementById("blacksmithPanel").style.display="block";
-});
-
-document.getElementById("closeBlacksmith").addEventListener("click",()=>{
-  document.getElementById("blacksmithPanel").style.display="none";
-});
 
   const recipe = recipes.find(item=>item.id===id);
 
@@ -932,6 +885,66 @@ document.getElementById("closeBlacksmith").addEventListener("click",()=>{
   updateRPGUI();
   updateBlacksmithUI();
 }
+
+
+// ===== BLACKSMITH UI =====
+
+function updateBlacksmithUI(){
+
+  const list = document.getElementById("recipeList");
+  if(!list)return;
+
+  list.innerHTML = "";
+
+  recipes.forEach(recipe=>{
+
+    const owned = getItemCount(recipe.material);
+    const equipped = equipment[recipe.type]?.id===recipe.id;
+
+    const row = document.createElement("div");
+    row.className = "recipe";
+
+    row.innerHTML = `
+      <div class="recipeName">${recipe.name}</div>
+      <div class="recipeInfo">
+        必要素材：${recipe.material} × ${recipe.amount}<br>
+        所持数：${owned}<br>
+        効果：${
+          recipe.type==="weapon" ? "攻撃力 +" :
+          recipe.type==="armor" ? "防御力 +" : "最大HP +"
+        }${recipe.bonus}
+      </div>
+      <button ${owned<recipe.amount || equipped ? "disabled" : ""}>
+        ${equipped ? "装備中" : owned<recipe.amount ? "素材不足" : "作成する"}
+      </button>
+    `;
+
+    row.querySelector("button").addEventListener("click",()=>{
+      craftItem(recipe.id);
+    });
+
+    list.appendChild(row);
+  });
+}
+
+
+// 鍛冶屋を開く
+document.getElementById("blacksmithBtn").addEventListener("click",()=>{
+
+  updateBlacksmithUI();
+
+  document.getElementById("blacksmithPanel").style.display="block";
+
+});
+
+
+// 鍛冶屋を閉じる
+document.getElementById("closeBlacksmith").addEventListener("click",()=>{
+
+  document.getElementById("blacksmithPanel").style.display="none";
+
+});
+
 
 function dropMonsterItem(type){
   const drops = itemDrops[type];
