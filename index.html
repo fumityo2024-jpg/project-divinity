@@ -3,223 +3,163 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">  
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="screen-orientation" content="landscape">
 <title>PROJECT: DIVINITY</title>
-<style>/* LANDSCAPE MODE */
-@media screen and (orientation: portrait) {
-  #game::after {
-    content:"スマートフォンを横向きにしてください";
-    position:fixed;
-    inset:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:#101c2c;
-    color:white;
-    font-size:18px;
-    z-index:100;
-  }
-}
+
+<style>
 *{box-sizing:border-box}
-body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-serif;touch-action:none}
+body{
+  margin:0;overflow:hidden;background:#101c2c;color:white;
+  font-family:sans-serif;touch-action:none
+}
 #game{position:fixed;inset:0}
+#game canvas{display:block;width:100%;height:100%}
 #ui{position:fixed;inset:0;pointer-events:none}
-#logo{position:absolute;top:16px;left:16px;font-size:18px;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 8px #000}
-#status{position:absolute;top:48px;left:16px;font-size:12px;text-shadow:0 2px 5px #000}
-#hp{width:150px;height:8px;background:#333;border-radius:8px;margin-top:7px;overflow:hidden}
-#hpbar{height:100%;width:100%;background:linear-gradient(90deg,#e94b62,#ff9c9c)}
-#level{position:absolute;top:16px;right:16px;background:#17283acc;padding:9px 13px;border:1px solid #a9d5ed66;border-radius:12px;font-size:12px}
-#joystick{position:absolute;bottom:35px;left:25px;width:125px;height:125px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff65;pointer-events:auto;touch-action:none}
-#stick{position:absolute;width:52px;height:52px;left:34px;top:34px;border-radius:50%;background:#ffffffbb;box-shadow:0 2px 10px #0005}
-#actions{position:absolute;bottom:38px;right:24px;display:flex;align-items:end;gap:12px;pointer-events:auto}
-.action{border:1px solid #ffffff99;border-radius:50%;background:#263f66dd;color:white;font-weight:bold;width:58px;height:58px;font-size:12px;touch-action:none}
-#attack{width:76px;height:76px;background:linear-gradient(145deg,#b88b45,#75502b);font-size:15px}
-#message{position:absolute;top:105px;left:50%;transform:translateX(-50%);background:#101b2bcc;padding:10px 16px;border-radius:12px;font-size:12px;white-space:nowrap}
-#hint{position:absolute;bottom:178px;left:50%;transform:translateX(-50%);font-size:11px;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap}
-  
-/* RPG STATUS WINDOW */
+#logo{
+  position:absolute;top:16px;left:16px;font-size:18px;
+  font-weight:bold;letter-spacing:2px;text-shadow:0 2px 8px #000
+}
+#status{
+  position:absolute;top:48px;left:16px;font-size:12px;
+  text-shadow:0 2px 5px #000
+}
+#hp{
+  width:150px;height:8px;background:#333;border-radius:8px;
+  margin-top:7px;overflow:hidden
+}
+#hpbar{
+  height:100%;width:100%;
+  background:linear-gradient(90deg,#e94b62,#ff9c9c)
+}
+#level{
+  position:absolute;top:16px;right:16px;background:#17283acc;
+  padding:9px 13px;border:1px solid #a9d5ed66;
+  border-radius:12px;font-size:12px
+}
+#joystick{
+  position:absolute;bottom:35px;left:25px;width:125px;height:125px;
+  border-radius:50%;background:#ffffff25;
+  border:2px solid #ffffff65;pointer-events:auto;touch-action:none
+}
+#stick{
+  position:absolute;width:52px;height:52px;left:34px;top:34px;
+  border-radius:50%;background:#ffffffbb;box-shadow:0 2px 10px #0005
+}
+#actions{
+  position:absolute;bottom:38px;right:24px;display:flex;
+  align-items:end;gap:12px;pointer-events:auto
+}
+.action{
+  border:1px solid #ffffff99;border-radius:50%;
+  background:#263f66dd;color:white;font-weight:bold;
+  width:58px;height:58px;font-size:12px;touch-action:none
+}
+#attack{
+  width:76px;height:76px;
+  background:linear-gradient(145deg,#b88b45,#75502b);font-size:15px
+}
+#message{
+  position:absolute;top:105px;left:50%;transform:translateX(-50%);
+  background:#101b2bcc;padding:10px 16px;border-radius:12px;
+  font-size:12px;white-space:nowrap
+}
+#hint{
+  position:absolute;bottom:178px;left:50%;
+  transform:translateX(-50%);font-size:11px;color:#fff;
+  text-shadow:0 2px 5px #000;white-space:nowrap
+}
 #statusBtn{
-  position:absolute;top:95px;left:16px;
-  pointer-events:auto;
-  background:#182e48dd;color:white;
-  border:1px solid #d4b36a;
-  padding:9px 14px;border-radius:10px;
+  position:absolute;top:95px;left:16px;pointer-events:auto;
+  background:#182e48dd;color:white;border:1px solid #d4b36a;
+  padding:9px 14px;border-radius:10px
 }
 #statusPanel{
-  display:none;
-  position:absolute;
-  top:50%;left:50%;
+  display:none;position:absolute;top:50%;left:50%;
   transform:translate(-50%,-50%);
-  width:min(340px,88vw);
-  background:#12243bf2;
-  border:1px solid #d5b66c;
-  border-radius:16px;
-  padding:18px;
-  pointer-events:auto;
-  box-shadow:0 8px 35px #0009;
+  width:min(300px,78vw);max-height:78vh;overflow-y:auto;
+  background:#12243bf2;border:1px solid #d5b66c;
+  border-radius:16px;padding:12px;pointer-events:auto;
+  box-shadow:0 8px 35px #0009
 }
 #statusPanel h2{
-  text-align:center;color:#e8c879;
-  margin:0 0 14px;
+  text-align:center;color:#e8c879;margin:0 0 8px;font-size:16px
 }
 .statRow{
-  display:flex;justify-content:space-between;
-  align-items:center;
-  padding:9px 4px;
-  border-bottom:1px solid #ffffff22;
-  font-size:14px;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:5px 4px;border-bottom:1px solid #ffffff22;font-size:12px
 }
 .statRow button{
-  background:#b18a46;color:white;
-  border:0;border-radius:7px;
-  padding:5px 12px;font-weight:bold;
+  background:#b18a46;color:white;border:0;border-radius:7px;
+  padding:4px 10px;font-weight:bold
 }
 #closeStatus{
-  width:100%;margin-top:14px;
-  background:#70512e;color:white;
-  padding:10px;border:0;border-radius:8px;
+  width:100%;margin-top:8px;background:#70512e;color:white;
+  padding:8px;border:0;border-radius:8px
 }
-  
-/* LANDSCAPE UI FIX */
-@media screen and (orientation: landscape) {
-  #hint {
-    display: none !important;
+#monsterHPUI{
+  position:absolute;top:18%;left:50%;transform:translateX(-50%);
+  width:150px;text-align:center;color:white;font-size:11px;
+  text-shadow:0 2px 4px black;pointer-events:none;z-index:10
+}
+#monsterName{margin-bottom:4px;font-weight:bold}
+#monsterHPBack{
+  width:100%;height:9px;background:#292929;
+  border:1px solid #ddd;border-radius:10px;overflow:hidden
+}
+#monsterHPFill{
+  width:100%;height:100%;background:#e84242;transition:width .2s
+}
+#monsterHPText{margin-top:3px;font-size:10px}
+.damagePopup{
+  position:absolute;color:#ff5555;font-size:24px;font-weight:900;
+  text-shadow:2px 2px 4px #000;pointer-events:none;z-index:30;
+  animation:damageFloat .8s ease-out forwards
+}
+@keyframes damageFloat{
+  0%{opacity:1;transform:translate(-50%,0) scale(1.2)}
+  100%{opacity:0;transform:translate(-50%,-65px) scale(.8)}
+}
+#monsterSelect{
+  position:absolute;top:27%;left:50%;transform:translateX(-50%);
+  display:flex;gap:8px;pointer-events:auto;z-index:20
+}
+#monsterSelect button{
+  background:#182e48ee;color:white;border:1px solid #d4b36a;
+  border-radius:8px;padding:7px 12px;font-size:12px;font-weight:bold
+}
+#errorScreen{
+  display:none;position:fixed;inset:0;z-index:99999;
+  overflow:auto;background:#170b0b;color:white;padding:22px;
+  font-size:14px;white-space:pre-wrap;word-break:break-word
+}
+@media screen and (orientation:portrait){
+  #game::after{
+    content:"スマートフォンを横向きにしてください";
+    position:fixed;inset:0;display:flex;align-items:center;
+    justify-content:center;background:#101c2c;color:white;
+    font-size:18px;z-index:100
   }
 }
-
-/* STATUS PANEL MOBILE FIX */
-#statusPanel {
-  width: min(300px, 78vw) !important;
-  max-height: 78vh;
-  overflow-y: auto;
-  box-sizing: border-box;
-  padding: 12px !important;
+@media screen and (orientation:landscape){
+  #hint{display:none!important}
 }
-
-#statusPanel h2 {
-  font-size: 16px;
-  margin-bottom: 8px;
-}
-
-.statRow {
-  padding: 5px 4px;
-  font-size: 12px;
-}
-
-.statRow button {
-  padding: 4px 10px;
-}
-
-#closeStatus {
-  margin-top: 8px;
-  padding: 8px;
-}
-
-/* MONSTER HP BAR */
-#monsterHPUI {
-  position: absolute;
-  top: 18%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 150px;
-  text-align: center;
-  color: white;
-  font-size: 11px;
-  text-shadow: 0 2px 4px black;
-  pointer-events: none;
-  z-index: 10;
-}
-
-#monsterName {
-  margin-bottom: 4px;
-  font-weight: bold;
-}
-
-#monsterHPBack {
-  width: 100%;
-  height: 9px;
-  background: #292929;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-#monsterHPFill {
-  width: 100%;
-  height: 100%;
-  background: #e84242;
-  transition: width 0.2s;
-}
-
-#monsterHPText {
-  margin-top: 3px;
-  font-size: 10px;
-}
-
-/* DAMAGE POPUP */
-.damagePopup {
-  position: absolute;
-  color: #ff5555;
-  font-size: 24px;
-  font-weight: 900;
-  text-shadow: 2px 2px 4px #000;
-  pointer-events: none;
-  z-index: 30;
-  animation: damageFloat 0.8s ease-out forwards;
-}
-
-@keyframes damageFloat {
-  0% {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1.2);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(-50%, -65px) scale(0.8);
-  }
-}
-
-/* MONSTER SELECT */
-#monsterSelect {
-  position: absolute;
-  top: 27%;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 8px;
-  pointer-events: auto;
-  z-index: 20;
-}
-
-#monsterSelect button {
-  background: #182e48ee;
-  color: white;
-  border: 1px solid #d4b36a;
-  border-radius: 8px;
-  padding: 7px 12px;
-  font-size: 12px;
-  font-weight: bold;
-}
-
 </style>
 </head>
+
 <body>
 <div id="game"></div>
-  
+
 <div id="monsterHPUI">
   <div id="monsterName">スライム Lv.1</div>
-  <div id="monsterHPBack">
-    <div id="monsterHPFill"></div>
-  </div>
+  <div id="monsterHPBack"><div id="monsterHPFill"></div></div>
   <div id="monsterHPText">50 / 50</div>
 </div>
-  
+
 <div id="monsterSelect">
   <button id="slimeBtn">スライム</button>
   <button id="goblinBtn">ゴブリン</button>
 </div>
-
 
 <div id="ui">
   <div id="logo">PROJECT: DIVINITY</div>
@@ -229,17 +169,18 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
     HP 100 / 100
   </div>
   <div id="level">始まりの島</div>
-  
-<button id="statusBtn">STATUS</button>
 
-<div id="statusPanel">
-  <h2>CHARACTER STATUS</h2>
-  <div id="levelInfo"></div>
-  <div id="expInfo"></div>
-  <div id="pointInfo"></div>
-  <div id="statList"></div>
-  <button id="closeStatus">CLOSE</button>
-</div>
+  <button id="statusBtn">STATUS</button>
+
+  <div id="statusPanel">
+    <h2>CHARACTER STATUS</h2>
+    <div id="levelInfo"></div>
+    <div id="expInfo"></div>
+    <div id="pointInfo"></div>
+    <div id="statList"></div>
+    <button id="closeStatus">CLOSE</button>
+  </div>
+
   <div id="message">神々に抗う冒険が始まる。</div>
   <div id="hint">左：移動　画面右側：カメラ操作</div>
   <div id="joystick"><div id="stick"></div></div>
@@ -249,40 +190,65 @@ body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-se
   </div>
 </div>
 
+<div id="errorScreen"></div>
+
+<!-- エラー表示 -->
+<script>
+window.addEventListener("error",function(event){
+  const box=document.getElementById("errorScreen");
+  box.style.display="block";
+  box.textContent=
+    "GAME ERROR\n\n"+
+    (event.message||"不明なエラー")+
+    "\n\nファイル: "+(event.filename||"不明")+
+    "\n行番号: "+(event.lineno||"不明")+
+    "\n列番号: "+(event.colno||"不明");
+});
+
+window.addEventListener("unhandledrejection",function(event){
+  const box=document.getElementById("errorScreen");
+  box.style.display="block";
+  box.textContent=
+    "PROMISE ERROR\n\n"+
+    String(event.reason);
+});
+</script>
+
 <script type="module">
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8dc9e8);
-scene.fog = new THREE.Fog(0x9acbe0, 35, 110);
+// SCENE
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8dc9e8);
+scene.fog=new THREE.Fog(0x9acbe0,35,110);
 
-const camera = new THREE.PerspectiveCamera(
-  65, innerWidth/innerHeight, 0.1, 300
+const camera=new THREE.PerspectiveCamera(
+  65,innerWidth/innerHeight,0.1,300
 );
 
-const renderer = new THREE.WebGLRenderer({
+const renderer=new THREE.WebGLRenderer({
   antialias:true,
   powerPreference:"high-performance"
 });
 renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
 document.getElementById("game").appendChild(renderer.domElement);
 
 // LIGHTING
 scene.add(new THREE.HemisphereLight(0xc9e9ff,0x66734d,2));
 
-const sun = new THREE.DirectionalLight(0xffe8c0,3);
+const sun=new THREE.DirectionalLight(0xffe8c0,3);
 sun.position.set(-20,35,15);
 sun.castShadow=true;
 sun.shadow.mapSize.set(1024,1024);
 scene.add(sun);
 
 // SKY SUN
-const sunBall = new THREE.Mesh(
+const sunBall=new THREE.Mesh(
   new THREE.SphereGeometry(3,24,24),
   new THREE.MeshBasicMaterial({color:0xfff2c2})
 );
@@ -290,7 +256,7 @@ sunBall.position.set(-35,35,-70);
 scene.add(sunBall);
 
 // WATER
-const water = new THREE.Mesh(
+const water=new THREE.Mesh(
   new THREE.PlaneGeometry(250,250),
   new THREE.MeshStandardMaterial({
     color:0x268eb5,roughness:0.25,metalness:0.25
@@ -301,17 +267,15 @@ water.position.y=-2;
 scene.add(water);
 
 // ISLAND
-const ground = new THREE.Mesh(
+const ground=new THREE.Mesh(
   new THREE.CylinderGeometry(30,34,5,64),
-  new THREE.MeshStandardMaterial({
-    color:0x438a51,roughness:1
-  })
+  new THREE.MeshStandardMaterial({color:0x438a51,roughness:1})
 );
 ground.position.y=-1.5;
 ground.receiveShadow=true;
 scene.add(ground);
 
-const grass = new THREE.Mesh(
+const grass=new THREE.Mesh(
   new THREE.CircleGeometry(29.8,64),
   new THREE.MeshStandardMaterial({color:0x6da95b})
 );
@@ -321,7 +285,7 @@ grass.receiveShadow=true;
 scene.add(grass);
 
 // PATH
-const path = new THREE.Mesh(
+const path=new THREE.Mesh(
   new THREE.CircleGeometry(7,48),
   new THREE.MeshStandardMaterial({color:0xc7ae7c})
 );
@@ -333,6 +297,7 @@ scene.add(path);
 // TREES
 function tree(x,z,s=1){
   const g=new THREE.Group();
+
   const trunk=new THREE.Mesh(
     new THREE.CylinderGeometry(.25*s,.4*s,3*s,8),
     new THREE.MeshStandardMaterial({color:0x765035})
@@ -345,8 +310,9 @@ function tree(x,z,s=1){
     new THREE.MeshStandardMaterial({color:0x267647})
   );
   leaves.position.y=4*s;
-  g.add(leaves);
   leaves.castShadow=true;
+  g.add(leaves);
+
   g.position.set(x,1,z);
   scene.add(g);
 }
@@ -376,7 +342,9 @@ const player=new THREE.Group();
 
 const bodyMat=new THREE.MeshStandardMaterial({color:0x355a9c});
 const skinMat=new THREE.MeshStandardMaterial({color:0xf0c6a0});
-const goldMat=new THREE.MeshStandardMaterial({color:0xcba45c,metalness:.5});
+const goldMat=new THREE.MeshStandardMaterial({
+  color:0xcba45c,metalness:.5
+});
 
 const body=new THREE.Mesh(
   new THREE.CapsuleGeometry(.48,.85,4,8),bodyMat
@@ -411,78 +379,67 @@ scene.add(player);
 
 // MONSTER
 const monster=new THREE.Group();
+
 const slimeMat=new THREE.MeshStandardMaterial({
   color:0x54d7a0,roughness:.3,metalness:.1
 });
 const slime=new THREE.Mesh(
-  new THREE.SphereGeometry(.8,20,16),
-  slimeMat
+  new THREE.SphereGeometry(.8,20,16),slimeMat
 );
 slime.scale.y=.8;
 slime.position.y=.65;
 slime.castShadow=true;
 monster.add(slime);
 
-// GOBLIN MODEL
-const goblinGroup = new THREE.Group();
+// GOBLIN
+const goblinGroup=new THREE.Group();
 
-const goblinMat = new THREE.MeshStandardMaterial({
-  color: 0x8dbb45,
-  roughness: 0.8
+const goblinMat=new THREE.MeshStandardMaterial({
+  color:0x8dbb45,roughness:.8
 });
 
-const goblinBody = new THREE.Mesh(
-  new THREE.BoxGeometry(0.9, 1.1, 0.55),
-  goblinMat
+const goblinBody=new THREE.Mesh(
+  new THREE.BoxGeometry(.9,1.1,.55),goblinMat
 );
-goblinBody.position.y = 1;
-goblinBody.castShadow = true;
+goblinBody.position.y=1;
+goblinBody.castShadow=true;
 goblinGroup.add(goblinBody);
 
-// HEAD
-const goblinHead = new THREE.Mesh(
-  new THREE.SphereGeometry(0.48, 16, 16),
-  goblinMat
+const goblinHead=new THREE.Mesh(
+  new THREE.SphereGeometry(.48,16,16),goblinMat
 );
-goblinHead.position.y = 1.85;
+goblinHead.position.y=1.85;
 goblinGroup.add(goblinHead);
 
-// EARS
-const earGeometry = new THREE.ConeGeometry(0.2, 0.65, 4);
+const earGeometry=new THREE.ConeGeometry(.2,.65,4);
 
-const leftEar = new THREE.Mesh(earGeometry, goblinMat);
-leftEar.position.set(-0.55, 1.9, 0);
-leftEar.rotation.z = Math.PI / 2;
+const leftEar=new THREE.Mesh(earGeometry,goblinMat);
+leftEar.position.set(-.55,1.9,0);
+leftEar.rotation.z=Math.PI/2;
 goblinGroup.add(leftEar);
 
-const rightEar = new THREE.Mesh(earGeometry, goblinMat);
-rightEar.position.set(0.55, 1.9, 0);
-rightEar.rotation.z = -Math.PI / 2;
+const rightEar=new THREE.Mesh(earGeometry,goblinMat);
+rightEar.position.set(.55,1.9,0);
+rightEar.rotation.z=-Math.PI/2;
 goblinGroup.add(rightEar);
 
+// GOBLIN EYES
+const goblinEyeMat=new THREE.MeshBasicMaterial({color:0xff3333});
 
-// EYES
-const goblinEyeMat = new THREE.MeshBasicMaterial({
-  color: 0xff3333
-});
-
-for(let x of [-0.18, 0.18]){
-  const eye = new THREE.Mesh(
-    new THREE.SphereGeometry(0.07, 8, 8),
-    goblinEyeMat
+for(const x of [-.18,.18]){
+  const eye=new THREE.Mesh(
+    new THREE.SphereGeometry(.07,8,8),goblinEyeMat
   );
-  eye.position.set(x, 1.9, 0.43);
-  goblinGroup.add(eye);
-}
-
-  eye.position.set(x, 1.9, 0.43);
+  eye.position.set(x,1.9,.43);
   goblinGroup.add(eye);
 }
 
 monster.add(goblinGroup);
-goblinGroup.visible = false;
+goblinGroup.visible=false;
 
+// SLIME EYES
 const eyeMat=new THREE.MeshStandardMaterial({color:0x182b30});
+
 for(const x of [-.25,.25]){
   const eye=new THREE.Mesh(
     new THREE.SphereGeometry(.09,10,10),eyeMat
@@ -490,142 +447,127 @@ for(const x of [-.25,.25]){
   eye.position.set(x,.8,.68);
   monster.add(eye);
 }
+
 monster.position.set(5,1.1,-4);
 scene.add(monster);
 
-
-// ==============================
-// PROJECT DIVINITY RPG SYSTEM
-// ==============================
-
-const character = {
-  level: 1,
-  exp: 0,
-  nextExp: 100,
-  points: 0,
-  stats: {
-    POW: 5,
-    INT: 5,
-    SPD: 5,
-    VIT: 5,
-    LUC: 5,
-    DEX: 5
-  },
-  hp: 100,
-  maxHp: 100
+// RPG CHARACTER
+const character={
+  level:1,
+  exp:0,
+  nextExp:100,
+  points:0,
+  stats:{POW:5,INT:5,SPD:5,VIT:5,LUC:5,DEX:5},
+  hp:100,
+  maxHp:100
 };
 
-let monsterHP = 50;
-let monsterMaxHP = 50;
+let monsterHP=50;
+let monsterMaxHP=50;
 
-const monsterTypes = {
-  slime: {
-    name: "スライム",
-    level: 1,
-    maxHP: 50,
-    exp: 50,
-    color: 0x55dd77
-  },
+const monsterTypes={
+  slime:{name:"スライム",level:1,maxHP:50,exp:50},
+  goblin:{name:"ゴブリン",level:3,maxHP:120,exp:100}
+};
 
-  goblin: {
-    name: "ゴブリン",
-    level: 3,
-    maxHP: 120,
-    exp: 100,
-    color: 0xdd5555
+let currentMonsterType="slime";
+let respawnTimer=null;
+
+// MONSTER UI
+function updateMonsterHPUI(){
+  const fill=document.getElementById("monsterHPFill");
+  const text=document.getElementById("monsterHPText");
+  const ui=document.getElementById("monsterHPUI");
+
+  if(!monster.visible){
+    ui.style.display="none";
+    return;
   }
-};
 
-let currentMonsterType = "slime";
+  ui.style.display="block";
+  const percent=Math.max(0,monsterHP/monsterMaxHP*100);
+  fill.style.width=percent+"%";
+  text.textContent=monsterHP+" / "+monsterMaxHP;
 
-const statInfo = {
-  POW: "物理攻撃力",
-  INT: "魔法攻撃力",
-  SPD: "攻撃速度",
-  VIT: "HP・防御力",
-  LUC: "クリティカル",
-  DEX: "命中・遠距離"
-};
+  document.getElementById("monsterName").textContent=
+    monsterTypes[currentMonsterType].name+
+    " Lv."+monsterTypes[currentMonsterType].level;
+}
 
-
-
+// CHANGE MONSTER
 function changeMonsterType(type){
-  if(!monsterTypes[type]) return;
+  if(!monsterTypes[type])return;
 
-  currentMonsterType = type;
+  if(respawnTimer){
+    clearTimeout(respawnTimer);
+    respawnTimer=null;
+  }
 
-  slime.visible = type === "slime";
-  goblinGroup.visible = type === "goblin";
+  currentMonsterType=type;
+  slime.visible=type==="slime";
+  goblinGroup.visible=type==="goblin";
 
-  monsterMaxHP = monsterTypes[type].maxHP;
-  monsterHP = monsterMaxHP;
-
-  monster.visible = true;
+  monsterMaxHP=monsterTypes[type].maxHP;
+  monsterHP=monsterMaxHP;
+  monster.visible=true;
+  monster.scale.setScalar(1);
 
   updateMonsterHPUI();
 
-  document.getElementById("monsterName").textContent =
-    monsterTypes[type].name +
-    " Lv." + monsterTypes[type].level;
-
-  document.getElementById("message").textContent =
-    monsterTypes[type].name + "が出現した！";
+  document.getElementById("message").textContent=
+    monsterTypes[type].name+"が出現した！";
 }
 
-document.getElementById("slimeBtn").onclick = ()=>{
+document.getElementById("slimeBtn").onclick=()=>{
   changeMonsterType("slime");
 };
-
-document.getElementById("goblinBtn").onclick = ()=>{
+document.getElementById("goblinBtn").onclick=()=>{
   changeMonsterType("goblin");
 };
 
+// CHARACTER UI
 function updateRPGUI(){
-  document.getElementById("status").innerHTML =
+  document.getElementById("status").innerHTML=
     `冒険者 Lv.${character.level}
     <div id="hp"><div id="hpbar"></div></div>
     HP ${character.hp} / ${character.maxHp}`;
 
-  document.getElementById("hpbar").style.width =
-    (character.hp / character.maxHp * 100) + "%";
+  document.getElementById("hpbar").style.width=
+    (character.hp/character.maxHp*100)+"%";
 
-  document.getElementById("levelInfo").textContent =
-    "LEVEL : " + character.level;
+  document.getElementById("levelInfo").textContent=
+    "LEVEL : "+character.level;
+  document.getElementById("expInfo").textContent=
+    "EXP : "+character.exp+" / "+character.nextExp;
+  document.getElementById("pointInfo").textContent=
+    "未使用ポイント : "+character.points;
 
-  document.getElementById("expInfo").textContent =
-    "EXP : " + character.exp + " / " + character.nextExp;
-
-  document.getElementById("pointInfo").textContent =
-    "未使用ポイント : " + character.points;
-
-  const list = document.getElementById("statList");
-  list.innerHTML = "";
+  const list=document.getElementById("statList");
+  list.innerHTML="";
 
   for(const key of Object.keys(character.stats)){
-    const row = document.createElement("div");
-    row.className = "statRow";
+    const row=document.createElement("div");
+    row.className="statRow";
 
-    const name = document.createElement("span");
-    name.textContent =
-      key + " : " + character.stats[key];
+    const name=document.createElement("span");
+    name.textContent=key+" : "+character.stats[key];
 
-    const button = document.createElement("button");
-    button.textContent = "+";
-    button.disabled = character.points <= 0;
+    const button=document.createElement("button");
+    button.textContent="+";
+    button.disabled=character.points<=0;
 
-    button.onclick = () => {
-      if(character.points <= 0) return;
+    button.onclick=()=>{
+      if(character.points<=0)return;
 
       character.stats[key]++;
       character.points--;
 
-      if(key === "VIT"){
-        character.maxHp += 10;
-        character.hp += 10;
+      if(key==="VIT"){
+        character.maxHp+=10;
+        character.hp+=10;
       }
 
       updateRPGUI();
-      updateMonsterHPUI();
     };
 
     row.append(name,button);
@@ -633,167 +575,123 @@ function updateRPGUI(){
   }
 }
 
-document.getElementById("statusBtn").onclick = () => {
-  document.getElementById("statusPanel").style.display = "block";
+// STATUS PANEL
+document.getElementById("statusBtn").onclick=()=>{
+  document.getElementById("statusPanel").style.display="block";
+};
+document.getElementById("closeStatus").onclick=()=>{
+  document.getElementById("statusPanel").style.display="none";
 };
 
-document.getElementById("closeStatus").onclick = () => {
-  document.getElementById("statusPanel").style.display = "none";
-};
-
+// EXPERIENCE
 function gainEXP(amount){
-  character.exp += amount;
+  character.exp+=amount;
 
-  while(character.exp >= character.nextExp &&
-        character.level < 150){
-
-    character.exp -= character.nextExp;
+  while(character.exp>=character.nextExp&&character.level<150){
+    character.exp-=character.nextExp;
     character.level++;
-    character.points += 3;
-    character.nextExp =
-      Math.floor(character.nextExp * 1.25);
+    character.points+=3;
+    character.nextExp=Math.floor(character.nextExp*1.25);
+    character.maxHp+=20;
+    character.hp=character.maxHp;
 
-    character.maxHp += 20;
-    character.hp = character.maxHp;
-
-    document.getElementById("message").textContent =
-      "LEVEL UP! Lv." + character.level;
+    document.getElementById("message").textContent=
+      "LEVEL UP! Lv."+character.level;
   }
 
-  if(character.level >= 150){
-    character.exp = Math.min(
-      character.exp,character.nextExp
-    );
+  if(character.level>=150){
+    character.exp=Math.min(character.exp,character.nextExp);
   }
 
   updateRPGUI();
 }
 
-
-
+// DEFEAT MONSTER
 function defeatMonster(){
-  const defeatedType = monsterTypes[currentMonsterType];
+  const defeatedType=currentMonsterType;
+  const info=monsterTypes[defeatedType];
 
-  monster.visible = false;
+  monster.visible=false;
   updateMonsterHPUI();
+  gainEXP(info.exp);
 
-  gainEXP(defeatedType.exp);
+  document.getElementById("message").textContent=
+    info.name+"討伐！ EXP +"+info.exp;
 
-  document.getElementById("message").textContent =
-    defeatedType.name + "討伐！ EXP +" + defeatedType.exp;
+  respawnTimer=setTimeout(()=>{
+    respawnTimer=null;
 
-  setTimeout(()=>{
-    monsterHP = monsterMaxHP;
+    // 別のモンスターに切り替わっていたら復活させない
+    if(currentMonsterType!==defeatedType)return;
 
+    monsterHP=monsterMaxHP;
     monster.position.set(
       Math.random()*12-6,
       1.1,
       Math.random()*-12-3
     );
-
-    monster.visible = true;
+    monster.visible=true;
     updateMonsterHPUI();
 
-    document.getElementById("message").textContent =
-      defeatedType.name + "が復活した！";
+    document.getElementById("message").textContent=
+      info.name+"が復活した！";
   },3000);
 }
 
-
-function updateMonsterHPUI(){
-  const fill = document.getElementById("monsterHPFill");
-  const text = document.getElementById("monsterHPText");
-  const ui = document.getElementById("monsterHPUI");
-
-  if(!monster.visible){
-    ui.style.display = "none";
-    return;
-  }
-
-  ui.style.display = "block";
-
-  const percent = Math.max(0, monsterHP / monsterMaxHP * 100);
-
-  fill.style.width = percent + "%";
-  text.textContent = monsterHP + " / " + monsterMaxHP;
-}
-
-
-
-function showDamagePopup(damage, isCritical = false){
-  const popup = document.createElement("div");
-
-  popup.className = "damagePopup";
-  popup.textContent = isCritical
-    ? "CRITICAL!! -" + damage
-    : "-" + damage;
+// DAMAGE POPUP
+function showDamagePopup(damage,isCritical=false){
+  const popup=document.createElement("div");
+  popup.className="damagePopup";
+  popup.textContent=isCritical
+    ?"CRITICAL!! -"+damage
+    :"-"+damage;
 
   if(isCritical){
-    popup.style.color = "#ffd700";
-    popup.style.fontSize = "32px";
-    popup.style.zIndex = "40";
+    popup.style.color="#ffd700";
+    popup.style.fontSize="32px";
   }
 
-  const game = document.getElementById("game");
-
-  const pos = monster.position.clone();
-  pos.y += 2.2;
+  const pos=monster.position.clone();
+  pos.y+=2.2;
   pos.project(camera);
 
-  const rect = renderer.domElement.getBoundingClientRect();
+  const rect=renderer.domElement.getBoundingClientRect();
+  const x=(pos.x*.5+.5)*rect.width;
+  const y=(-pos.y*.5+.5)*rect.height;
 
-  const x = (pos.x * 0.5 + 0.5) * rect.width;
-  const y = (-pos.y * 0.5 + 0.5) * rect.height;
+  popup.style.left=x+"px";
+  popup.style.top=y+"px";
 
-  popup.style.left = x + "px";
-  popup.style.top = y + "px";
+  document.getElementById("game").appendChild(popup);
 
-  game.appendChild(popup);
-
-  setTimeout(()=>{
-    popup.remove();
-  },1000);
+  setTimeout(()=>popup.remove(),1000);
 }
-　
 
+// ATTACK DAMAGE
 function damageMonster(){
-  if(!monster.visible) return;
+  if(!monster.visible)return;
 
-  const baseDamage = 5 + character.stats.POW * 2;
+  const baseDamage=5+character.stats.POW*2;
+  const criticalRate=Math.min(50,5+character.stats.LUC*.5);
+  const isCritical=Math.random()*100<criticalRate;
+  const damage=isCritical?baseDamage*2:baseDamage;
 
-  // LUC 1につきクリティカル率0.5%アップ
-  const criticalRate = Math.min(
-    50,
-    5 + character.stats.LUC * 0.5
-  );
-
-  const isCritical = Math.random() * 100 < criticalRate;
-
-  const damage = isCritical
-    ? baseDamage * 2
-    : baseDamage;
-
-  monsterHP -= damage;
-  monsterHP = Math.max(0, monsterHP);
-
-  showDamagePopup(damage, isCritical);
-
+  monsterHP=Math.max(0,monsterHP-damage);
+  showDamagePopup(damage,isCritical);
   updateMonsterHPUI();
 
-  document.getElementById("message").textContent =
+  document.getElementById("message").textContent=
     isCritical
-      ? "CRITICAL!! " + damage + " ダメージ！"
-      : "ダメージ！ " + damage +
-        " / 敵HP " + monsterHP;
+      ?"CRITICAL!! "+damage+" ダメージ！"
+      :"ダメージ！ "+damage+" / 敵HP "+monsterHP;
 
-  if(monsterHP <= 0){
-    defeatMonster();
-  }
+  if(monsterHP<=0)defeatMonster();
 }
 
-
+// INITIAL UI
 updateRPGUI();
-  
+updateMonsterHPUI();
+
 // CAMERA
 let cameraAngle=0;
 let cameraPitch=.35;
@@ -801,13 +699,17 @@ let cameraDistance=8;
 
 function updateCamera(){
   const target=new THREE.Vector3(
-    player.position.x,player.position.y+2,player.position.z
+    player.position.x,
+    player.position.y+2,
+    player.position.z
   );
+
   camera.position.set(
     target.x+Math.sin(cameraAngle)*cameraDistance,
     target.y+cameraPitch*cameraDistance,
     target.z+Math.cos(cameraAngle)*cameraDistance
   );
+
   camera.lookAt(target);
 }
 updateCamera();
@@ -815,6 +717,7 @@ updateCamera();
 // TOUCH CONTROLS
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
+
 let moveX=0,moveZ=0,joyId=null;
 let camId=null,lastX=0,lastY=0;
 
@@ -823,9 +726,11 @@ joystick.addEventListener("pointerdown",e=>{
   joystick.setPointerCapture(joyId);
   moveJoystick(e);
 });
+
 joystick.addEventListener("pointermove",e=>{
   if(e.pointerId===joyId)moveJoystick(e);
 });
+
 function moveJoystick(e){
   const r=joystick.getBoundingClientRect();
   const dx=e.clientX-(r.left+r.width/2);
@@ -834,15 +739,19 @@ function moveJoystick(e){
   const a=Math.atan2(dy,dx);
   const x=Math.cos(a)*len;
   const y=Math.sin(a)*len;
+
   stick.style.transform=`translate(${x}px,${y}px)`;
   moveX=x/43;
   moveZ=y/43;
 }
+
 function stopJoy(){
   joyId=null;
-  moveX=0;moveZ=0;
+  moveX=0;
+  moveZ=0;
   stick.style.transform="translate(0px,0px)";
 }
+
 joystick.addEventListener("pointerup",stopJoy);
 joystick.addEventListener("pointercancel",stopJoy);
 
@@ -852,30 +761,34 @@ renderer.domElement.addEventListener("pointerdown",e=>{
   lastX=e.clientX;
   lastY=e.clientY;
 });
+
 renderer.domElement.addEventListener("pointermove",e=>{
   if(e.pointerId!==camId)return;
+
   cameraAngle-=(e.clientX-lastX)*.006;
-  cameraPitch=Math.max(-.15,Math.min(.8,
-    cameraPitch+(e.clientY-lastY)*.004
+  cameraPitch=Math.max(-.15,Math.min(
+    .8,cameraPitch+(e.clientY-lastY)*.004
   ));
+
   lastX=e.clientX;
   lastY=e.clientY;
 });
+
 function stopCamera(e){
   if(e.pointerId===camId)camId=null;
 }
+
 renderer.domElement.addEventListener("pointerup",stopCamera);
 renderer.domElement.addEventListener("pointercancel",stopCamera);
 
 // JUMP
 let jumpVelocity=0;
+
 document.getElementById("jump").addEventListener("pointerdown",()=>{
   if(player.position.y<=1.11)jumpVelocity=7;
 });
 
-// ATTACK
-
-// ATTACK
+// ATTACK BUTTON
 let attacking=0;
 
 document.getElementById("attack").addEventListener("pointerdown",()=>{
@@ -883,30 +796,31 @@ document.getElementById("attack").addEventListener("pointerdown",()=>{
 
   const d=player.position.distanceTo(monster.position);
 
-  if(d<3.5 && monster.visible){
+  if(d<3.5&&monster.visible){
     monster.scale.setScalar(.65);
 
     setTimeout(()=>{
-      if(monster.visible) monster.scale.setScalar(1);
+      if(monster.visible)monster.scale.setScalar(1);
     },180);
 
     damageMonster();
   }else{
-    document.getElementById("message").textContent =
+    document.getElementById("message").textContent=
       "敵が近くにいない！";
   }
 });
-
 
 // GAME LOOP
 const clock=new THREE.Clock();
 
 function animate(){
   requestAnimationFrame(animate);
+
   const dt=Math.min(clock.getDelta(),.05);
 
   // MOVEMENT
   const inputLength=Math.hypot(moveX,moveZ);
+
   if(inputLength>.05){
     const forward=new THREE.Vector3(
       -Math.sin(cameraAngle),0,-Math.cos(cameraAngle)
@@ -914,6 +828,7 @@ function animate(){
     const right=new THREE.Vector3(
       Math.cos(cameraAngle),0,-Math.sin(cameraAngle)
     );
+
     const direction=forward.clone().multiplyScalar(-moveZ)
       .add(right.multiplyScalar(moveX)).normalize();
 
@@ -923,6 +838,7 @@ function animate(){
 
   // ISLAND BOUNDARY
   const dist=Math.hypot(player.position.x,player.position.z);
+
   if(dist>26){
     player.position.x*=26/dist;
     player.position.z*=26/dist;
@@ -931,6 +847,7 @@ function animate(){
   // JUMP PHYSICS
   jumpVelocity-=18*dt;
   player.position.y+=jumpVelocity*dt;
+
   if(player.position.y<1.1){
     player.position.y=1.1;
     jumpVelocity=0;
@@ -951,8 +868,10 @@ function animate(){
   updateCamera();
   renderer.render(scene,camera);
 }
+
 animate();
 
+// RESIZE
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
