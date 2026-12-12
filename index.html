@@ -462,6 +462,7 @@ function updateRPGUI(){
       }
 
       updateRPGUI();
+      updateMonsterHPUI();
     };
 
     row.append(name,button);
@@ -505,9 +506,12 @@ function gainEXP(amount){
   updateRPGUI();
 }
 
+
 function defeatMonster(){
   monsterHP = monsterMaxHP;
   monster.visible = false;
+
+  updateMonsterHPUI();
 
   gainEXP(50);
 
@@ -520,9 +524,34 @@ function defeatMonster(){
       1.1,
       Math.random()*-12-3
     );
+
     monster.visible = true;
+    updateMonsterHPUI();
+
+    document.getElementById("message").textContent =
+      "スライムが出現した！";
   },3000);
 }
+
+
+function updateMonsterHPUI(){
+  const fill = document.getElementById("monsterHPFill");
+  const text = document.getElementById("monsterHPText");
+  const ui = document.getElementById("monsterHPUI");
+
+  if(!monster.visible){
+    ui.style.display = "none";
+    return;
+  }
+
+  ui.style.display = "block";
+
+  const percent = Math.max(0, monsterHP / monsterMaxHP * 100);
+
+  fill.style.width = percent + "%";
+  text.textContent = monsterHP + " / " + monsterMaxHP;
+}
+
 
 function damageMonster(){
   if(!monster.visible) return;
@@ -530,14 +559,19 @@ function damageMonster(){
   const damage = 5 + character.stats.POW * 2;
   monsterHP -= damage;
 
+  monsterHP = Math.max(0, monsterHP);
+
+  updateMonsterHPUI();
+
   document.getElementById("message").textContent =
     "ダメージ！ " + damage +
-    " / 敵HP " + Math.max(0,monsterHP);
+    " / 敵HP " + monsterHP;
 
   if(monsterHP <= 0){
     defeatMonster();
   }
 }
+
 
 updateRPGUI();
   
