@@ -877,6 +877,26 @@ function animate(){
   }
 
   updateCamera();
+  
+// ===== MONSTER AI：プレイヤー追跡 =====
+if (monster.visible) {
+  const dx = player.position.x - monster.position.x;
+  const dz = player.position.z - monster.position.z;
+
+  const distance = Math.sqrt(dx * dx + dz * dz);
+
+  // 一定距離以内に入ると追いかける
+  if (distance < 12 && distance > 1.8) {
+    const speed = 2.2;
+
+    monster.position.x += (dx / distance) * speed * dt;
+    monster.position.z += (dz / distance) * speed * dt;
+
+    // プレイヤーの方向を向く
+    monster.rotation.y = Math.atan2(dx, dz);
+  }
+}
+
   renderer.render(scene,camera);
 }
 
