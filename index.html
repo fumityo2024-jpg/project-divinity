@@ -576,11 +576,20 @@ function updateMonsterHPUI(){
 }
 
 
-function showDamagePopup(damage){
+
+function showDamagePopup(damage, isCritical = false){
   const popup = document.createElement("div");
 
   popup.className = "damagePopup";
-  popup.textContent = "-" + damage;
+  popup.textContent = isCritical
+    ? "CRITICAL!! -" + damage
+    : "-" + damage;
+
+  if(isCritical){
+    popup.style.color = "#ffd700";
+    popup.style.fontSize = "32px";
+    popup.style.zIndex = "40";
+  }
 
   const game = document.getElementById("game");
 
@@ -600,24 +609,39 @@ function showDamagePopup(damage){
 
   setTimeout(()=>{
     popup.remove();
-  },800);
+  },1000);
 }
-
+　
 
 function damageMonster(){
   if(!monster.visible) return;
 
-  const damage = 5 + character.stats.POW * 2;
-  monsterHP -= damage;
+  const baseDamage = 5 + character.stats.POW * 2;
 
+  // LUC 1につきクリティカル率0.5%アップ
+  const criticalRate = Math.min(
+    50,
+    5 + character.stats.LUC * 0.5
+  );
+
+  const isCritical = Math.random() * 100 < criticalRate;
+
+  const damage = isCritical
+    ? baseDamage * 2
+    : baseDamage;
+
+  monsterHP -= damage;
   monsterHP = Math.max(0, monsterHP);
- showDamagePopup(damage); 
+
+  showDamagePopup(damage, isCritical);
 
   updateMonsterHPUI();
 
   document.getElementById("message").textContent =
-    "ダメージ！ " + damage +
-    " / 敵HP " + monsterHP;
+    isCritical
+      ? "CRITICAL!! " + damage + " ダメージ！"
+      : "ダメージ！ " + damage +
+        " / 敵HP " + monsterHP;
 
   if(monsterHP <= 0){
     defeatMonster();
