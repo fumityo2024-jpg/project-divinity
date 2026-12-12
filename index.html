@@ -824,91 +824,160 @@ document.getElementById("attack").addEventListener("pointerdown",()=>{
 // GAME LOOP
 const clock=new THREE.Clock();
 
+
+let isDead = false;
+let respawnTimer = 0;
+
+// 最初の出現位置
+const respawnPosition = new THREE.Vector3(
+  player.position.x,
+  1.1,
+  player.position.z
+);
+
 function animate(){
   requestAnimationFrame(animate);
 
-  const dt=Math.min(clock.getDelta(),.05);
+  const dt = Math.min(clock.getDelta(), .05);
+
+  // ===== DEATH / RESPAWN =====
+  if (isDead) {
+    respawnTimer -= dt;
+
+    if (respawnTimer <= 0) {
+      isDead = false;
+
+      character.hp = character.maxHp;
+
+      player.position.copy(respawnPosition);
+      player.position.y = 1.1;
+
+      jumpVelocity = 0;
+      moveX = 0;
+      moveZ = 0;
+
+      updateRPGUI();
+
+      const deathScreen = document.getElementById("deathScreen");
+      if (deathScreen) deathScreen.remove();
+    }
+
+    updateCamera();
+    renderer.render(scene,camera);
+    return;
+  }
 
   // MOVEMENT
-  const inputLength=Math.hypot(moveX,moveZ);
+  const inputLength = Math.hypot(moveX,moveZ);
 
-  if(inputLength>.05){
-    const forward=new THREE.Vector3(
+  if(inputLength > .05){
+    const forward = new THREE.Vector3(
       -Math.sin(cameraAngle),0,-Math.cos(cameraAngle)
     );
-    const right=new THREE.Vector3(
+    const right = new THREE.Vector3(
       Math.cos(cameraAngle),0,-Math.sin(cameraAngle)
     );
 
-    const direction=forward.clone().multiplyScalar(-moveZ)
+    const direction = forward.clone().multiplyScalar(-moveZ)
       .add(right.multiplyScalar(moveX)).normalize();
 
     player.position.addScaledVector(direction,6*dt);
-    player.rotation.y=Math.atan2(direction.x,direction.z);
+    player.rotation.y = Math.atan2(direction.x,direction.z);
   }
 
   // ISLAND BOUNDARY
-  const dist=Math.hypot(player.position.x,player.position.z);
+  const dist = Math.hypot(player.position.x,player.position.z);
 
-  if(dist>26){
-    player.position.x*=26/dist;
-    player.position.z*=26/dist;
+  if(dist > 26){
+    player.position.x *= 26/dist;
+    player.position.z *= 26/dist;
   }
 
   // JUMP PHYSICS
-  jumpVelocity-=18*dt;
-  player.position.y+=jumpVelocity*dt;
+  jumpVelocity -= 18*dt;
+  player.position.y += jumpVelocity*dt;
 
-  if(player.position.y<1.1){
-    player.position.y=1.1;
-    jumpVelocity=0;
+  if(player.position.y < 1.1){
+    player.position.y = 1.1;
+    jumpVelocity = 0;
   }
 
   // MONSTER ANIMATION
-  slime.position.y=.65+Math.sin(clock.elapsedTime*3)*.12;
-  monster.rotation.y+=dt*.3;
+  slime.position.y = .65+Math.sin(clock.elapsedTime*3)*.12;
+  monster.rotation.y += dt*.3;
 
   // ATTACK ANIMATION
-  if(attacking>0){
-    attacking-=dt;
-    sword.rotation.x=-1;
+  if(attacking > 0){
+    attacking -= dt;
+    sword.rotation.x = -1;
   }else{
-    sword.rotation.x=0;
+    sword.rotation.x = 0;
   }
 
   updateCamera();
-  
 
-  // ===== MONSTER AI：追跡＆攻撃 =====
-  if (monster.visible) {
-    const dx = player.position.x - monster.position.x;
-    const dz = player.position.z - monster.position.z;
+  // MONSTER AI
+  if(monster.visible){
+    const dx = player.position.x-monster.position.x;
+    const dz = player.position.z-monster.position.z;
+    const distance = Math.sqrt(dx*dx+dz*dz);
 
-    const distance = Math.sqrt(dx * dx + dz * dz);
-
-    // プレイヤーを追跡
-    if (distance < 12 && distance > 1.8) {
+    if(distance < 12 && distance > 1.8){
       const speed = 2.2;
 
-      monster.position.x += (dx / distance) * speed * dt;
-      monster.position.z += (dz / distance) * speed * dt;
+      monster.position.x += dx/distance*speed*dt;
+      monster.position.z += dz/distance*speed*dt;
 
-      monster.rotation.y = Math.atan2(dx, dz);
+      monster.rotation.y = Math.atan2(dx,dz);
     }
 
-    // プレイヤーへの攻撃
-    if (distance <= 1.8 && character.hp > 0) {
+    // MONSTER ATTACK
+    if(distance <= 1.8 && character.hp > 0){
       monster.userData.attackCooldown =
-        (monster.userData.attackCooldown || 0) - dt;
+        (monster.userData.attackCooldown || 0)-dt;
 
-      if (monster.userData.attackCooldown <= 0) {
-        const damage = 8;
-
-        character.hp = Math.max(0, character.hp - damage);
-
+      if(monster.userData.attackCooldown <= 0){
+        character.hp = Math.max(0,character.hp-8);
         updateRPGUI();
 
         monster.userData.attackCooldown = 1.5;
+
+        // DEATH
+        if(character.hp <= 0){
+          isDead = true;
+          respawnTimer = 3;
+
+          moveX = 0;
+          moveZ = 0;
+          jumpVelocity = 0;
+
+          const screen = document.createElement("div");
+          screen.id = "deathScreen";
+
+          screen.style.cssText = `
+            position:fixed;
+            inset:0;
+            background:rgba(0,0,0,.85);
+            color:white;
+            display:flex;
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            z-index:9999;
+            font-family:sans-serif;
+          `;
+
+          screen.innerHTML = `
+            <div style="font-size:42px;font-weight:bold;color:#ff5555;">
+              YOU DIED
+            </div>
+            <div style="font-size:18px;margin-top:15px;">
+              3秒後に復活します...
+            </div>
+          `;
+
+          document.body.appendChild(screen);
+        }
       }
     }
   }
@@ -917,6 +986,7 @@ function animate(){
 }
 
 animate();
+
 
 // RESIZE
 window.addEventListener("resize",()=>{
