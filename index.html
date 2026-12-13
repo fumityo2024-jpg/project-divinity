@@ -147,6 +147,7 @@ button:disabled{opacity:.4}
 </div>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from "three";
 
@@ -1356,6 +1357,35 @@ extraPanel('modelV5','3D MODEL LAB','<p>商用利用許可のあるGLB/GLTFのHT
 $('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
 function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;for(const e of extraEnemies){const d=player.position.clone().sub(e.root.position);d.y=0;const len=d.length();e.cool-=dt;if(len<12&&len>2.6){e.root.position.addScaledVector(d.normalize(),dt*1.6);e.root.rotation.y=Math.atan2(d.x,d.z);}if(len<2.8&&e.cool<=0&&performance.now()>dodgeUntil){e.cool=2.4;character.hp=Math.max(0,character.hp-Math.max(1,Math.floor(enemyTypes[e.type].damage*.45)-defense()));updateStatus();if(character.hp<=0){die();break;}}}if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
 $('logo').textContent='PROJECT: DIVINITY · V5';
+
+
+// V6 progression expansion
+const rarity6=['普通','上質','希少','英雄','伝説','神話'];
+const colors6=[0xbfc6ce,0x65cc88,0x63aaff,0xb98aff,0xffbf55,0xff6688];
+const advanced6={warrior:['聖騎士','狂戦士'],mage:['大魔導士','精霊術師'],rogue:['暗殺者','トレジャーハンター'],ninja:['影忍','幻術師'],archer:['狙撃手','魔弓士'],priest:['大司祭','神聖術師']};
+let progress6={gear:[],equipped:null,advanced:null,pet:null,clears:0,claimed:[]};
+let dungeon6=null,bossCharge6=0,bossWait6=5,bossMarker6=null;
+const petRoot6=group(scene);mesh(petRoot6,new THREE.SphereGeometry(.36,20,16),mat(0x79c8ff,.2,.3),0,.45,0);for(const x of [-.2,.2]){mesh(petRoot6,new THREE.ConeGeometry(.14,.36,8),mat(0x79c8ff),x,.85,0);mesh(petRoot6,new THREE.SphereGeometry(.045,10,8),basic(0x17283b),x,.5,.29);}petRoot6.visible=false;
+const saveData6=createSaveData,load6=loadGame;
+createSaveData=function(){return {...saveData6(),progress6:JSON.parse(JSON.stringify(progress6))};};
+loadGame=function(show=false){const ok=load6(show);if(ok){const d=JSON.parse(localStorage.getItem(SAVE_KEY));progress6={gear:[],equipped:null,advanced:null,pet:null,clears:0,claimed:[],...d.progress6};dungeon6=null;}return ok;};
+const power6=attackPower,magic6=magicPower,def6=defense;
+function advancedActive6(){return advanced6[profile.job]?.includes(progress6.advanced);}
+attackPower=()=>Math.round(power6()*(advancedActive6()?1.18:1)+(progress6.gear.find(g=>g.id===progress6.equipped)?.bonus||0)+(progress6.pet?.level||0));
+magicPower=()=>Math.round(magic6()*(advancedActive6()?1.18:1));
+defense=()=>Math.round(def6()*(advancedActive6()?1.15:1));
+const kill6=questKill;
+questKill=function(type){kill6(type);const e=enemyTypes[type];if(Math.random()<(e.boss?1:.32)){const r=Math.random(),tier=r<.008?5:r<.035?4:r<.12?3:r<.32?2:r<.65?1:0;const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2),name:rarity6[tier]+'の戦闘紋章',tier,bonus:Math.max(2,Math.round(e.level*.5+3+tier*4))};if(progress6.gear.length<200)progress6.gear.push(item);say(item.name+' 獲得！');}if(!progress6.pet&&Math.random()<.08){progress6.pet={name:e.name+'の幼体',level:1,exp:0};}else if(progress6.pet){progress6.pet.exp+=10;if(progress6.pet.exp>=progress6.pet.level*30){progress6.pet.exp=0;progress6.pet.level++;}}if(dungeon6&&dungeon6.zone===currentZone){dungeon6.kills++;if(dungeon6.kills>=5){progress6.clears++;goldCoins+=250;inventory.push('強化石','魔力結晶');dungeon6=null;say('試練クリア！ GOLD +250');}}};
+extraPanel('progress6','ADVENTURE GUILD','<div id="progressBody6"></div>');
+function guild6(){const d=$('progressBody6');d.replaceChildren();function line(t){const c=document.createElement('div');c.className='card';c.textContent=t;d.appendChild(c);return c;}function btn(c,t,fn,disabled=false){const b=document.createElement('button');b.textContent=t;b.disabled=disabled;b.onclick=()=>{fn();saveGame();updateStatus();guild6();};c.appendChild(b);}
+let c=line('二次転職（Lv.30） 現在：'+(advancedActive6()?progress6.advanced:jobs[profile.job][0]));for(const n of advanced6[profile.job])btn(c,n,()=>{progress6.advanced=n;},character.level<30);
+c=line('戦闘試練：現在の島で5体討伐 / クリア '+progress6.clears+'回'+(dungeon6?' / '+dungeon6.kills+'/5':''));btn(c,'試練開始',()=>{dungeon6={zone:currentZone,kills:0};},!!dungeon6);if(dungeon6)btn(c,'中止',()=>{dungeon6=null;});
+c=line(progress6.pet?'ペット：'+progress6.pet.name+' Lv.'+progress6.pet.level+' EXP '+progress6.pet.exp:'ペット：討伐時に一定確率で仲間になる');if(progress6.pet)btn(c,'育成（50G）',()=>{goldCoins-=50;progress6.pet.level++;},goldCoins<50);
+line('戦闘紋章：装備枠1つ / '+progress6.gear.length+'/200');for(const g of progress6.gear){c=line(g.name+' 攻撃 +'+g.bonus);c.style.borderColor='#'+colors6[g.tier].toString(16).padStart(6,'0');btn(c,progress6.equipped===g.id?'装備中':'装備',()=>{progress6.equipped=g.id;},progress6.equipped===g.id);btn(c,'売却 20G',()=>{progress6.gear=progress6.gear.filter(x=>x.id!==g.id);if(progress6.equipped===g.id)progress6.equipped=null;goldCoins+=20;});}}
+extraMenu('冒険者ギルド',()=>{guild6();openPanel('progress6');});
+const zone6=buildZone;buildZone=function(type){dungeon6=null;zone6(type);};
+const tick6=tickV5;tickV5=function(dt){tick6(dt);petRoot6.visible=!!progress6.pet&&!dead;if(petRoot6.visible){const target=player.position.clone().add(new THREE.Vector3(1.5,0,1.2));petRoot6.position.lerp(target,Math.min(1,dt*5));petRoot6.position.y=GROUND_Y+.1+Math.sin(clock.elapsedTime*4)*.12;}if(dead||!enemy.visible||!enemyTypes[enemyType].boss){bossCharge6=0;bossWait6=5;if(bossMarker6)bossMarker6.visible=false;return;}if(bossCharge6>0){bossCharge6-=dt;if(bossCharge6<=0){if(bossMarker6){bossMarker6.visible=false;if(player.position.distanceTo(bossMarker6.position)<5&&performance.now()>dodgeUntil){character.hp=Math.max(0,character.hp-Math.max(5,enemyTypes[enemyType].damage*2-defense()));updateStatus();if(!character.hp)die();}}bossWait6=7;}return;}bossWait6-=dt;if(bossWait6<=0&&player.position.distanceTo(enemy.position)<15){if(!bossMarker6){bossMarker6=mesh(scene,new THREE.RingGeometry(4.6,5,48),new THREE.MeshBasicMaterial({color:0xff3344,side:THREE.DoubleSide,transparent:true,opacity:.8}));bossMarker6.rotation.x=-Math.PI/2;}bossMarker6.position.set(player.position.x,GROUND_Y+.06,player.position.z);bossMarker6.visible=true;bossCharge6=2;say('危険！ 赤い範囲から離れろ！');}};
+$('logo').textContent='PROJECT: DIVINITY · V6';
 
 // START
 buildScenery("island");
