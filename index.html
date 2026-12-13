@@ -1681,6 +1681,23 @@ extraMenu('パーティー通信',()=>{openPanel('party48');void syncParty48();}
 const tick48=tickV5;tickV5=function(dt){tick48(dt);if(partyUid48&&partyUid48!==session?.user.id){$('partyMembers48').replaceChildren();$('partyChat48').replaceChildren();$('partyStatus48').textContent='未接続';partyUid48=null;}partyTime48+=dt;if(partyTime48>=5){partyTime48=0;void syncParty48();}};
 $('logo').textContent='PROJECT: DIVINITY · V48';
 
+// V52: isolated server-backed party raid
+extraPanel('raid52','協力ボス：古代の守護竜','<p id="raidStatus52">パーティーに参加して挑戦</p><progress id="raidHp52" max="3000" value="3000" style="width:100%"></progress><p id="raidReward52"></p><button id="raidAttack52">協力攻撃</button><button id="raidClaim52">討伐報酬受取</button><button id="raidRestart52">再挑戦</button><button id="raidRead52">更新</button><div id="raidGuild52"></div>');
+let raidBusy52=false,raidTimer52=0,raidOpen52=false;
+async function raid52(op='read'){
+ if(raidBusy52||!cloudReady||!session||!cloud)return;
+ raidBusy52=true;const uid=session.user.id;
+ try{const {data,error}=await cloud.rpc('dv_raid_action52',{op});if(error)throw error;if(session?.user.id!==uid)return;
+ $('raidHp52').value=data.hp;$('raidStatus52').textContent=data.hp?'守護竜 HP '+data.hp+' / 3000':'討伐成功！';
+ $('raidReward52').textContent='協力勲章 '+data.tokens+' / '+(data.claimed?'受取済み':'未受取');
+ $('raidAttack52').disabled=data.hp<=0;$('raidClaim52').disabled=data.hp>0||data.claimed;$('raidRestart52').disabled=data.hp>0;
+ const root=$('raidGuild52');root.replaceChildren();const title=document.createElement('p');title.textContent='ギルドランキング';root.append(title);for(const [i,g] of (data.guilds||[]).entries()){const p=document.createElement('p');p.textContent=(i+1)+'位 '+g.name+' Lv.'+g.level+' / XP '+g.xp;root.append(p);}
+ }catch(e){if(session?.user.id===uid)$('raidStatus52').textContent=e.message;}finally{raidBusy52=false;}
+}
+$('raidAttack52').onclick=()=>raid52('attack');$('raidClaim52').onclick=()=>raid52('claim');$('raidRestart52').onclick=()=>raid52('restart');$('raidRead52').onclick=()=>raid52();
+extraMenu('協力ボス・ギルド順位',()=>{openPanel('raid52');raidOpen52=true;void raid52();});
+const tick52=tickV5;tickV5=function(dt){tick52(dt);raidTimer52+=dt;if(raidTimer52>=3){raidTimer52=0;if(raidOpen52&&$('raid52').getClientRects().length)void raid52();}};
+
 // START
 buildScenery("island");
 updateStatus();
