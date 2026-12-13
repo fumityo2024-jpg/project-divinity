@@ -10,188 +10,146 @@
 html,body{margin:0;overflow:hidden;background:#101c2c;color:white;font-family:sans-serif;touch-action:manipulation}
 #game{position:fixed;inset:0;touch-action:none}
 #game canvas{width:100%;height:100%;display:block}
-button{touch-action:manipulation;cursor:pointer}
 #ui{position:fixed;inset:0;pointer-events:none}
-#logo{position:absolute;top:14px;left:14px;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 8px #000}
-#status{position:absolute;top:45px;left:14px;font-size:12px;text-shadow:0 2px 5px #000}
-#hp,#mp{width:145px;height:8px;background:#333;border-radius:8px;overflow:hidden;margin-top:5px}
-#hpbar{height:100%;background:#e94b62;width:100%}
-#mpbar{height:100%;background:#45aaff;width:100%}
-#level{position:absolute;top:14px;right:14px;background:#17283acc;padding:9px 12px;border:1px solid #a9d5ed66;border-radius:10px;font-size:12px}
-#message{position:absolute;top:105px;left:50%;transform:translateX(-50%);background:#101b2bcc;padding:10px 14px;border-radius:10px;font-size:12px;white-space:nowrap}
-#joystick{position:absolute;bottom:28px;left:22px;width:120px;height:120px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff65;pointer-events:auto;touch-action:none}
-#stick{position:absolute;width:50px;height:50px;left:33px;top:33px;border-radius:50%;background:#ffffffbb}
-#actions{position:absolute;bottom:25px;right:12px;display:flex;align-items:end;gap:6px;pointer-events:auto}
-.action{width:49px;height:49px;border-radius:50%;border:1px solid #ffffff99;background:#263f66dd;color:white;font-weight:bold;font-size:10px}
-#attack{width:66px;height:66px;background:linear-gradient(145deg,#b88b45,#75502b);font-size:12px}
-#fire{background:linear-gradient(145deg,#e86a32,#8b281b)}
-#thunder{background:linear-gradient(145deg,#e9c94a,#80621c)}
-#ice{background:linear-gradient(145deg,#55c9ed,#245b9c)}
-#heal{background:linear-gradient(145deg,#4dcf91,#176b58)}
-.menuButton{position:absolute;left:14px;pointer-events:auto;background:#182e48ee;color:white;border:1px solid #d4b36a;padding:8px 12px;border-radius:9px;font-size:11px}
-#statusBtn{top:95px}#inventoryBtn{top:139px}#blacksmithBtn{top:183px}#equipmentBtn{top:227px}#skillBtn{top:271px}
-#monsterSelect{position:absolute;top:28%;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-#monsterSelect button{background:#182e48ee;color:white;border:1px solid #d4b36a;border-radius:8px;padding:7px 11px}
-#monsterHPUI{position:absolute;top:18%;left:50%;transform:translateX(-50%);width:150px;text-align:center;font-size:11px;text-shadow:0 2px 4px black}
+button{touch-action:manipulation;cursor:pointer;color:white}
+#logo{position:absolute;top:12px;left:14px;font-weight:bold;letter-spacing:2px;text-shadow:0 2px 8px black}
+#status{position:absolute;top:42px;left:14px;font-size:11px;text-shadow:0 2px 5px black}
+#hp,#mp{width:145px;height:8px;background:#333;border-radius:8px;overflow:hidden;margin-top:4px}
+#hpbar{height:100%;background:#e94b62}
+#mpbar{height:100%;background:#45aaff}
+#level{position:absolute;top:12px;right:14px;background:#17283acc;padding:9px 12px;border:1px solid #a9d5ed66;border-radius:10px;font-size:12px}
+#message{position:absolute;top:100px;left:50%;transform:translateX(-50%);background:#101b2bcc;padding:9px 13px;border-radius:10px;font-size:11px;white-space:nowrap}
+.menuButton{position:absolute;left:12px;pointer-events:auto;background:#182e48ee;border:1px solid #d4b36a;padding:7px 10px;border-radius:8px;font-size:10px}
+#statusBtn{top:95px}#inventoryBtn{top:135px}#blacksmithBtn{top:175px}#equipmentBtn{top:215px}#skillBtn{top:255px}
+#joystick{position:absolute;bottom:22px;left:20px;width:112px;height:112px;border-radius:50%;background:#ffffff25;border:2px solid #ffffff65;pointer-events:auto;touch-action:none}
+#stick{position:absolute;width:46px;height:46px;left:31px;top:31px;border-radius:50%;background:#ffffffbb}
+#actions{position:absolute;bottom:20px;right:10px;display:flex;align-items:end;gap:5px;pointer-events:auto}
+.action{width:45px;height:45px;border-radius:50%;border:1px solid #ffffff99;background:#263f66dd;font-weight:bold;font-size:9px}
+#attack{width:60px;height:60px;background:linear-gradient(145deg,#b88b45,#75502b)}
+#fire{background:#a84425}#thunder{background:#92751c}#ice{background:#245b9c}#heal{background:#176b58}
+#monsterHPUI{position:absolute;top:17%;left:50%;transform:translateX(-50%);width:150px;text-align:center;font-size:11px;text-shadow:0 2px 4px black}
 #monsterHPBack{height:9px;background:#333;border:1px solid #ddd;border-radius:10px;overflow:hidden}
-#monsterHPFill{height:100%;width:100%;background:#e84242}
-#monsterHPText{font-size:10px;margin-top:3px}
-.panel{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(360px,88vw);max-height:82vh;overflow-y:auto;z-index:100;pointer-events:auto;padding:15px;border-radius:15px;background:#12243bf5;border:1px solid #d5b66c;box-shadow:0 8px 35px #0009}
+#monsterHPFill{height:100%;background:#e84242}
+.panel{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(370px,90vw);max-height:84vh;overflow-y:auto;z-index:100;padding:14px;border-radius:15px;background:#12243bf5;border:1px solid #d5b66c;box-shadow:0 8px 35px #0009;pointer-events:auto}
 .panel h2{text-align:center;color:#e8c879;margin:0 0 12px;font-size:17px}
-.panelClose{width:100%;margin-top:12px;padding:10px;border:0;border-radius:8px;background:#70512e;color:white}
-.statRow{display:flex;justify-content:space-between;align-items:center;padding:6px 3px;border-bottom:1px solid #ffffff22;font-size:12px}
-.statRow button,.recipe button,.upgradeButton,.skillRow button{background:#96713a;color:white;border:0;border-radius:7px;padding:8px 12px;font-weight:bold}
-button:disabled{opacity:.35}
-.itemRow,.recipe,.upgradeBox,.skillRow{padding:11px;margin:8px 0;background:#ffffff0d;border:1px solid #ffffff25;border-radius:9px;font-size:12px}
-.COMMON{color:#eee}.RARE{color:#62c5ff}.EPIC{color:#d99aff}.LEGENDARY{color:#ffd45a}
-.recipeName{font-weight:bold;color:#f5d58a;font-size:14px;margin-bottom:6px}
+.panelClose,.mainButton{width:100%;margin-top:10px;padding:10px;border:0;border-radius:8px;background:#70512e}
+.statRow,.equipRow{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:1px solid #ffffff22;font-size:12px}
+.statRow button,.recipe button,.upgradeButton,.skillRow button{background:#96713a;border:0;border-radius:7px;padding:8px 12px}
+.itemRow,.recipe,.skillRow{padding:10px;margin:7px 0;background:#ffffff0d;border:1px solid #ffffff25;border-radius:9px;font-size:12px}
+.recipeName{font-weight:bold;color:#f5d58a;font-size:14px;margin-bottom:5px}
 .recipeInfo{color:#ccc;font-size:11px;line-height:1.7;margin-bottom:8px}
 .recipe button{width:100%}
-#equipmentPreview{height:155px;margin:10px 0;border:1px solid #668fc5;border-radius:10px;background:radial-gradient(circle,#304d75,#101a30)}
+#equipmentPreview{height:160px;margin:10px 0;border:1px solid #668fc5;border-radius:10px;background:radial-gradient(circle,#304d75,#101a30)}
 #equipmentCanvas{width:100%;height:100%;display:block}
-.equipRow{display:flex;justify-content:space-between;padding:10px;margin:7px 0;background:#263a58;border-radius:8px;font-size:12px}
-#equipmentStats{padding:10px;background:#101b30;border-radius:8px;font-size:12px;line-height:1.8}
-#upgradePanel{border-color:#b88b45;background:linear-gradient(145deg,#1c2b43,#0b1324)}
-.upgradeBox{text-align:center;padding:15px}
-#upgradeItem{font-size:17px;color:#ffe49a;font-weight:bold}
-#upgradeLevel{font-size:30px;font-weight:bold;color:#ffd36c;margin:8px}
-#upgradeStats{line-height:1.8;color:#ddd}
-#upgradeChance{margin:10px;color:#9edbff;font-weight:bold}
-#upgradeStoneCount{color:#d99aff;margin:8px}
-#upgradeMessage{min-height:20px;color:#ffe49a;font-size:12px;margin:8px}
-#skillPoints{padding:10px;background:#1d3656;border-radius:8px;text-align:center;color:#ffe49a;margin-bottom:10px}
+#equipmentStats,#skillPoints{padding:10px;background:#101b30;border-radius:8px;font-size:12px;line-height:1.8}
+.upgradeBox{text-align:center;padding:12px;background:#ffffff0d;border-radius:10px}
+#upgradeItem{font-size:16px;color:#ffe49a}
+#upgradeLevel{font-size:30px;color:#ffd36c;margin:8px}
+#upgradeStats{font-size:12px;line-height:1.8}
+#upgradeChance,#upgradeStoneCount,#upgradeMessage{font-size:12px;margin:8px}
+#upgradeChance{color:#9edbff}
 .skillRow{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .skillDescription{flex:1;line-height:1.6}
-.skillRow button{min-width:52px}
-#deathScreen{position:fixed;inset:0;background:#000d;z-index:999;display:flex;flex-direction:column;justify-content:center;align-items:center}
-.damagePopup{position:absolute;color:#ff5555;font-size:25px;font-weight:900;text-shadow:2px 2px 4px #000;pointer-events:none;animation:float .8s forwards}
-.magicPopup{position:absolute;font-size:20px;font-weight:900;text-shadow:0 2px 5px #000;pointer-events:none;animation:float .9s forwards}
-@keyframes float{to{opacity:0;transform:translateY(-65px)}}
-#errorScreen{display:none;position:fixed;inset:0;z-index:9999;background:#170b0b;color:white;padding:20px;white-space:pre-wrap;overflow:auto}
+#errorScreen{display:none;position:fixed;inset:0;z-index:9999;background:#170b0b;padding:20px;white-space:pre-wrap;overflow:auto}
+.damagePopup{position:absolute;color:#ff5555;font-size:23px;font-weight:900;text-shadow:2px 2px 4px black;pointer-events:none;animation:float .8s forwards}
+@keyframes float{to{opacity:0;transform:translateY(-60px)}}
 @media(orientation:portrait){#game:after{content:"スマートフォンを横向きにしてください";position:fixed;inset:0;background:#101c2c;color:white;display:flex;align-items:center;justify-content:center;z-index:1000;font-size:18px}}
-@media(orientation:landscape){#message{top:75px}}
 @media(max-height:430px){
-#joystick{width:96px;height:96px;bottom:15px}
-#stick{width:42px;height:42px;left:25px;top:25px}
-#actions{bottom:13px;gap:4px}
-.action{width:43px;height:43px;font-size:9px}
-#attack{width:58px;height:58px}
-.menuButton{padding:6px 9px}
-#statusBtn{top:82px}#inventoryBtn{top:120px}#blacksmithBtn{top:158px}#equipmentBtn{top:196px}#skillBtn{top:234px}
+#joystick{width:90px;height:90px;bottom:12px}
+#stick{width:40px;height:40px;left:23px;top:23px}
+#actions{bottom:10px;gap:3px}
+.action{width:40px;height:40px;font-size:8px}
+#attack{width:54px;height:54px}
+.menuButton{padding:5px 8px}
 }
 </style>
 </head>
 <body>
 <div id="game"></div>
-
 <div id="monsterHPUI">
-<div id="monsterName">スライム Lv.1</div>
-<div id="monsterHPBack"><div id="monsterHPFill"></div></div>
-<div id="monsterHPText">50 / 50</div>
+ <div id="monsterName">スライム Lv.1</div>
+ <div id="monsterHPBack"><div id="monsterHPFill"></div></div>
+ <div id="monsterHPText">50 / 50</div>
 </div>
-
-<div id="monsterSelect">
-<button id="slimeBtn">スライム</button>
-<button id="goblinBtn">ゴブリン</button>
-</div>
-
 <div id="ui">
-<div id="logo">PROJECT: DIVINITY</div>
-<div id="status"></div>
-<div id="level">始まりの島</div>
-<button class="menuButton" id="statusBtn">STATUS</button>
-<button class="menuButton" id="inventoryBtn">INVENTORY</button>
-<button class="menuButton" id="blacksmithBtn">BLACKSMITH</button>
-<button class="menuButton" id="equipmentBtn">EQUIPMENT</button>
-<button class="menuButton" id="skillBtn">SKILLS</button>
-<div id="message">神々に抗う冒険が始まる。</div>
-<div id="joystick"><div id="stick"></div></div>
-<div id="actions">
-<button class="action" id="fire">FIRE</button>
-<button class="action" id="thunder">THUNDER</button>
-<button class="action" id="ice">ICE</button>
-<button class="action" id="heal">HEAL</button>
-<button class="action" id="jump">JUMP</button>
-<button class="action" id="attack">ATTACK</button>
-</div>
+ <div id="logo">PROJECT: DIVINITY</div>
+ <div id="status"></div>
+ <div id="level">始まりの島</div>
+ <div id="message">神々に抗う冒険が始まる。</div>
+ <button class="menuButton" id="statusBtn">STATUS</button>
+ <button class="menuButton" id="inventoryBtn">INVENTORY</button>
+ <button class="menuButton" id="blacksmithBtn">BLACKSMITH</button>
+ <button class="menuButton" id="equipmentBtn">EQUIPMENT</button>
+ <button class="menuButton" id="skillBtn">SKILLS</button>
+ <div id="joystick"><div id="stick"></div></div>
+ <div id="actions">
+  <button class="action" id="fire">FIRE</button>
+  <button class="action" id="thunder">THUNDER</button>
+  <button class="action" id="ice">ICE</button>
+  <button class="action" id="heal">HEAL</button>
+  <button class="action" id="jump">JUMP</button>
+  <button class="action" id="attack">ATTACK</button>
+ </div>
 </div>
 
 <div id="statusPanel" class="panel">
-<h2>CHARACTER STATUS</h2>
-<div id="levelInfo"></div><div id="expInfo"></div><div id="pointInfo"></div>
-<div id="statList"></div><div id="equipmentInfo"></div>
-<button class="panelClose" data-close="statusPanel">CLOSE</button>
+ <h2>CHARACTER STATUS</h2>
+ <div id="levelInfo"></div><div id="expInfo"></div><div id="pointInfo"></div>
+ <div id="statList"></div><div id="equipmentInfo"></div>
+ <button class="panelClose" data-close="statusPanel">CLOSE</button>
 </div>
-
 <div id="inventoryPanel" class="panel">
-<h2>ITEM INVENTORY</h2>
-<div id="inventoryList"></div>
-<button class="panelClose" data-close="inventoryPanel">CLOSE</button>
+ <h2>ITEM INVENTORY</h2><div id="inventoryList"></div>
+ <button class="panelClose" data-close="inventoryPanel">CLOSE</button>
 </div>
-
 <div id="blacksmithPanel" class="panel">
-<h2>BLACKSMITH</h2>
-<div id="recipeList"></div>
-<button class="panelClose" data-close="blacksmithPanel">CLOSE</button>
+ <h2>BLACKSMITH</h2><div id="recipeList"></div>
+ <button class="panelClose" data-close="blacksmithPanel">CLOSE</button>
 </div>
-
 <div id="equipmentPanel" class="panel">
-<h2>EQUIPMENT</h2>
-<div id="equipmentPreview"><canvas id="equipmentCanvas"></canvas></div>
-<div class="equipRow">⚔️ 武器 <span id="equipWeapon">なし</span></div>
-<div class="equipRow">🛡️ 防具 <span id="equipArmor">なし</span></div>
-<div class="equipRow">💍 装飾品 <span id="equipAccessory">なし</span></div>
-<div id="equipmentStats"></div>
-<button class="panelClose" id="openUpgrade">装備を強化する</button>
-<button class="panelClose" data-close="equipmentPanel">CLOSE</button>
+ <h2>EQUIPMENT</h2>
+ <div id="equipmentPreview"><canvas id="equipmentCanvas"></canvas></div>
+ <div id="equipmentRows"></div>
+ <div id="equipmentStats"></div>
+ <button class="panelClose" id="openUpgrade">装備を強化する</button>
+ <button class="panelClose" data-close="equipmentPanel">CLOSE</button>
 </div>
-
 <div id="upgradePanel" class="panel">
-<h2>BLACKSMITH ENHANCEMENT</h2>
-<div class="upgradeBox">
-<div id="upgradeItem">装備を選択してください</div>
-<div id="upgradeLevel">+0</div>
-<div id="upgradeStats"></div>
-<div id="upgradeChance"></div>
-<div id="upgradeStoneCount"></div>
-<div id="upgradeMessage"></div>
-<button class="upgradeButton" id="enhanceButton">強化する</button>
+ <h2>BLACKSMITH ENHANCEMENT</h2>
+ <div class="upgradeBox">
+  <div id="upgradeSelector"></div>
+  <div id="upgradeItem">装備を選択してください</div>
+  <div id="upgradeLevel">+0</div>
+  <div id="upgradeStats"></div>
+  <div id="upgradeChance"></div>
+  <div id="upgradeStoneCount"></div>
+  <div id="upgradeMessage"></div>
+  <button class="upgradeButton" id="enhanceButton">強化する</button>
+ </div>
+ <div style="font-size:11px;color:#aaa;text-align:center;margin-top:8px">最大強化 +10 / 失敗しても装備は失われません</div>
+ <button class="panelClose" data-close="upgradePanel">CLOSE</button>
 </div>
-<div style="font-size:11px;color:#aaa;text-align:center">強化上限 +10 / 強化に失敗しても装備は失われません</div>
-<button class="panelClose" data-close="upgradePanel">CLOSE</button>
-</div>
-
 <div id="skillPanel" class="panel">
-<h2>MAGIC SKILLS</h2>
-<div id="skillPoints"></div>
-<div id="skillList"></div>
-<button class="panelClose" data-close="skillPanel">CLOSE</button>
+ <h2>MAGIC SKILLS</h2><div id="skillPoints"></div><div id="skillList"></div>
+ <button class="panelClose" data-close="skillPanel">CLOSE</button>
 </div>
-
 <div id="errorScreen"></div>
 
 <script>
 window.addEventListener("error",e=>{
-const box=document.getElementById("errorScreen");
-box.style.display="block";
-box.textContent="GAME ERROR\n"+e.message+"\n"+e.filename+"\n行："+e.lineno;
+ const box=document.getElementById("errorScreen");
+ box.style.display="block";
+ box.textContent="GAME ERROR\n"+e.message+"\n"+e.filename+"\n行："+e.lineno;
 });
-window.addEventListener("unhandledrejection",e=>{
-const box=document.getElementById("errorScreen");
-box.style.display="block";
-box.textContent="PROMISE ERROR\n"+String(e.reason);
-});
-document.querySelectorAll("[data-close]").forEach(button=>{
-button.addEventListener("click",()=>{
-document.getElementById(button.dataset.close).style.display="none";
-});
+document.querySelectorAll("[data-close]").forEach(b=>{
+ b.onclick=()=>document.getElementById(b.dataset.close).style.display="none";
 });
 </script>
 
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 
-// SCENE
+const $=id=>document.getElementById(id);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8dc9e8);
 scene.fog=new THREE.Fog(0x9acbe0,35,110);
@@ -202,2065 +160,527 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 renderer.shadowMap.enabled=true;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
-document.getElementById("game").appendChild(renderer.domElement);
+$("game").appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xc9e9ff,0x66734d,2));
 const sun=new THREE.DirectionalLight(0xffe8c0,3);
-sun.position.set(-20,35,15);
-sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
-scene.add(sun);
+sun.position.set(-20,35,15);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 
-// WORLD
-const water=new THREE.Mesh(
-new THREE.PlaneGeometry(250,250),
-new THREE.MeshStandardMaterial({color:0x268eb5,roughness:.25,metalness:.25})
-);
-water.rotation.x=-Math.PI/2;
-water.position.y=-2;
-scene.add(water);
-
-const island=new THREE.Mesh(
-new THREE.CylinderGeometry(30,34,5,64),
-new THREE.MeshStandardMaterial({color:0x438a51})
-);
-island.position.y=-1.5;
-island.receiveShadow=true;
-scene.add(island);
-
-const grass=new THREE.Mesh(
-new THREE.CircleGeometry(29.8,64),
-new THREE.MeshStandardMaterial({color:0x6da95b})
-);
-grass.rotation.x=-Math.PI/2;
-grass.position.y=1.02;
-scene.add(grass);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(250,250),new THREE.MeshStandardMaterial({color:0x268eb5,roughness:.25,metalness:.25}));
+water.rotation.x=-Math.PI/2;water.position.y=-2;scene.add(water);
+const island=new THREE.Mesh(new THREE.CylinderGeometry(30,34,5,64),new THREE.MeshStandardMaterial({color:0x438a51}));
+island.position.y=-1.5;island.receiveShadow=true;scene.add(island);
+const grass=new THREE.Mesh(new THREE.CircleGeometry(29.8,64),new THREE.MeshStandardMaterial({color:0x6da95b}));
+grass.rotation.x=-Math.PI/2;grass.position.y=1.02;scene.add(grass);
 
 function makeTree(x,z,s){
-const g=new THREE.Group();
-const trunk=new THREE.Mesh(
-new THREE.CylinderGeometry(.25*s,.4*s,3*s,8),
-new THREE.MeshStandardMaterial({color:0x765035})
-);
-trunk.position.y=1.5*s;
-trunk.castShadow=true;
-g.add(trunk);
-const leaves=new THREE.Mesh(
-new THREE.ConeGeometry(2*s,5*s,8),
-new THREE.MeshStandardMaterial({color:0x267647})
-);
-leaves.position.y=4*s;
-leaves.castShadow=true;
-g.add(leaves);
-g.position.set(x,1,z);
-scene.add(g);
+ const g=new THREE.Group();
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.25*s,.4*s,3*s,8),new THREE.MeshStandardMaterial({color:0x765035}));
+ trunk.position.y=1.5*s;trunk.castShadow=true;g.add(trunk);
+ const leaves=new THREE.Mesh(new THREE.ConeGeometry(2*s,5*s,8),new THREE.MeshStandardMaterial({color:0x267647}));
+ leaves.position.y=4*s;leaves.castShadow=true;g.add(leaves);
+ g.position.set(x,1,z);scene.add(g);
 }
-for(let i=0;i<35;i++){
-const a=i/35*Math.PI*2,r=17+Math.random()*8;
-makeTree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.6);
-}
-
-// FIELD DECORATIONS
-const rockMat=new THREE.MeshStandardMaterial({color:0x777f8c,roughness:.95});
-const crystalMat=new THREE.MeshStandardMaterial({
-color:0x59d9ff,emissive:0x126b99,emissiveIntensity:.8,
-metalness:.35,roughness:.2
-});
-const flowerColors=[0xffd56a,0xff8bb8,0xc4a0ff,0xffffff];
-
+for(let i=0;i<35;i++){const a=i/35*Math.PI*2,r=17+Math.random()*8;makeTree(Math.cos(a)*r,Math.sin(a)*r,.7+Math.random()*.6)}
 for(let i=0;i<55;i++){
-const angle=Math.random()*Math.PI*2;
-const radius=5+Math.random()*21;
-const x=Math.cos(angle)*radius;
-const z=Math.sin(angle)*radius;
-
-if(i%3===0){
-const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(.25+Math.random()*.35,0),rockMat);
-rock.position.set(x,1.12,z);
-rock.rotation.set(Math.random(),Math.random(),Math.random());
-rock.castShadow=true;
-scene.add(rock);
-}
-if(i%7===0){
-const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.35+Math.random()*.25),crystalMat);
-crystal.position.set(x,1.35,z);
-crystal.rotation.y=Math.random()*Math.PI;
-scene.add(crystal);
-}
-if(i%2===0){
-const flower=new THREE.Mesh(
-new THREE.SphereGeometry(.12,8,8),
-new THREE.MeshStandardMaterial({color:flowerColors[i%flowerColors.length],emissive:flowerColors[i%flowerColors.length],emissiveIntensity:.15})
-);
-flower.position.set(x,1.18,z);
-flower.scale.set(1,.45,1);
-scene.add(flower);
-}
+ const a=Math.random()*Math.PI*2,r=5+Math.random()*21,x=Math.cos(a)*r,z=Math.sin(a)*r;
+ if(i%3===0){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.3,0),new THREE.MeshStandardMaterial({color:0x777f8c}));m.position.set(x,1.12,z);scene.add(m)}
+ if(i%7===0){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.4),new THREE.MeshStandardMaterial({color:0x59d9ff,emissive:0x126b99}));m.position.set(x,1.35,z);scene.add(m)}
+ if(i%2===0){const m=new THREE.Mesh(new THREE.SphereGeometry(.12,8,8),new THREE.MeshStandardMaterial({color:[0xffd56a,0xff8bb8,0xc4a0ff][i%3]}));m.position.set(x,1.18,z);m.scale.y=.45;scene.add(m)}
 }
 
-// PLAYER
+// CHARACTER
 const player=new THREE.Group();
+const mat=(color,metalness=0,roughness=.6)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+const skin=mat(0xf0c6a0),hairMat=mat(0x302638),cloth=mat(0x243d70),dark=mat(0x17243c),leather=mat(0x75472b),gold=mat(0xd6ad58,.8,.25),silver=mat(0xcbd8e8,.9,.2);
+function addMesh(parent,geo,material,pos){
+ const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;parent.add(m);return m;
+}
+const body=addMesh(player,new THREE.CapsuleGeometry(.48,.85,6,12),cloth,[0,1.45,0]);
+const head=addMesh(player,new THREE.SphereGeometry(.38,24,24),skin,[0,2.45,0]);
+addMesh(player,new THREE.CylinderGeometry(.16,.18,.25,12),skin,[0,2.12,0]);
+const hair=addMesh(player,new THREE.SphereGeometry(.4,24,18,0,Math.PI*2,0,Math.PI*.62),hairMat,[0,2.59,0]);
+for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const m=addMesh(player,new THREE.ConeGeometry(.105,.42,8),hairMat,[Math.cos(a)*.24,2.55+Math.sin(i*2)*.06,Math.sin(a)*.2+.12]);m.rotation.z=Math.cos(a)*.35}
+for(const x of [-.145,.145])addMesh(player,new THREE.SphereGeometry(.045,12,12),mat(0x273d5b),[x,2.48,.345]);
+addMesh(player,new THREE.BoxGeometry(.58,.85,.055),gold,[0,1.48,.36]);
+addMesh(player,new THREE.OctahedronGeometry(.12),mat(0x65dfff,.5,.2),[0,1.75,.41]);
 
-const skinMat=new THREE.MeshStandardMaterial({color:0xf0c6a0,roughness:.78});
-const hairMat=new THREE.MeshStandardMaterial({color:0x302638,roughness:.55});
-const hairLightMat=new THREE.MeshStandardMaterial({color:0x514052,roughness:.5});
-const clothMat=new THREE.MeshStandardMaterial({color:0x243d70,roughness:.8});
-const darkMat=new THREE.MeshStandardMaterial({color:0x17243c,roughness:.7});
-const leatherMat=new THREE.MeshStandardMaterial({color:0x75472b,roughness:.75});
-const goldMat=new THREE.MeshStandardMaterial({color:0xd6ad58,metalness:.8,roughness:.25});
-const silverMat=new THREE.MeshStandardMaterial({color:0xcbd8e8,metalness:.9,roughness:.2});
-
-const body=new THREE.Mesh(new THREE.CapsuleGeometry(.48,.85,6,12),clothMat);
-body.position.y=1.45;
-body.castShadow=true;
-player.add(body);
-
-// ARMS
-const armArmorMat=new THREE.MeshStandardMaterial({color:0x263c58,metalness:.65,roughness:.35});
-const armJointMat=new THREE.MeshStandardMaterial({color:0xb9c9d8,metalness:.55,roughness:.4});
-
+const arms=[];
 function buildArm(sign){
-const arm=new THREE.Group();
-arm.position.set(sign*.48,1.82,0);
-
-const upper=new THREE.Mesh(new THREE.CylinderGeometry(.13,.16,.45,12),armArmorMat);
-upper.position.set(sign*.04,-.24,0);
-arm.add(upper);
-
-const elbow=new THREE.Mesh(new THREE.SphereGeometry(.13,12,12),armJointMat);
-elbow.position.set(sign*.08,-.47,0);
-arm.add(elbow);
-
-const forearm=new THREE.Mesh(new THREE.CylinderGeometry(.10,.13,.42,12),armArmorMat);
-forearm.position.set(sign*.10,-.67,0);
-arm.add(forearm);
-
-const hand=new THREE.Mesh(new THREE.SphereGeometry(.13,12,12),armJointMat);
-hand.scale.set(.9,1.1,.8);
-hand.position.set(sign*.13,-.91,.02);
-arm.add(hand);
-
-const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.22,12,12),goldMat);
-shoulder.scale.set(1.1,.65,1);
-shoulder.position.set(0,-.03,0);
-arm.add(shoulder);
-return arm;
+ const arm=new THREE.Group();arm.position.set(sign*.48,1.82,0);
+ addMesh(arm,new THREE.CylinderGeometry(.13,.16,.45,12),mat(0x263c58,.65,.35),[sign*.04,-.24,0]);
+ addMesh(arm,new THREE.SphereGeometry(.13,12,12),silver,[sign*.08,-.47,0]);
+ addMesh(arm,new THREE.CylinderGeometry(.10,.13,.42,12),mat(0x263c58,.65,.35),[sign*.10,-.67,0]);
+ addMesh(arm,new THREE.SphereGeometry(.13,12,12),silver,[sign*.13,-.91,.02]);
+ addMesh(arm,new THREE.SphereGeometry(.22,12,12),gold,[0,-.03,0]);
+ arm.rotation.z=sign*.15;player.add(arm);arms.push(arm);return arm;
 }
-
-const rightArm=buildArm(1);
-const leftArm=buildArm(-1);
-rightArm.rotation.z=-.15;
-leftArm.rotation.z=.15;
-player.add(rightArm,leftArm);
-
-// NECK AND HEAD
-const neck=new THREE.Mesh(new THREE.CylinderGeometry(.16,.18,.25,12),skinMat);
-neck.position.y=2.12;
-player.add(neck);
-
-const head=new THREE.Mesh(new THREE.SphereGeometry(.38,24,24),skinMat);
-head.position.y=2.45;
-player.add(head);
-
-for(const x of [-.145,.145]){
-const eye=new THREE.Mesh(new THREE.SphereGeometry(.045,12,12),new THREE.MeshStandardMaterial({color:0x273d5b}));
-eye.scale.set(1,.75,.5);
-eye.position.set(x,2.48,.345);
-player.add(eye);
-
-const brow=new THREE.Mesh(new THREE.BoxGeometry(.12,.025,.035),hairMat);
-brow.position.set(x,2.56,.34);
-player.add(brow);
-}
-
-const nose=new THREE.Mesh(new THREE.SphereGeometry(.045,10,10),skinMat);
-nose.scale.set(.65,.8,.7);
-nose.position.set(0,2.39,.37);
-player.add(nose);
-
-const hair=new THREE.Mesh(
-new THREE.SphereGeometry(.4,24,18,0,Math.PI*2,0,Math.PI*.62),hairMat
-);
-hair.position.y=2.59;
-player.add(hair);
-
-for(let i=0;i<5;i++){
-const lock=new THREE.Mesh(new THREE.ConeGeometry(.105,.42,8),i%2===0?hairMat:hairLightMat);
-const a=(i/5)*Math.PI*2;
-lock.position.set(Math.cos(a)*.24,2.55+Math.sin(i*2)*.06,Math.sin(a)*.2+.12);
-lock.rotation.z=Math.cos(a)*.35;
-lock.rotation.x=Math.sin(a)*.35;
-player.add(lock);
-}
-
-// CHEST
-const chestTrim=new THREE.Mesh(new THREE.BoxGeometry(.58,.85,.055),goldMat);
-chestTrim.position.set(0,1.48,.36);
-player.add(chestTrim);
-
-const chestGem=new THREE.Mesh(
-new THREE.OctahedronGeometry(.12),
-new THREE.MeshStandardMaterial({color:0x65dfff,emissive:0x145b91,emissiveIntensity:.7,metalness:.5})
-);
-chestGem.position.set(0,1.75,.41);
-player.add(chestGem);
-
+const rightArm=buildArm(1),leftArm=buildArm(-1);
 for(const x of [-.52,.52]){
-const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),silverMat);
-shoulder.scale.set(1,.65,1);
-shoulder.position.set(x,1.91,0);
-player.add(shoulder);
-
-const shoulderGold=new THREE.Mesh(new THREE.SphereGeometry(.19,12,8),goldMat);
-shoulderGold.scale.set(1,.35,1);
-shoulderGold.position.set(x,2.06,.02);
-player.add(shoulderGold);
+ addMesh(player,new THREE.SphereGeometry(.3,16,12),silver,[x,1.91,0]).scale.set(1,.65,1);
+ addMesh(player,new THREE.SphereGeometry(.19,12,8),gold,[x,2.06,.02]).scale.set(1,.35,1);
 }
+addMesh(player,new THREE.TorusGeometry(.39,.065,8,24),leather,[0,1.08,0]).scale.set(1,.8,1);
+addMesh(player,new THREE.BoxGeometry(.18,.16,.08),gold,[0,1.08,.4]);
 
-// BELT
-const belt=new THREE.Mesh(new THREE.TorusGeometry(.39,.065,8,24),leatherMat);
-belt.position.y=1.08;
-belt.scale.set(1,.8,1);
-player.add(belt);
-
-const buckle=new THREE.Mesh(new THREE.BoxGeometry(.18,.16,.08),goldMat);
-buckle.position.set(0,1.08,.4);
-player.add(buckle);
-
-// ANIMATED LEGS
 const legGroups=[];
 for(const x of [-.25,.25]){
-const legGroup=new THREE.Group();
-legGroup.position.x=x;
-
-const leg=new THREE.Mesh(new THREE.CapsuleGeometry(.19,.48,4,8),darkMat);
-leg.position.set(0,.53,0);
-leg.castShadow=true;
-legGroup.add(leg);
-
-const boot=new THREE.Mesh(new THREE.BoxGeometry(.38,.3,.52),leatherMat);
-boot.position.set(0,.18,.1);
-legGroup.add(boot);
-
-const bootTrim=new THREE.Mesh(new THREE.BoxGeometry(.39,.07,.53),goldMat);
-bootTrim.position.set(0,.31,.1);
-legGroup.add(bootTrim);
-
-player.add(legGroup);
-legGroups.push(legGroup);
+ const g=new THREE.Group();g.position.x=x;
+ addMesh(g,new THREE.CapsuleGeometry(.19,.48,4,8),dark,[0,.53,0]);
+ addMesh(g,new THREE.BoxGeometry(.38,.3,.52),leather,[0,.18,.1]);
+ addMesh(g,new THREE.BoxGeometry(.39,.07,.53),gold,[0,.31,.1]);
+ player.add(g);legGroups.push(g);
 }
+const cape=addMesh(player,new THREE.ConeGeometry(.65,1.25,4,1,true),new THREE.MeshStandardMaterial({color:0x812f4d,side:THREE.DoubleSide}),[0,1.35,-.43]);
+cape.rotation.x=-.12;cape.scale.set(1,.9,.25);
+const armorMesh=addMesh(player,new THREE.BoxGeometry(1.08,1.15,.68),mat(0x8b5a35,.45,.4),[0,1.5,0]);armorMesh.visible=false;
 
-// CAPE
-const cape=new THREE.Mesh(
-new THREE.ConeGeometry(.65,1.25,4,1,true),
-new THREE.MeshStandardMaterial({color:0x812f4d,side:THREE.DoubleSide,roughness:.9})
-);
-cape.position.set(0,1.35,-.43);
-cape.rotation.x=-.12;
-cape.scale.set(1,.9,.25);
-player.add(cape);
+const swordPivot=new THREE.Group();swordPivot.position.set(.13,-.50,.02);rightArm.add(swordPivot);
+const sword=addMesh(swordPivot,new THREE.BoxGeometry(.13,1.25,.055),silver,[0,.45,0]);
+addMesh(swordPivot,new THREE.BoxGeometry(.025,1.08,.065),mat(0xbcecff),[0,.45,.035]);
+addMesh(swordPivot,new THREE.BoxGeometry(.48,.1,.14),gold,[0,-.17,0]);
+addMesh(swordPivot,new THREE.CylinderGeometry(.055,.065,.38,10),leather,[0,-.41,0]);
+addMesh(swordPivot,new THREE.OctahedronGeometry(.11),gold,[0,-.63,0]);
+player.position.set(0,1.1,3);scene.add(player);
 
-// ARMOR OVERLAY
-const armorMesh=new THREE.Mesh(
-new THREE.BoxGeometry(1.08,1.15,.68),
-new THREE.MeshStandardMaterial({color:0x8b5a35,metalness:.45,roughness:.4})
-);
-armorMesh.position.y=1.5;
-armorMesh.visible=false;
-player.add(armorMesh);
+const magicAura=addMesh(player,new THREE.TorusGeometry(.85,.045,8,48),new THREE.MeshBasicMaterial({color:0x65dfff,transparent:true,opacity:.8}),[0,.15,0]);
+magicAura.rotation.x=Math.PI/2;magicAura.visible=false;
 
-// SWORD - ATTACHED TO RIGHT HAND
-const swordPivot=new THREE.Group();
-swordPivot.position.set(.13,-.50,.02);
-rightArm.add(swordPivot);
-
-const sword=new THREE.Mesh(
-new THREE.BoxGeometry(.13,1.25,.055),
-new THREE.MeshStandardMaterial({
-color:0xcbd8e8,metalness:.95,roughness:.16,
-emissive:0x183c68,emissiveIntensity:.25
-})
-);
-sword.position.y=.45;
-swordPivot.add(sword);
-
-const bladeLight=new THREE.Mesh(
-new THREE.BoxGeometry(.025,1.08,.065),
-new THREE.MeshBasicMaterial({color:0xbcecff})
-);
-bladeLight.position.set(0,.45,.035);
-swordPivot.add(bladeLight);
-
-const swordGuard=new THREE.Mesh(new THREE.BoxGeometry(.48,.1,.14),goldMat);
-swordGuard.position.y=-.17;
-swordPivot.add(swordGuard);
-
-for(const x of [-.2,.2]){
-const gem=new THREE.Mesh(
-new THREE.OctahedronGeometry(.07),
-new THREE.MeshStandardMaterial({color:0x65dfff,emissive:0x167bb5,emissiveIntensity:.8})
-);
-gem.position.set(x,-.17,.09);
-swordPivot.add(gem);
+// SIX EQUIPMENT MODELS
+const equipment={weapon:null,helmet:null,armor:null,gloves:null,boots:null,accessory:null};
+const equipmentLevels={weapon:0,helmet:0,armor:0,gloves:0,boots:0,accessory:0};
+const slotNames={weapon:"武器",helmet:"兜",armor:"鎧",gloves:"手袋",boots:"ブーツ",accessory:"アクセサリー"};
+const slotIcons={weapon:"⚔️",helmet:"🪖",armor:"🛡️",gloves:"🧤",boots:"🥾",accessory:"💍"};
+const metal=mat(0xcbd8e8,.9,.2),equipGold=mat(0xe3bd65,.85,.2),glow=mat(0x62dfff,.5,.2);
+const helmet=new THREE.Group();
+addMesh(helmet,new THREE.SphereGeometry(.405,20,16,0,Math.PI*2,0,Math.PI*.55),metal,[0,2.65,0]);
+addMesh(helmet,new THREE.BoxGeometry(.55,.11,.12),equipGold,[0,2.51,.31]);
+addMesh(helmet,new THREE.ConeGeometry(.105,.42,8),equipGold,[0,3.04,0]);player.add(helmet);
+const gloves=[],boots=[],shoulders=[];
+for(const sign of [-1,1]){
+ const g=new THREE.Group();
+ addMesh(g,new THREE.SphereGeometry(.17,14,12),metal,[0,0,0]);
+ addMesh(g,new THREE.TorusGeometry(.14,.035,8,16),equipGold,[0,.12,0]);
+ g.position.set(sign*.62,.91,.07);player.add(g);gloves.push(g);
+ const b=new THREE.Group();
+ addMesh(b,new THREE.BoxGeometry(.42,.38,.55),metal,[0,0,0]);
+ addMesh(b,new THREE.BoxGeometry(.44,.07,.57),equipGold,[0,.16,0]);
+ b.position.set(sign*.25,.30,.12);player.add(b);boots.push(b);
+ const sh=new THREE.Group();
+ addMesh(sh,new THREE.SphereGeometry(.32,16,12),metal,[0,0,0]).scale.set(1.12,.75,1.1);
+ addMesh(sh,new THREE.OctahedronGeometry(.105),equipGold,[0,.17,.19]);
+ sh.position.set(sign*.52,1.92,0);player.add(sh);shoulders.push(sh);
 }
+const accessoryGem=addMesh(player,new THREE.OctahedronGeometry(.17),glow,[0,1.75,.49]);
 
-const swordHandle=new THREE.Mesh(new THREE.CylinderGeometry(.055,.065,.38,10),leatherMat);
-swordHandle.position.y=-.41;
-swordPivot.add(swordHandle);
+const previewScene=new THREE.Scene();previewScene.background=new THREE.Color(0x182944);
+const previewCamera=new THREE.PerspectiveCamera(35,1,.1,100);
+previewCamera.position.set(0,1.5,5);previewCamera.lookAt(0,1,0);
+const previewRenderer=new THREE.WebGLRenderer({canvas:$("equipmentCanvas"),antialias:true,alpha:true});
+previewRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
+previewScene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
+const pl=new THREE.DirectionalLight(0xffffff,2);pl.position.set(3,5,5);previewScene.add(pl);
+const previewPlayer=player.clone(true);previewPlayer.position.set(0,0,0);previewPlayer.rotation.y=Math.PI;previewPlayer.scale.set(.8,.8,.8);previewScene.add(previewPlayer);
 
-for(const y of [-.28,-.52]){
-const ring=new THREE.Mesh(new THREE.TorusGeometry(.06,.018,8,16),goldMat);
-ring.position.y=y;
-ring.rotation.x=Math.PI/2;
-swordPivot.add(ring);
+function weaponPower(){return equipment.weapon?(equipment.weapon.bonus||0)+equipmentLevels.weapon*3:0}
+function armorPower(){
+ return ["helmet","armor","gloves","boots"].reduce((sum,s)=>sum+(equipment[s]?(equipment[s].bonus||0)+equipmentLevels[s]*2:0),0);
 }
-
-const swordPommel=new THREE.Mesh(new THREE.OctahedronGeometry(.11),goldMat);
-swordPommel.position.y=-.63;
-swordPivot.add(swordPommel);
-
-player.position.set(0,1.1,3);
-scene.add(player);
-
-// MAGIC AURA
-const magicAura=new THREE.Mesh(
-new THREE.TorusGeometry(.85,.045,8,48),
-new THREE.MeshBasicMaterial({color:0x65dfff,transparent:true,opacity:.85})
-);
-magicAura.rotation.x=Math.PI/2;
-magicAura.position.y=.15;
-magicAura.visible=false;
-player.add(magicAura);
-
-// MONSTERS
-const monster=new THREE.Group();
-
-const slime=new THREE.Mesh(
-new THREE.SphereGeometry(.8,20,16),
-new THREE.MeshStandardMaterial({color:0x54d7a0})
-);
-slime.scale.y=.8;
-slime.position.y=.65;
-monster.add(slime);
-
-// SLIME FACE
-const slimeEyeMat=new THREE.MeshStandardMaterial({color:0x183c42});
-for(const x of [-.23,.23]){
-const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,12,12),slimeEyeMat);
-eye.position.set(x,.83,.69);
-eye.scale.set(.8,1.15,.45);
-monster.add(eye);
-}
-const slimeMouth=new THREE.Mesh(
-new THREE.TorusGeometry(.12,.025,6,16,Math.PI),
-new THREE.MeshStandardMaterial({color:0x183c42})
-);
-slimeMouth.position.set(0,.58,.77);
-slimeMouth.rotation.z=Math.PI;
-monster.add(slimeMouth);
-
-const goblin=new THREE.Group();
-const goblinMat=new THREE.MeshStandardMaterial({color:0x8dbb45});
-const goblinBody=new THREE.Mesh(new THREE.BoxGeometry(.9,1.1,.55),goblinMat);
-goblinBody.position.y=1;
-goblin.add(goblinBody);
-
-const goblinHead=new THREE.Mesh(new THREE.SphereGeometry(.48,16,16),goblinMat);
-goblinHead.position.y=1.85;
-goblin.add(goblinHead);
-
-// GOBLIN EARS
-for(const x of [-.55,.55]){
-const ear=new THREE.Mesh(new THREE.ConeGeometry(.2,.65,4),goblinMat);
-ear.position.set(x,1.9,0);
-ear.rotation.z=x<0?Math.PI/2:-Math.PI/2;
-goblin.add(ear);
-}
-
-// GOBLIN FACE
-const goblinEyeMat=new THREE.MeshStandardMaterial({
-color:0xffe45c,emissive:0x665500,emissiveIntensity:.5
-});
-for(const x of [-.16,.16]){
-const eye=new THREE.Mesh(new THREE.SphereGeometry(.065,12,12),goblinEyeMat);
-eye.position.set(x,1.9,.41);
-goblin.add(eye);
-}
-const goblinMouth=new THREE.Mesh(
-new THREE.BoxGeometry(.2,.045,.035),
-new THREE.MeshStandardMaterial({color:0x44251b})
-);
-goblinMouth.position.set(0,1.69,.44);
-goblin.add(goblinMouth);
-
-goblin.visible=false;
-monster.add(goblin);
-monster.position.set(5,1.1,-4);
-scene.add(monster);
-
-const monsterTypes={
-slime:{name:"スライム",level:1,maxHP:50,exp:50},
-goblin:{name:"ゴブリン",level:3,maxHP:120,exp:100}
-};
-let currentMonsterType="slime";
-let monsterHP=50,monsterMaxHP=50;
-let monsterRespawnTimer=null;
-let monsterFrozenTime=0;
-
-// RPG DATA
-const character={
-level:1,exp:0,nextExp:100,points:0,
-stats:{POW:5,INT:5,SPD:5,VIT:5,LUC:5,DEX:5},
-hp:100,maxHp:100,mp:100,maxMp:100,skillPoints:0
-};
-
-const equipment={weapon:null,armor:null,accessory:null};
-const equipmentLevels={weapon:0,armor:0};
-let inventory=[];
-
-const recipes=[
-{id:"sword",name:"アイアンソード",type:"weapon",material:"スライムゼリー",amount:3,bonus:10,rarity:"RARE"},
-{id:"armor",name:"レザーアーマー",type:"armor",material:"ゴブリンの牙",amount:3,bonus:5,rarity:"COMMON"},
-{id:"ring",name:"マジックリング",type:"accessory",material:"魔力の結晶",amount:2,bonus:30,rarity:"EPIC"}
-];
-
-const itemDrops={
-slime:[
-{name:"スライムゼリー",rate:60,rarity:"COMMON"},
-{name:"魔力の結晶",rate:18,rarity:"RARE"},
-{name:"蒼い核",rate:5,rarity:"EPIC"},
-{name:"強化石",rate:15,rarity:"RARE"}
-],
-goblin:[
-{name:"ゴブリンの牙",rate:60,rarity:"COMMON"},
-{name:"古びた短剣",rate:18,rarity:"RARE"},
-{name:"戦士の宝石",rate:5,rarity:"EPIC"},
-{name:"強化石",rate:15,rarity:"RARE"}
-]
-};
-
-// MAGIC
-const spells={
-fire:{name:"ファイア",base:24,cost:18,color:0xff6128,level:1,description:"火球を飛ばす遠距離攻撃"},
-thunder:{name:"サンダー",base:32,cost:25,color:0xffe45c,level:1,description:"敵に雷を落とす攻撃"},
-ice:{name:"アイス",base:20,cost:20,color:0x61d9ff,level:1,description:"氷属性攻撃・敵を凍結"},
-heal:{name:"ヒール",base:28,cost:22,color:0x5affae,level:1,description:"自分のHPを回復"}
-};
-const spellCooldowns={fire:0,thunder:0,ice:0,heal:0};
-const projectiles=[];
-const magicEffects=[];
-let mpRegenTimer=0;
-
-function spellDamage(key){
-const s=spells[key];
-return Math.floor(s.base+character.stats.INT*2+s.level*12);
-}
-function healAmount(){
-return Math.floor(spells.heal.base+character.stats.INT*3+spells.heal.level*10);
-}
-
-// EQUIPMENT PREVIEW
-const equipmentScene=new THREE.Scene();
-equipmentScene.background=new THREE.Color(0x182944);
-const equipmentCamera=new THREE.PerspectiveCamera(35,1,.1,100);
-equipmentCamera.position.set(0,1.5,5);
-equipmentCamera.lookAt(0,1,0);
-const equipmentRenderer=new THREE.WebGLRenderer({
-canvas:document.getElementById("equipmentCanvas"),antialias:true,alpha:true
-});
-equipmentRenderer.setPixelRatio(Math.min(devicePixelRatio,2));
-equipmentScene.add(new THREE.HemisphereLight(0xffffff,0x334466,2));
-const previewLight=new THREE.DirectionalLight(0xffffff,2);
-previewLight.position.set(3,5,5);
-equipmentScene.add(previewLight);
-
-const previewPlayer=player.clone(true);
-previewPlayer.position.set(0,0,0);
-previewPlayer.rotation.y=Math.PI;
-previewPlayer.scale.set(.8,.8,.8);
-equipmentScene.add(previewPlayer);
+function accessoryHPBonus(){return equipment.accessory?(equipment.accessory.bonus||0)+equipmentLevels.accessory*5:0}
+function attackPower(){return 5+character.stats.POW*2+weaponPower()}
+function currentDefense(){return armorPower()}
+function equipmentMagicBonus(){return equipment.accessory?equipmentLevels.accessory*5:0}
 
 function updateEquipmentAppearance(){
-const weaponLevel=equipmentLevels.weapon||0;
-const armorLevel=equipmentLevels.armor||0;
-
-if(equipment.weapon){
-sword.material=new THREE.MeshStandardMaterial({
-color:weaponLevel>=7?0xffd45a:0xcbd8e8,
-metalness:.9,roughness:.2,
-emissive:weaponLevel>=5?0x664400:0x000000,
-emissiveIntensity:weaponLevel>=5?.7:0
-});
-sword.scale.set(1+weaponLevel*.025,1+weaponLevel*.02,1);
-}else{
-sword.material=new THREE.MeshStandardMaterial({color:0xcba45c,metalness:.5});
-sword.scale.set(1,1,1);
+ swordPivot.visible=!!equipment.weapon;
+ helmet.visible=!!equipment.helmet;
+ hair.visible=!equipment.helmet;
+ armorMesh.visible=!!equipment.armor;
+ shoulders.forEach(m=>m.visible=!!equipment.armor);
+ gloves.forEach(m=>m.visible=!!equipment.gloves);
+ boots.forEach(m=>m.visible=!!equipment.boots);
+ magicAura.visible=!!equipment.accessory;
+ accessoryGem.visible=!!equipment.accessory;
+ const wl=equipmentLevels.weapon;
+ sword.material.color.setHex(wl>=7?0xffd45a:wl>=4?0x77dfff:0xcbd8e8);
+ sword.scale.set(1+wl*.025,1+wl*.02,1);
+ const al=equipmentLevels.armor;
+ armorMesh.material.color.setHex(al>=7?0x9d8aff:al>=4?0x9abbdc:0x8b5a35);
+ const originals=[],clones=[];
+ player.traverse(o=>{if(o.isMesh)originals.push(o)});
+ previewPlayer.traverse(o=>{if(o.isMesh)clones.push(o)});
+ originals.forEach((o,i)=>{
+  const p=clones[i];if(!p)return;
+  p.visible=o.visible;p.position.copy(o.position);p.rotation.copy(o.rotation);p.scale.copy(o.scale);
+  if(o.material)p.material=o.material.clone();
+ });
+}
+function renderPreview(){
+ const c=$("equipmentCanvas"),w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
+ previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix();previewRenderer.render(previewScene,previewCamera);
 }
 
-armorMesh.visible=!!equipment.armor;
-if(equipment.armor){
-armorMesh.material.color.setHex(armorLevel>=7?0x9d8aff:0x8b5a35);
-armorMesh.material.emissive.setHex(armorLevel>=5?0x332255:0x000000);
-}
-
-magicAura.visible=!!equipment.accessory;
-magicAura.material.color.setHex(0x65dfff);
-
-const originals=[],previews=[];
-player.traverse(o=>{if(o.isMesh)originals.push(o)});
-previewPlayer.traverse(o=>{if(o.isMesh)previews.push(o)});
-originals.forEach((o,i)=>{
-const p=previews[i];
-if(!p)return;
-p.visible=o.visible;
-p.position.copy(o.position);
-p.rotation.copy(o.rotation);
-p.scale.copy(o.scale);
-p.material=o.material.clone();
-});
-}
-
-function renderEquipmentPreview(){
-const canvas=document.getElementById("equipmentCanvas");
-const w=canvas.clientWidth,h=canvas.clientHeight;
-if(!w||!h)return;
-equipmentRenderer.setSize(w,h,false);
-equipmentCamera.aspect=w/h;
-equipmentCamera.updateProjectionMatrix();
-equipmentRenderer.render(equipmentScene,equipmentCamera);
-}
-
-
-
-function attackPower(){
-return 5+character.stats.POW*2+weaponPower();
-}
-function currentDefense(){
-return armorPower();
-}
-
-// UI
-function showPanel(id){
-document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
-document.getElementById(id).style.display="block";
-}
-function getItemCount(name){
-return inventory.filter(i=>i.name===name).length;
-}
-
-function updateRPGUI(){
-document.getElementById("status").innerHTML=
-`冒険者 Lv.${character.level}
-<div id="hp"><div id="hpbar"></div></div>
-HP ${character.hp} / ${character.maxHp}
-<div id="mp"><div id="mpbar"></div></div>
-MP ${Math.floor(character.mp)} / ${character.maxMp}`;
-
-document.getElementById("hpbar").style.width=(character.hp/character.maxHp*100)+"%";
-document.getElementById("mpbar").style.width=(character.mp/character.maxMp*100)+"%";
-document.getElementById("levelInfo").textContent="LEVEL : "+character.level;
-document.getElementById("expInfo").textContent="EXP : "+character.exp+" / "+character.nextExp;
-document.getElementById("pointInfo").textContent="未使用ポイント : "+character.points;
-
-const list=document.getElementById("statList");
-list.innerHTML="";
-Object.keys(character.stats).forEach(key=>{
-const row=document.createElement("div");
-row.className="statRow";
-const label=document.createElement("span");
-label.textContent=key+" : "+character.stats[key];
-const btn=document.createElement("button");
-btn.textContent="+";
-btn.disabled=character.points<=0;
-btn.onclick=()=>{
-if(character.points<=0)return;
-character.stats[key]++;
-character.points--;
-if(key==="VIT"){
-character.maxHp+=10;
-character.hp+=10;
-}
-if(key==="INT"){
-character.maxMp+=5;
-character.mp+=5;
-}
-refreshAll();
+// RPG DATA
+const character={level:1,exp:0,nextExp:100,points:0,stats:{POW:5,INT:5,SPD:5,VIT:5,LUC:5,DEX:5},hp:100,maxHp:100,mp:100,maxMp:100,skillPoints:0};
+let inventory=[];
+const recipes=[
+ {id:"sword",name:"アイアンソード",type:"weapon",material:"スライムゼリー",amount:3,bonus:10,rarity:"RARE"},
+ {id:"helmet",name:"アイアンヘルム",type:"helmet",material:"ゴブリンの牙",amount:3,bonus:4,rarity:"RARE"},
+ {id:"armor",name:"レザーアーマー",type:"armor",material:"ゴブリンの牙",amount:3,bonus:5,rarity:"COMMON"},
+ {id:"gloves",name:"アイアンガントレット",type:"gloves",material:"スライムゼリー",amount:4,bonus:5,rarity:"RARE"},
+ {id:"boots",name:"アイアンブーツ",type:"boots",material:"ゴブリンの牙",amount:2,bonus:4,rarity:"RARE"},
+ {id:"ring",name:"マジックリング",type:"accessory",material:"魔力の結晶",amount:2,bonus:30,rarity:"EPIC"},
+ {id:"ring2",name:"蒼晶のリング",type:"accessory",material:"魔力の結晶",amount:3,bonus:45,rarity:"EPIC"}
+];
+const itemDrops={
+ slime:[{name:"スライムゼリー",rate:60,rarity:"COMMON"},{name:"魔力の結晶",rate:18,rarity:"RARE"},{name:"蒼い核",rate:5,rarity:"EPIC"},{name:"強化石",rate:17,rarity:"RARE"}],
+ goblin:[{name:"ゴブリンの牙",rate:60,rarity:"COMMON"},{name:"古びた短剣",rate:18,rarity:"RARE"},{name:"戦士の宝石",rate:5,rarity:"EPIC"},{name:"強化石",rate:17,rarity:"RARE"}]
 };
-row.append(label,btn);
-list.appendChild(row);
-});
-
-document.getElementById("equipmentInfo").innerHTML=
-"武器："+(equipment.weapon?equipment.weapon.name+" +"+equipmentLevels.weapon:"なし")+
-"<br>防具："+(equipment.armor?equipment.armor.name+" +"+equipmentLevels.armor:"なし")+
-"<br>装飾品："+(equipment.accessory?equipment.accessory.name:"なし")+
-"<br>攻撃力："+attackPower()+
-"<br>防御力："+currentDefense()+
-"<br>最大HP："+character.maxHp+
-"<br>最大MP："+character.maxMp+
-"<br>魔法攻撃力："+(character.stats.INT*2);
-}
-
-function updateInventoryUI(){
-const list=document.getElementById("inventoryList");
-list.innerHTML="";
-if(inventory.length===0){
-list.textContent="まだアイテムを持っていません";
-return;
-}
-const counts={};
-inventory.forEach(item=>{
-const key=item.name+"_"+item.rarity;
-if(!counts[key])counts[key]={...item,count:0};
-counts[key].count++;
-});
-Object.values(counts).forEach(item=>{
-const row=document.createElement("div");
-row.className="itemRow "+item.rarity;
-row.textContent=item.name+" × "+item.count;
-list.appendChild(row);
-});
-}
-
-function updateEquipmentUI(){
-document.getElementById("equipWeapon").textContent=
-equipment.weapon?equipment.weapon.name+" +"+equipmentLevels.weapon:"なし";
-document.getElementById("equipArmor").textContent=
-equipment.armor?equipment.armor.name+" +"+equipmentLevels.armor:"なし";
-document.getElementById("equipAccessory").textContent=
-equipment.accessory?equipment.accessory.name:"なし";
-
-document.getElementById("equipmentStats").innerHTML=
-"攻撃力："+attackPower()+"<br>"+
-"防御力："+currentDefense()+"<br>"+
-"最大HP："+character.maxHp+"<br>"+
-"最大MP："+character.maxMp+"<br>"+
-"強化石："+getItemCount("強化石")+"個";
-
-updateEquipmentAppearance();
-renderEquipmentPreview();
-}
-
-function updateSkillUI(){
-document.getElementById("skillPoints").textContent=
-"未使用スキルポイント："+character.skillPoints;
-const list=document.getElementById("skillList");
-list.innerHTML="";
-Object.entries(spells).forEach(([key,spell])=>{
-const row=document.createElement("div");
-row.className="skillRow";
-const info=document.createElement("div");
-info.className="skillDescription";
-info.innerHTML=
-`<strong>${spell.name} Lv.${spell.level}</strong><br>${spell.description}<br>消費MP：${spell.cost}<br>`+
-(key==="heal"?"回復量："+healAmount():"威力："+spellDamage(key));
-const btn=document.createElement("button");
-btn.textContent="強化";
-btn.disabled=character.skillPoints<=0||spell.level>=10;
-btn.onclick=()=>{
-if(character.skillPoints<=0||spell.level>=10)return;
-character.skillPoints--;
-spell.level++;
-updateSkillUI();
-updateRPGUI();
-document.getElementById("message").textContent=spell.name+"がLv."+spell.level+"に上昇！";
+const spells={
+ fire:{name:"ファイア",base:24,cost:18,level:1,description:"火球を飛ばす遠距離攻撃"},
+ thunder:{name:"サンダー",base:32,cost:25,level:1,description:"敵に雷を落とす攻撃"},
+ ice:{name:"アイス",base:20,cost:20,level:1,description:"氷属性攻撃・敵を凍結"},
+ heal:{name:"ヒール",base:28,cost:22,level:1,description:"自分のHPを回復"}
 };
-row.append(info,btn);
-list.appendChild(row);
-});
-}
-
-// CRAFTING
-function updateBlacksmithUI(){
-const list=document.getElementById("recipeList");
-list.innerHTML="";
-recipes.forEach(recipe=>{
-const owned=getItemCount(recipe.material);
-const isEquipped=equipment[recipe.type]?.id===recipe.id;
-const row=document.createElement("div");
-row.className="recipe";
-row.innerHTML=`
-<div class="recipeName">${recipe.name}</div>
-<div class="recipeInfo">必要素材：${recipe.material} × ${recipe.amount}<br>所持数：${owned}<br>効果：+${recipe.bonus}</div>
-<button ${owned<recipe.amount||isEquipped?"disabled":""}>
-${isEquipped?"装備中":owned<recipe.amount?"素材不足":"作成・装備"}
-</button>`;
-row.querySelector("button").onclick=()=>craftItem(recipe.id);
-list.appendChild(row);
-});
-}
-
-function craftItem(id){
-const recipe=recipes.find(r=>r.id===id);
-if(!recipe||getItemCount(recipe.material)<recipe.amount)return;
-for(let i=0;i<recipe.amount;i++){
-const index=inventory.findIndex(item=>item.name===recipe.material);
-inventory.splice(index,1);
-}
-equipment[recipe.type]=recipe;
-if(recipe.type==="weapon")equipmentLevels.weapon=0;
-if(recipe.type==="armor")equipmentLevels.armor=0;
-if(recipe.type==="accessory"){
-character.maxHp+=recipe.bonus;
-character.hp+=recipe.bonus;
-}
-document.getElementById("message").textContent=recipe.name+"を作成・装備しました！";
-refreshAll();
-}
-
-function refreshAll(){
-updateRPGUI();
-updateInventoryUI();
-updateBlacksmithUI();
-updateEquipmentUI();
-updateUpgradeUI();
-updateSkillUI();
-}
+const cooldown={fire:0,thunder:0,ice:0,heal:0};
+function spellDamage(k){return Math.floor(spells[k].base+character.stats.INT*2+spells[k].level*12+equipmentMagicBonus())}
+function healAmount(){return Math.floor(spells.heal.base+character.stats.INT*3+spells.heal.level*10)}
 
 // MONSTER
+const monster=new THREE.Group();
+const slime=new THREE.Mesh(new THREE.SphereGeometry(.8,20,16),mat(0x54d7a0));
+slime.scale.y=.8;slime.position.y=.65;monster.add(slime);
+for(const x of [-.23,.23])addMesh(monster,new THREE.SphereGeometry(.09,12,12),mat(0x183c42),[x,.83,.69]);
+const goblin=new THREE.Group();
+const goblinMat=mat(0x8dbb45);
+addMesh(goblin,new THREE.BoxGeometry(.9,1.1,.55),goblinMat,[0,1,0]);
+addMesh(goblin,new THREE.SphereGeometry(.48,16,16),goblinMat,[0,1.85,0]);
+for(const x of [-.55,.55]){const e=addMesh(goblin,new THREE.ConeGeometry(.2,.65,4),goblinMat,[x,1.9,0]);e.rotation.z=x<0?Math.PI/2:-Math.PI/2}
+for(const x of [-.16,.16])addMesh(goblin,new THREE.SphereGeometry(.065,12,12),mat(0xffe45c),[x,1.9,.41]);
+goblin.visible=false;monster.add(goblin);monster.position.set(5,1.1,-4);scene.add(monster);
+const monsterTypes={slime:{name:"スライム",level:1,maxHP:50,exp:50},goblin:{name:"ゴブリン",level:3,maxHP:120,exp:100}};
+let currentMonsterType="slime",monsterHP=50,monsterMaxHP=50,frozen=0,respawnTimer=null;
 function updateMonsterUI(){
-document.getElementById("monsterName").textContent=
-monsterTypes[currentMonsterType].name+" Lv."+monsterTypes[currentMonsterType].level;
-document.getElementById("monsterHPFill").style.width=(monsterHP/monsterMaxHP*100)+"%";
-document.getElementById("monsterHPText").textContent=monsterHP+" / "+monsterMaxHP;
+ $("monsterName").textContent=monsterTypes[currentMonsterType].name+" Lv."+monsterTypes[currentMonsterType].level;
+ $("monsterHPFill").style.width=monsterHP/monsterMaxHP*100+"%";
+ $("monsterHPText").textContent=monsterHP+" / "+monsterMaxHP;
 }
-
 function changeMonsterType(type){
-if(monsterRespawnTimer){
-clearTimeout(monsterRespawnTimer);
-monsterRespawnTimer=null;
+ if(respawnTimer)clearTimeout(respawnTimer);
+ currentMonsterType=type;slime.visible=type==="slime";goblin.visible=type==="goblin";
+ monsterHP=monsterTypes[type].maxHP;monsterMaxHP=monsterHP;monster.visible=true;monster.position.set(5,1.1,-4);frozen=0;
+ updateMonsterUI();$("message").textContent=monsterTypes[type].name+"が出現した！";
 }
-currentMonsterType=type;
-slime.visible=type==="slime";
-goblin.visible=type==="goblin";
-monsterHP=monsterTypes[type].maxHP;
-monsterMaxHP=monsterHP;
-monster.visible=true;
-monster.scale.setScalar(1);
-monsterFrozenTime=0;
-monster.position.set(5,1.1,-4);
-updateMonsterUI();
-document.getElementById("message").textContent=monsterTypes[type].name+"が出現した！";
-}
-document.getElementById("slimeBtn").onclick=()=>changeMonsterType("slime");
-document.getElementById("goblinBtn").onclick=()=>changeMonsterType("goblin");
+const select=document.createElement("div");
+select.style.cssText="position:absolute;top:28%;left:50%;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto";
+select.innerHTML='<button id="slimeBtn">スライム</button><button id="goblinBtn">ゴブリン</button>';
+$("ui").appendChild(select);
+$("slimeBtn").onclick=()=>changeMonsterType("slime");$("goblinBtn").onclick=()=>changeMonsterType("goblin");
 
-function gainEXP(amount){
-character.exp+=amount;
-while(character.exp>=character.nextExp&&character.level<150){
-character.exp-=character.nextExp;
-character.level++;
-character.points+=3;
-character.skillPoints++;
-character.nextExp=Math.floor(character.nextExp*1.25);
-character.maxHp+=20;
-character.hp=character.maxHp;
-character.maxMp+=10;
-character.mp=character.maxMp;
-document.getElementById("message").textContent=
-"LEVEL UP! Lv."+character.level+" / スキルポイント +1";
+// UI
+function showPanel(id){document.querySelectorAll(".panel").forEach(p=>p.style.display="none");$(id).style.display="block"}
+function getItemCount(name){return inventory.filter(i=>i.name===name).length}
+function refreshAll(){updateRPGUI();updateInventoryUI();updateBlacksmithUI();updateEquipmentUI();updateUpgradeUI();updateSkillUI()}
+function updateRPGUI(){
+ $("status").innerHTML=`冒険者 Lv.${character.level}<div id="hp"><div id="hpbar"></div></div>HP ${character.hp} / ${character.maxHp}<div id="mp"><div id="mpbar"></div></div>MP ${Math.floor(character.mp)} / ${character.maxMp}`;
+ $("hpbar").style.width=character.hp/character.maxHp*100+"%";$("mpbar").style.width=character.mp/character.maxMp*100+"%";
+ $("levelInfo").textContent="LEVEL : "+character.level;$("expInfo").textContent="EXP : "+character.exp+" / "+character.nextExp;$("pointInfo").textContent="未使用ポイント : "+character.points;
+ const list=$("statList");list.innerHTML="";
+ Object.keys(character.stats).forEach(k=>{
+  const row=document.createElement("div");row.className="statRow";
+  const label=document.createElement("span");label.textContent=k+" : "+character.stats[k];
+  const btn=document.createElement("button");btn.textContent="+";btn.disabled=character.points<=0;
+  btn.onclick=()=>{if(!character.points)return;character.stats[k]++;character.points--;if(k==="VIT"){character.maxHp+=10;character.hp+=10}if(k==="INT"){character.maxMp+=5;character.mp+=5}refreshAll()};
+  row.append(label,btn);list.appendChild(row);
+ });
+ $("equipmentInfo").innerHTML=Object.keys(slotNames).map(s=>slotNames[s]+"："+(equipment[s]?equipment[s].name+" +"+equipmentLevels[s]:"なし")).join("<br>")+"<br>攻撃力："+attackPower()+"<br>防御力："+currentDefense()+"<br>最大HP："+character.maxHp+"<br>最大MP："+character.maxMp;
 }
-updateRPGUI();
-updateSkillUI();
+function updateInventoryUI(){
+ const list=$("inventoryList");list.innerHTML="";
+ if(!inventory.length){list.textContent="まだアイテムを持っていません";return}
+ const counts={};inventory.forEach(i=>{const k=i.name+"_"+i.rarity;if(!counts[k])counts[k]={...i,count:0};counts[k].count++});
+ Object.values(counts).forEach(i=>{const row=document.createElement("div");row.className="itemRow "+i.rarity;row.textContent=i.name+" × "+i.count;list.appendChild(row)});
 }
-
-function dropItem(type){
-const roll=Math.random()*100;
-let total=0;
-for(const item of itemDrops[type]){
-total+=item.rate;
-if(roll<total){
-inventory.push({...item});
-return item;
+function updateEquipmentUI(){
+ $("equipmentRows").innerHTML="";
+ Object.keys(slotNames).forEach(s=>{
+  const row=document.createElement("div");row.className="equipRow";
+  row.innerHTML="<span>"+slotIcons[s]+" "+slotNames[s]+"</span><span>"+(equipment[s]?equipment[s].name+" +"+equipmentLevels[s]:"なし")+"</span>";
+  $("equipmentRows").appendChild(row);
+ });
+ $("equipmentStats").innerHTML="攻撃力："+attackPower()+"<br>防御力："+currentDefense()+"<br>アクセサリーHP補正：+"+accessoryHPBonus()+"<br>魔法補正：+"+equipmentMagicBonus()+"<br>強化石："+getItemCount("強化石")+"個";
+ updateEquipmentAppearance();renderPreview();
 }
+function updateBlacksmithUI(){
+ const list=$("recipeList");list.innerHTML="";
+ recipes.forEach(r=>{
+  const owned=getItemCount(r.material),equipped=equipment[r.type]?.id===r.id;
+  const row=document.createElement("div");row.className="recipe";
+  row.innerHTML=`<div class="recipeName">${r.name}</div><div class="recipeInfo">部位：${slotNames[r.type]}<br>必要素材：${r.material} × ${r.amount}<br>所持数：${owned}<br>効果：+${r.bonus}</div><button ${owned<r.amount||equipped?"disabled":""}>${equipped?"装備中":owned<r.amount?"素材不足":"作成・装備"}</button>`;
+  row.querySelector("button").onclick=()=>craftItem(r.id);list.appendChild(row);
+ });
 }
-return null;
+function accessoryHPBonusFor(item,level){return item?(item.bonus||0)+(level||0)*5:0}
+function updateAccessoryHP(oldBonus,newBonus){
+ const d=newBonus-oldBonus;character.maxHp=Math.max(1,character.maxHp+d);character.hp=Math.max(0,Math.min(character.maxHp,character.hp+d));
 }
-
-function defeatMonster(){
-const type=currentMonsterType;
-const info=monsterTypes[type];
-monster.visible=false;
-gainEXP(info.exp);
-const item=dropItem(type);
-document.getElementById("message").textContent=
-info.name+"討伐！ EXP +"+info.exp+(item?" / "+item.name+"を獲得！":" / アイテムなし");
-refreshAll();
-
-monsterRespawnTimer=setTimeout(()=>{
-monsterRespawnTimer=null;
-if(currentMonsterType!==type)return;
-monsterHP=monsterMaxHP;
-monster.position.set(Math.random()*12-6,1.1,Math.random()*-12-3);
-monster.visible=true;
-updateMonsterUI();
-document.getElementById("message").textContent=info.name+"が復活した！";
-},3000);
+function craftItem(id){
+ const r=recipes.find(x=>x.id===id);if(!r||getItemCount(r.material)<r.amount)return;
+ for(let i=0;i<r.amount;i++){const n=inventory.findIndex(x=>x.name===r.material);if(n>=0)inventory.splice(n,1)}
+ if(r.type==="accessory")updateAccessoryHP(accessoryHPBonusFor(equipment.accessory,equipmentLevels.accessory),r.bonus);
+ equipment[r.type]=r;equipmentLevels[r.type]=0;
+ $("message").textContent=r.name+"を作成・装備しました！";refreshAll();
 }
-
-function showDamage(damage,critical){
-const p=document.createElement("div");
-p.className="damagePopup";
-p.textContent=critical?"CRITICAL! "+damage:"-"+damage;
-if(critical)p.style.color="#ffd700";
-const pos=monster.position.clone();
-pos.y+=2;
-pos.project(camera);
-const rect=renderer.domElement.getBoundingClientRect();
-p.style.left=((pos.x*.5+.5)*rect.width)+"px";
-p.style.top=((-pos.y*.5+.5)*rect.height)+"px";
-document.getElementById("game").appendChild(p);
-setTimeout(()=>p.remove(),850);
-}
-
-function showMagicText(text,color){
-const p=document.createElement("div");
-p.className="magicPopup";
-p.textContent=text;
-p.style.color=color;
-const pos=monster.position.clone();
-pos.y+=2.7;
-pos.project(camera);
-const rect=renderer.domElement.getBoundingClientRect();
-p.style.left=((pos.x*.5+.5)*rect.width)+"px";
-p.style.top=((-pos.y*.5+.5)*rect.height)+"px";
-document.getElementById("game").appendChild(p);
-setTimeout(()=>p.remove(),950);
-}
-
-function damageMonster(){
-if(!monster.visible)return;
-const base=attackPower();
-const critical=Math.random()*100<Math.min(50,5+character.stats.LUC*.5);
-const damage=critical?base*2:base;
-monsterHP=Math.max(0,monsterHP-damage);
-createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),critical?0xffd45a:0x75dcff,critical?1.8:1.1);
-showDamage(damage,critical);
-updateMonsterUI();
-if(critical)document.getElementById("message").textContent="CRITICAL HIT！！";
-if(monsterHP<=0)defeatMonster();
-}
-
-// MAGIC EFFECTS
-function createBurst(position,color,size=1){
-const geometry=new THREE.SphereGeometry(.25,12,12);
-const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9});
-const mesh=new THREE.Mesh(geometry,material);
-mesh.position.copy(position);
-mesh.scale.setScalar(size);
-scene.add(mesh);
-magicEffects.push({mesh,life:.45,maxLife:.45,expand:3});
-}
-
-function createSlashEffect(critical=false){
-const color=critical?0xffd45a:0x75dcff;
-const slash=new THREE.Mesh(
-new THREE.TorusGeometry(1,.045,8,36,Math.PI*1.25),
-new THREE.MeshBasicMaterial({color,transparent:true,opacity:1})
-);
-const forward=new THREE.Vector3(0,0,1).applyQuaternion(player.quaternion);
-slash.position.copy(player.position).addScaledVector(forward,1.05);
-slash.position.y+=1.5;
-slash.rotation.y=player.rotation.y;
-slash.rotation.z=-.55;
-scene.add(slash);
-magicEffects.push({mesh:slash,life:.32,maxLife:.32,expand:1.5});
-}
-
-function createLightning(position){
-const points=[];
-let current=position.clone().add(new THREE.Vector3(0,7,0));
-points.push(current.clone());
-for(let i=0;i<7;i++){
-current=current.clone().add(new THREE.Vector3((Math.random()-.5)*1.5,-.9,(Math.random()-.5)*1.5));
-points.push(current.clone());
-}
-const geometry=new THREE.BufferGeometry().setFromPoints(points);
-const material=new THREE.LineBasicMaterial({color:0xffed78,transparent:true,opacity:1});
-const line=new THREE.Line(geometry,material);
-scene.add(line);
-magicEffects.push({mesh:line,life:.35,maxLife:.35,expand:0});
-}
-
-function castSpell(key){
-if(isDead)return;
-const spell=spells[key];
-if(!spell)return;
-if(spellCooldowns[key]>0){
-document.getElementById("message").textContent="魔法はまだ使用できません！";
-return;
-}
-if(character.mp<spell.cost){
-document.getElementById("message").textContent="MPが足りません！";
-return;
-}
-
-character.mp-=spell.cost;
-spellCooldowns[key]=key==="heal"?3:key==="fire"?1.2:2.5;
-
-if(key==="heal"){
-const amount=Math.min(healAmount(),character.maxHp-character.hp);
-character.hp+=amount;
-createBurst(player.position.clone().add(new THREE.Vector3(0,1.5,0)),0x5affae,1.1);
-showMagicText("+"+amount+" HP","#5affae");
-document.getElementById("message").textContent="ヒール！ HPを"+amount+"回復！";
-refreshAll();
-return;
-}
-
-if(!monster.visible){
-document.getElementById("message").textContent="攻撃できる敵がいません！";
-character.mp+=spell.cost;
-spellCooldowns[key]=0;
-updateRPGUI();
-return;
-}
-
-const distance=player.position.distanceTo(monster.position);
-if(distance>18){
-document.getElementById("message").textContent="敵が遠すぎます！";
-character.mp+=spell.cost;
-spellCooldowns[key]=0;
-updateRPGUI();
-return;
-}
-
-if(key==="fire"){
-const start=player.position.clone().add(new THREE.Vector3(0,1.8,0));
-const target=monster.position.clone().add(new THREE.Vector3(0,.8,0));
-const direction=target.clone().sub(start).normalize();
-const orb=new THREE.Mesh(
-new THREE.SphereGeometry(.28,16,16),
-new THREE.MeshBasicMaterial({color:0xff6128})
-);
-const glow=new THREE.PointLight(0xff5522,2,5);
-orb.add(glow);
-orb.position.copy(start);
-scene.add(orb);
-projectiles.push({mesh:orb,direction,speed:17,life:2.5,damage:spellDamage("fire"),color:0xff6128});
-document.getElementById("message").textContent="ファイア！ 火球を放った！";
-}
-
-if(key==="thunder"){
-createLightning(monster.position.clone());
-createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),0xffe45c,1.5);
-applyMagicDamage("thunder");
-document.getElementById("message").textContent="サンダー！ 雷が敵を直撃！";
-}
-
-if(key==="ice"){
-createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),0x61d9ff,1.4);
-applyMagicDamage("ice");
-monsterFrozenTime=3+spells.ice.level*.3;
-monster.traverse(o=>{
-if(o.isMesh&&o.material&&o.material.color){
-o.material=o.material.clone();
-o.material.color.setHex(0x83eaff);
-}
-});
-document.getElementById("message").textContent="アイス！ 敵を凍結させた！";
-}
-updateRPGUI();
-}
-
-function applyMagicDamage(key){
-if(!monster.visible)return;
-const damage=spellDamage(key);
-monsterHP=Math.max(0,monsterHP-damage);
-showMagicText("-"+damage,key==="thunder"?"#fff27a":"#79e8ff");
-updateMonsterUI();
-if(monsterHP<=0)defeatMonster();
-}
-
-function updateProjectiles(dt){
-for(let i=projectiles.length-1;i>=0;i--){
-const p=projectiles[i];
-p.life-=dt;
-p.mesh.position.addScaledVector(p.direction,p.speed*dt);
-p.mesh.rotation.x+=dt*5;
-p.mesh.rotation.y+=dt*7;
-
-if(p.mesh.position.distanceTo(monster.position.clone().add(new THREE.Vector3(0,.7,0)))<1.1&&monster.visible){
-createBurst(p.mesh.position.clone(),p.color,1.4);
-monsterHP=Math.max(0,monsterHP-p.damage);
-showMagicText("-"+p.damage,"#ff9a62");
-updateMonsterUI();
-scene.remove(p.mesh);
-projectiles.splice(i,1);
-if(monsterHP<=0)defeatMonster();
-continue;
-}
-if(p.life<=0){
-scene.remove(p.mesh);
-projectiles.splice(i,1);
-}
-}
-}
-
-function updateMagicEffects(dt){
-for(let i=magicEffects.length-1;i>=0;i--){
-const e=magicEffects[i];
-e.life-=dt;
-const progress=1-e.life/e.maxLife;
-if(e.expand)e.mesh.scale.setScalar(1+progress*e.expand);
-if(e.mesh.material)e.mesh.material.opacity=Math.max(0,e.life/e.maxLife);
-if(e.life<=0){
-scene.remove(e.mesh);
-e.mesh.geometry.dispose();
-if(e.mesh.material)e.mesh.material.dispose();
-magicEffects.splice(i,1);
-}
-}
+function updateSkillUI(){
+ $("skillPoints").textContent="未使用スキルポイント："+character.skillPoints;
+ const list=$("skillList");list.innerHTML="";
+ Object.entries(spells).forEach(([k,s])=>{
+  const row=document.createElement("div");row.className="skillRow";
+  const info=document.createElement("div");info.className="skillDescription";
+  info.innerHTML=`<strong>${s.name} Lv.${s.level}</strong><br>${s.description}<br>消費MP：${s.cost}<br>${k==="heal"?"回復量："+healAmount():"威力："+spellDamage(k)}`;
+  const btn=document.createElement("button");btn.textContent="強化";btn.disabled=character.skillPoints<=0||s.level>=10;
+  btn.onclick=()=>{if(character.skillPoints<=0||s.level>=10)return;character.skillPoints--;s.level++;refreshAll();$("message").textContent=s.name+"がLv."+s.level+"に上昇！"};
+  row.append(info,btn);list.appendChild(row);
+ });
 }
 
 // ENHANCEMENT
 let selectedUpgradeType="weapon";
-
-function updateUpgradeUI(){
-const item=equipment[selectedUpgradeType];
-const level=equipmentLevels[selectedUpgradeType]||0;
-const isWeapon=selectedUpgradeType==="weapon";
-const currentBonus=isWeapon?weaponPower():armorPower();
-
-document.getElementById("upgradeItem").textContent=item?item.name:"装備していません";
-document.getElementById("upgradeLevel").textContent="+"+level;
-document.getElementById("upgradeStats").innerHTML=item?
-(isWeapon?"攻撃力":"防御力")+"：+"+currentBonus+"<br>次の強化："+(isWeapon?"+3 攻撃力":"+2 防御力"):
-"武器または防具を装備してください";
-
-const chance=[100,100,95,90,85,80,70,60,50,40][level]??0;
-document.getElementById("upgradeChance").textContent="成功率："+chance+"%";
-document.getElementById("upgradeStoneCount").textContent="強化石："+getItemCount("強化石")+"個";
-document.getElementById("enhanceButton").disabled=!item||level>=10||getItemCount("強化石")<1;
-
-if(!item){
-document.getElementById("upgradeMessage").textContent="先に武器または防具を装備してください";
-}else if(level>=10){
-document.getElementById("upgradeMessage").textContent="最大強化レベルに到達しています！";
-}else if(getItemCount("強化石")<1){
-document.getElementById("upgradeMessage").textContent="強化石が足りません";
-}
-}
-
-function enhanceEquipment(){
-const item=equipment[selectedUpgradeType];
-if(!item)return;
-const level=equipmentLevels[selectedUpgradeType]||0;
-if(level>=10||getItemCount("強化石")<1)return;
-const index=inventory.findIndex(i=>i.name==="強化石");
-if(index<0)return;
-inventory.splice(index,1);
-
 const chances=[100,100,95,90,85,80,70,60,50,40];
-if(Math.random()*100<chances[level]){
-equipmentLevels[selectedUpgradeType]=level+1;
-document.getElementById("upgradeMessage").textContent="強化成功！！ +"+(level+1)+" になりました！";
-document.getElementById("message").textContent=item.name+"の強化に成功！";
-}else{
-document.getElementById("upgradeMessage").textContent="強化失敗……装備は無事です。";
-document.getElementById("message").textContent="強化に失敗した……";
-}
-refreshAll();
-}
-document.getElementById("enhanceButton").onclick=enhanceEquipment;
-
-document.getElementById("openUpgrade").onclick=()=>{
-if(equipment.weapon)selectedUpgradeType="weapon";
-else if(equipment.armor)selectedUpgradeType="armor";
-updateUpgradeUI();
-showPanel("upgradePanel");
-};
-
-document.getElementById("upgradeItem").addEventListener("click",()=>{
-const other=selectedUpgradeType==="weapon"?"armor":"weapon";
-if(equipment[other]){
-selectedUpgradeType=other;
-updateUpgradeUI();
-}
-});
-
-// PANELS
-document.getElementById("statusBtn").onclick=()=>showPanel("statusPanel");
-document.getElementById("inventoryBtn").onclick=()=>{updateInventoryUI();showPanel("inventoryPanel")};
-document.getElementById("blacksmithBtn").onclick=()=>{updateBlacksmithUI();showPanel("blacksmithPanel")};
-document.getElementById("equipmentBtn").onclick=()=>{updateEquipmentUI();showPanel("equipmentPanel")};
-document.getElementById("skillBtn").onclick=()=>{updateSkillUI();showPanel("skillPanel")};
-
-// MAGIC BUTTONS
-document.getElementById("fire").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("fire")});
-document.getElementById("thunder").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("thunder")});
-document.getElementById("ice").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("ice")});
-document.getElementById("heal").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("heal")});
-
-// ==========================================
-// PROJECT: DIVINITY
-// COMPLETE 6-SLOT EQUIPMENT SYSTEM
-// ==========================================
-
-// 1. EQUIPMENT DATA
-equipment.helmet=null;
-equipment.gloves=null;
-equipment.boots=null;
-
-equipmentLevels.helmet=0;
-equipmentLevels.gloves=0;
-equipmentLevels.boots=0;
-equipmentLevels.accessory=0;
-
-const equipmentSlotNames={
-weapon:"武器",
-helmet:"兜",
-armor:"鎧",
-gloves:"手袋",
-boots:"ブーツ",
-accessory:"アクセサリー"
-};
-
-const equipmentSlotIcons={
-weapon:"⚔️",
-helmet:"🪖",
-armor:"🛡️",
-gloves:"🧤",
-boots:"🥾",
-accessory:"💍"
-};
-
-// 2. NEW RECIPES
-recipes.push(
-{id:"helmet",name:"アイアンヘルム",type:"helmet",material:"ゴブリンの牙",amount:3,bonus:4,rarity:"RARE"},
-{id:"gloves",name:"アイアンガントレット",type:"gloves",material:"スライムゼリー",amount:4,bonus:5,rarity:"RARE"},
-{id:"boots",name:"アイアンブーツ",type:"boots",material:"ゴブリンの牙",amount:2,bonus:4,rarity:"RARE"},
-{id:"ring2",name:"蒼晶のリング",type:"accessory",material:"魔力の結晶",amount:3,bonus:45,rarity:"EPIC"}
-);
-
-// 3. 3D EQUIPMENT MODELS
-const equipmentMetalMat=new THREE.MeshStandardMaterial({
- color:0xcbd8e8,metalness:.9,roughness:.22
-});
-const equipmentGoldMat=new THREE.MeshStandardMaterial({
- color:0xe3bd65,metalness:.85,roughness:.2
-});
-const equipmentGlowMat=new THREE.MeshStandardMaterial({
- color:0x62dfff,
- emissive:0x1678bb,
- emissiveIntensity:.8,
- metalness:.5,
- roughness:.2
-});
-
-// HELMET
-const helmetModel=new THREE.Group();
-
-const helmetDome=new THREE.Mesh(
- new THREE.SphereGeometry(.405,20,16,0,Math.PI*2,0,Math.PI*.55),
- equipmentMetalMat
-);
-helmetDome.position.y=2.65;
-helmetModel.add(helmetDome);
-
-const helmetFront=new THREE.Mesh(
- new THREE.BoxGeometry(.55,.11,.12),
- equipmentGoldMat
-);
-helmetFront.position.set(0,2.51,.31);
-helmetModel.add(helmetFront);
-
-const helmetCrest=new THREE.Mesh(
- new THREE.ConeGeometry(.105,.42,8),
- equipmentGoldMat
-);
-helmetCrest.position.set(0,3.04,0);
-helmetModel.add(helmetCrest);
-
-helmetModel.visible=false;
-player.add(helmetModel);
-previewPlayer.add(helmetModel.clone(true));
-
-// GLOVES
-const gloveModels=[];
-for(const sign of [-1,1]){
- const glove=new THREE.Group();
-
- const handArmor=new THREE.Mesh(
-  new THREE.SphereGeometry(.17,14,12),
-  equipmentMetalMat
- );
- handArmor.scale.set(1.05,.85,1);
- glove.add(handArmor);
-
- const wrist=new THREE.Mesh(
-  new THREE.TorusGeometry(.14,.035,8,16),
-  equipmentGoldMat
- );
- wrist.rotation.x=Math.PI/2;
- wrist.position.y=.12;
- glove.add(wrist);
-
- glove.position.set(sign*.62,.91,.07);
- glove.visible=false;
-
- player.add(glove);
- previewPlayer.add(glove.clone(true));
- gloveModels.push(glove);
-}
-
-// BOOTS
-const bootModels=[];
-for(const sign of [-1,1]){
- const bootArmor=new THREE.Group();
-
- const plate=new THREE.Mesh(
-  new THREE.BoxGeometry(.42,.38,.55),
-  equipmentMetalMat
- );
- bootArmor.add(plate);
-
- const trim=new THREE.Mesh(
-  new THREE.BoxGeometry(.44,.07,.57),
-  equipmentGoldMat
- );
- trim.position.y=.16;
- bootArmor.add(trim);
-
- bootArmor.position.set(sign*.25,.30,.12);
- bootArmor.visible=false;
-
- player.add(bootArmor);
- previewPlayer.add(bootArmor.clone(true));
- bootModels.push(bootArmor);
-}
-
-// SHOULDER ARMOR
-const shoulderModels=[];
-for(const sign of [-1,1]){
- const shoulderArmor=new THREE.Group();
-
- const plate=new THREE.Mesh(
-  new THREE.SphereGeometry(.32,16,12),
-  equipmentMetalMat
- );
- plate.scale.set(1.12,.75,1.1);
- shoulderArmor.add(plate);
-
- const crest=new THREE.Mesh(
-  new THREE.OctahedronGeometry(.105),
-  equipmentGoldMat
- );
- crest.position.set(0,.17,.19);
- shoulderArmor.add(crest);
-
- shoulderArmor.position.set(sign*.52,1.92,0);
- shoulderArmor.visible=false;
-
- player.add(shoulderArmor);
- previewPlayer.add(shoulderArmor.clone(true));
- shoulderModels.push(shoulderArmor);
-}
-
-// ACCESSORY GEM
-const accessoryGem=new THREE.Mesh(
- new THREE.OctahedronGeometry(.17),
- equipmentGlowMat
-);
-accessoryGem.position.set(0,1.75,.49);
-accessoryGem.visible=false;
-player.add(accessoryGem);
-previewPlayer.add(accessoryGem.clone(true));
-
-// 4. ACCESSORY BONUS MANAGEMENT
-function accessoryHPBonus(item,level){
- if(!item)return 0;
- return (item.bonus||0)+(level||0)*5;
-}
-
-function updateAccessoryHP(oldBonus,newBonus){
- const difference=newBonus-oldBonus;
- character.maxHp=Math.max(1,character.maxHp+difference);
- character.hp=Math.min(character.maxHp,character.hp+difference);
-}
-
-// 5. EQUIPMENT POWER
-function weaponPower(){
- if(!equipment.weapon)return 0;
- return (equipment.weapon.bonus||0)+(equipmentLevels.weapon||0)*3;
-}
-
-function armorPower(){
- let total=0;
- ["armor","helmet","gloves","boots"].forEach(slot=>{
-  if(equipment[slot]){
-   total+=(equipment[slot].bonus||0)+(equipmentLevels[slot]||0)*2;
-  }
- });
- return total;
-}
-
-function attackPower(){
- return 5+character.stats.POW*2+weaponPower();
-}
-
-function currentDefense(){
- return armorPower();
-}
-
-function equipmentMagicBonus(){
- return equipment.accessory?(equipmentLevels.accessory||0)*5:0;
-}
-
-// 6. EQUIPMENT APPEARANCE
-function updateEquipmentAppearance(){
- const weaponLevel=equipmentLevels.weapon||0;
- const armorLevel=equipmentLevels.armor||0;
-
- swordPivot.visible=!!equipment.weapon;
-
- if(equipment.weapon){
-  const color=weaponLevel>=7?0xffd45a:
-              weaponLevel>=4?0x77dfff:0xcbd8e8;
-
-  sword.material=new THREE.MeshStandardMaterial({
-   color,
-   metalness:.95,
-   roughness:.16,
-   emissive:weaponLevel>=5?0x664400:0x183c68,
-   emissiveIntensity:weaponLevel>=5?.75:.2
-  });
-
-  sword.scale.set(
-   1+weaponLevel*.025,
-   1+weaponLevel*.02,
-   1
-  );
- }else{
-  sword.scale.set(1,1,1);
- }
-
- // HELMET
- helmetModel.visible=!!equipment.helmet;
-
- // Hide hair under helmet
- hair.visible=!equipment.helmet;
- player.children.forEach(o=>{
-  if(o.geometry&&o.geometry.type==="ConeGeometry"&&
-     o.position.y>2.3&&o.position.y<2.8){
-   o.visible=!equipment.helmet;
-  }
- });
-
- // BODY ARMOR
- armorMesh.visible=!!equipment.armor;
-
- if(equipment.armor){
-  const level=equipmentLevels.armor||0;
-  armorMesh.material.color.setHex(
-   level>=7?0x9d8aff:
-   level>=4?0x9abbdc:0x8b5a35
-  );
-  armorMesh.material.emissive.setHex(
-   level>=5?0x332255:0x000000
-  );
- }
-
- // SHOULDER ARMOR
- shoulderModels.forEach(m=>{
-  m.visible=!!equipment.armor;
- });
-
- // GLOVES
- gloveModels.forEach(m=>{
-  m.visible=!!equipment.gloves;
- });
-
- // BOOTS
- bootModels.forEach(m=>{
-  m.visible=!!equipment.boots;
- });
-
- // ACCESSORY
- magicAura.visible=!!equipment.accessory;
- accessoryGem.visible=!!equipment.accessory;
-
- if(equipment.accessory){
-  const level=equipmentLevels.accessory||0;
-  accessoryGem.material.color.setHex(
-   level>=7?0xffd45a:0x62dfff
-  );
- }
-
- // UPGRADE GLOW
- if(weaponLevel>=5&&equipment.weapon){
-  sword.material.emissiveIntensity=.8;
- }
-
- // PREVIEW COPY
- const originals=[];
- const previews=[];
-
- player.traverse(o=>{
-  if(o.isMesh)originals.push(o);
- });
-
- previewPlayer.traverse(o=>{
-  if(o.isMesh)previews.push(o);
- });
-
- originals.forEach((o,i)=>{
-  const p=previews[i];
-  if(!p)return;
-
-  p.visible=o.visible;
-  p.position.copy(o.position);
-  p.rotation.copy(o.rotation);
-  p.scale.copy(o.scale);
-
-  if(o.material){
-   p.material=o.material.clone();
-  }
- });
-}
-
-// 7. EQUIPMENT PANEL UI
-const equipmentPanel=document.getElementById("equipmentPanel");
-
-equipmentPanel.querySelectorAll(".equipRow").forEach(row=>row.remove());
-
-const equipmentRows={};
-
-const equipmentPreviewElement=document.getElementById("equipmentPreview");
-
-Object.keys(equipmentSlotNames).forEach(slot=>{
- const row=document.createElement("div");
- row.className="equipRow";
-
- const left=document.createElement("span");
- left.textContent=equipmentSlotIcons[slot]+" "+equipmentSlotNames[slot];
-
- const right=document.createElement("span");
- right.id="equip_"+slot;
- right.textContent="なし";
-
- row.append(left,right);
- equipmentPreviewElement.insertAdjacentElement("afterend",row);
- equipmentRows[slot]=right;
-});
-
-// 8. EQUIPMENT UI
-function updateEquipmentUI(){
- Object.keys(equipmentSlotNames).forEach(slot=>{
-  const item=equipment[slot];
-  const level=equipmentLevels[slot]||0;
-
-  equipmentRows[slot].textContent=
-   item?item.name+" +"+level:"なし";
- });
-
- document.getElementById("equipmentStats").innerHTML=
-  "攻撃力："+attackPower()+"<br>"+
-  "防御力："+currentDefense()+"<br>"+
-  "魔法補正：+"+equipmentMagicBonus()+"<br>"+
-  "最大HP："+character.maxHp+"<br>"+
-  "最大MP："+character.maxMp+"<br>"+
-  "強化石："+getItemCount("強化石")+"個";
-
- updateEquipmentAppearance();
- renderEquipmentPreview();
-}
-
-// 9. CRAFTING
-function updateBlacksmithUI(){
- const list=document.getElementById("recipeList");
- list.innerHTML="";
-
- recipes.forEach(recipe=>{
-  const owned=getItemCount(recipe.material);
-  const isEquipped=equipment[recipe.type]?.id===recipe.id;
-
-  const row=document.createElement("div");
-  row.className="recipe";
-
-  const slotName=equipmentSlotNames[recipe.type]||"装備";
-
-  row.innerHTML=`
-   <div class="recipeName">${recipe.name}</div>
-   <div class="recipeInfo">
-    部位：${slotName}<br>
-    必要素材：${recipe.material} × ${recipe.amount}<br>
-    所持数：${owned}<br>
-    効果：+${recipe.bonus}
-   </div>
-   <button ${owned<recipe.amount||isEquipped?"disabled":""}>
-    ${isEquipped?"装備中":owned<recipe.amount?"素材不足":"作成・装備"}
-   </button>
-  `;
-
-  row.querySelector("button").onclick=()=>craftItem(recipe.id);
-  list.appendChild(row);
- });
-}
-
-function craftItem(id){
- const recipe=recipes.find(r=>r.id===id);
- if(!recipe)return;
-
- if(getItemCount(recipe.material)<recipe.amount)return;
-
- for(let i=0;i<recipe.amount;i++){
-  const index=inventory.findIndex(item=>item.name===recipe.material);
-  if(index>=0)inventory.splice(index,1);
- }
-
- const slot=recipe.type;
- const oldItem=equipment[slot];
-
- if(slot==="accessory"){
-  const oldBonus=accessoryHPBonus(
-   oldItem,equipmentLevels.accessory||0
-  );
-  updateAccessoryHP(oldBonus,recipe.bonus);
- }
-
- equipment[slot]=recipe;
- equipmentLevels[slot]=0;
-
- document.getElementById("message").textContent=
-  recipe.name+"を作成・装備しました！";
-
- refreshAll();
-}
-
-// 10. STATUS DISPLAY
-function updateRPGUI(){
- document.getElementById("status").innerHTML=
-  `冒険者 Lv.${character.level}
-  <div id="hp"><div id="hpbar"></div></div>
-  HP ${character.hp} / ${character.maxHp}
-  <div id="mp"><div id="mpbar"></div></div>
-  MP ${Math.floor(character.mp)} / ${character.maxMp}`;
-
- document.getElementById("hpbar").style.width=
-  (character.hp/character.maxHp*100)+"%";
-
- document.getElementById("mpbar").style.width=
-  (character.mp/character.maxMp*100)+"%";
-
- document.getElementById("levelInfo").textContent=
-  "LEVEL : "+character.level;
-
- document.getElementById("expInfo").textContent=
-  "EXP : "+character.exp+" / "+character.nextExp;
-
- document.getElementById("pointInfo").textContent=
-  "未使用ポイント : "+character.points;
-
- const list=document.getElementById("statList");
- list.innerHTML="";
-
- Object.keys(character.stats).forEach(key=>{
-  const row=document.createElement("div");
-  row.className="statRow";
-
-  const label=document.createElement("span");
-  label.textContent=key+" : "+character.stats[key];
-
-  const btn=document.createElement("button");
-  btn.textContent="+";
-  btn.disabled=character.points<=0;
-
-  btn.onclick=()=>{
-   if(character.points<=0)return;
-
-   character.stats[key]++;
-   character.points--;
-
-   if(key==="VIT"){
-    character.maxHp+=10;
-    character.hp+=10;
-   }
-
-   if(key==="INT"){
-    character.maxMp+=5;
-    character.mp+=5;
-   }
-
-   refreshAll();
-  };
-
-  row.append(label,btn);
-  list.appendChild(row);
- });
-
- const equipmentLines=Object.keys(equipmentSlotNames).map(slot=>{
-  const item=equipment[slot];
-  return equipmentSlotNames[slot]+"："+(
-   item?item.name+" +"+(equipmentLevels[slot]||0):"なし"
-  );
- });
-
- document.getElementById("equipmentInfo").innerHTML=
-  equipmentLines.join("<br>")+
-  "<br>攻撃力："+attackPower()+
-  "<br>防御力："+currentDefense()+
-  "<br>最大HP："+character.maxHp+
-  "<br>最大MP："+character.maxMp+
-  "<br>魔法攻撃力："+(character.stats.INT*2+equipmentMagicBonus());
-}
-
-// 11. MAGIC BONUS
-function spellDamage(key){
- const spell=spells[key];
- return Math.floor(
-  spell.base+
-  character.stats.INT*2+
-  spell.level*12+
-  equipmentMagicBonus()
- );
-}
-
-// 12. UPGRADE SLOT SELECTOR
-let upgradeSelector=document.getElementById("upgradeSelector");
-
-if(!upgradeSelector){
- upgradeSelector=document.createElement("div");
- upgradeSelector.id="upgradeSelector";
- upgradeSelector.style.cssText=
-  "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;";
-
- document.getElementById("upgradeItem").insertAdjacentElement(
-  "afterend",upgradeSelector
- );
-}
-
-function upgradeBonusText(slot){
- if(slot==="weapon")return "攻撃力";
- if(slot==="accessory")return "最大HP";
- return "防御力";
-}
-
-function upgradeIncrease(slot){
- if(slot==="weapon")return 3;
- if(slot==="accessory")return 5;
- return 2;
-}
-
+function upgradeIncrease(s){return s==="weapon"?3:s==="accessory"?5:2}
 function updateUpgradeUI(){
- upgradeSelector.innerHTML="";
-
- Object.keys(equipmentSlotNames).forEach(slot=>{
-  const button=document.createElement("button");
-  button.textContent=equipmentSlotNames[slot];
-  button.style.cssText=
-   "padding:8px 3px;border:1px solid #b88b45;border-radius:7px;background:"+
-   (selectedUpgradeType===slot?"#b88b45":"#243b5b")+
-   ";color:white;font-size:11px;";
-
-  button.disabled=!equipment[slot];
-
-  button.onclick=()=>{
-   selectedUpgradeType=slot;
-   updateUpgradeUI();
-  };
-
-  upgradeSelector.appendChild(button);
+ const selector=$("upgradeSelector");selector.innerHTML="";
+ Object.keys(slotNames).forEach(s=>{
+  const b=document.createElement("button");b.textContent=slotNames[s];b.disabled=!equipment[s];
+  b.style.cssText="margin:3px;padding:7px;background:"+(s===selectedUpgradeType?"#b88b45":"#243b5b")+";border:1px solid #b88b45;border-radius:6px;font-size:10px";
+  b.onclick=()=>{selectedUpgradeType=s;updateUpgradeUI()};selector.appendChild(b);
  });
-
- const item=equipment[selectedUpgradeType];
- const level=equipmentLevels[selectedUpgradeType]||0;
- const increase=upgradeIncrease(selectedUpgradeType);
-
- document.getElementById("upgradeItem").textContent=
-  item?item.name+" / "+equipmentSlotNames[selectedUpgradeType]:
-  "装備を選択してください";
-
- document.getElementById("upgradeLevel").textContent="+"+level;
-
- document.getElementById("upgradeStats").innerHTML=item?
-  upgradeBonusText(selectedUpgradeType)+"：+"+
-  (selectedUpgradeType==="weapon"?weaponPower():
-   selectedUpgradeType==="accessory"?
-   accessoryHPBonus(item,level):armorPower())+
-  "<br>次の強化：+"+increase+" "+
-  upgradeBonusText(selectedUpgradeType):
-  "装備していません";
-
- const chances=[100,100,95,90,85,80,70,60,50,40];
- const chance=chances[level]??0;
-
- document.getElementById("upgradeChance").textContent=
-  "成功率："+chance+"%";
-
- document.getElementById("upgradeStoneCount").textContent=
-  "強化石："+getItemCount("強化石")+"個";
-
- document.getElementById("enhanceButton").disabled=
-  !item||level>=10||getItemCount("強化石")<1;
-
- if(!item){
-  document.getElementById("upgradeMessage").textContent=
-   "装備を選択してください";
- }else if(level>=10){
-  document.getElementById("upgradeMessage").textContent=
-   "最大強化レベルに到達しています！";
- }else if(getItemCount("強化石")<1){
-  document.getElementById("upgradeMessage").textContent=
-   "強化石が足りません";
- }else{
-  document.getElementById("upgradeMessage").textContent=
-   "強化石を使って装備を強化できます";
- }
+ const item=equipment[selectedUpgradeType],lv=equipmentLevels[selectedUpgradeType];
+ $("upgradeItem").textContent=item?item.name+" / "+slotNames[selectedUpgradeType]:"装備していません";
+ $("upgradeLevel").textContent="+"+lv;
+ const value=selectedUpgradeType==="weapon"?weaponPower():selectedUpgradeType==="accessory"?accessoryHPBonus():armorPower();
+ $("upgradeStats").innerHTML=item?"現在の補正：+"+value+"<br>次の強化：+"+upgradeIncrease(selectedUpgradeType):"装備を選択してください";
+ $("upgradeChance").textContent="成功率："+(chances[lv]??0)+"%";
+ $("upgradeStoneCount").textContent="強化石："+getItemCount("強化石")+"個";
+ $("enhanceButton").disabled=!item||lv>=10||getItemCount("強化石")<1;
+ $("upgradeMessage").textContent=!item?"装備を選択してください":lv>=10?"最大強化レベルです":getItemCount("強化石")<1?"強化石が足りません":"強化できます";
 }
-
-// 13. ENHANCEMENT
 function enhanceEquipment(){
- const slot=selectedUpgradeType;
- const item=equipment[slot];
- const level=equipmentLevels[slot]||0;
-
- if(!item||level>=10||getItemCount("強化石")<1)return;
-
- const index=inventory.findIndex(i=>i.name==="強化石");
- if(index<0)return;
-
- inventory.splice(index,1);
-
- const chances=[100,100,95,90,85,80,70,60,50,40];
-
- if(Math.random()*100<chances[level]){
-  equipmentLevels[slot]=level+1;
-
-  if(slot==="accessory"){
-   updateAccessoryHP(0,5);
-  }
-
-  document.getElementById("upgradeMessage").textContent=
-   "強化成功！！ +"+(level+1)+" になりました！";
-
-  document.getElementById("message").textContent=
-   item.name+"の強化に成功！";
- }else{
-  document.getElementById("upgradeMessage").textContent=
-   "強化失敗……装備は無事です。";
-
-  document.getElementById("message").textContent=
-   "強化に失敗した……";
- }
-
+ const s=selectedUpgradeType,item=equipment[s],lv=equipmentLevels[s];
+ if(!item||lv>=10||getItemCount("強化石")<1)return;
+ const n=inventory.findIndex(i=>i.name==="強化石");if(n<0)return;inventory.splice(n,1);
+ if(Math.random()*100<chances[lv]){
+  equipmentLevels[s]++;
+  if(s==="accessory")updateAccessoryHP(0,5);
+  $("upgradeMessage").textContent="強化成功！！ +"+(lv+1);
+  $("message").textContent=item.name+"の強化に成功！";
+ }else{$("upgradeMessage").textContent="強化失敗……装備は無事です。";$("message").textContent="強化に失敗した……"}
  refreshAll();
 }
+$("enhanceButton").onclick=enhanceEquipment;
+$("openUpgrade").onclick=()=>{const first=Object.keys(slotNames).find(s=>equipment[s]);if(first)selectedUpgradeType=first;updateUpgradeUI();showPanel("upgradePanel")};
 
-document.getElementById("enhanceButton").onclick=enhanceEquipment;
-
-// 14. OPEN UPGRADE
-document.getElementById("openUpgrade").onclick=()=>{
- const slots=Object.keys(equipmentSlotNames);
- const first=slots.find(slot=>equipment[slot]);
-
- if(first)selectedUpgradeType=first;
-
- updateUpgradeUI();
- showPanel("upgradePanel");
-};
-
-// 15. REFRESH ALL
-function refreshAll(){
+// MONSTER COMBAT
+function gainEXP(amount){
+ character.exp+=amount;
+ while(character.exp>=character.nextExp&&character.level<150){
+  character.exp-=character.nextExp;character.level++;character.points+=3;character.skillPoints++;
+  character.nextExp=Math.floor(character.nextExp*1.25);character.maxHp+=20;character.hp=character.maxHp;character.maxMp+=10;character.mp=character.maxMp;
+  $("message").textContent="LEVEL UP! Lv."+character.level+" / スキルポイント +1";
+ }
+ refreshAll();
+}
+function dropItem(type){
+ const roll=Math.random()*100;let total=0;
+ for(const item of itemDrops[type]){total+=item.rate;if(roll<total){inventory.push({...item});return item}}
+ return null;
+}
+function showDamage(damage,critical=false){
+ const p=document.createElement("div");p.className="damagePopup";p.textContent=critical?"CRITICAL! "+damage:"-"+damage;
+ if(critical)p.style.color="#ffd700";
+ const pos=monster.position.clone();pos.y+=2;pos.project(camera);
+ const rect=renderer.domElement.getBoundingClientRect();
+ p.style.left=((pos.x*.5+.5)*rect.width)+"px";p.style.top=((-pos.y*.5+.5)*rect.height)+"px";
+ $("game").appendChild(p);setTimeout(()=>p.remove(),850);
+}
+function createBurst(pos,color,size=1){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(.25,12,12),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.9}));
+ m.position.copy(pos);m.scale.setScalar(size);scene.add(m);
+ effects.push({mesh:m,life:.45,max:.45,expand:2});
+}
+const effects=[],projectiles=[];
+function damageMonster(){
+ if(!monster.visible)return;
+ const critical=Math.random()*100<Math.min(50,5+character.stats.LUC*.5);
+ const damage=attackPower()*(critical?2:1);monsterHP=Math.max(0,monsterHP-damage);
+ createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),0x75dcff,1.1);showDamage(damage,critical);updateMonsterUI();
+ if(monsterHP<=0)defeatMonster();
+}
+function defeatMonster(){
+ const type=currentMonsterType,info=monsterTypes[type];monster.visible=false;gainEXP(info.exp);
+ const item=dropItem(type);$("message").textContent=info.name+"討伐！ EXP +"+info.exp+(item?" / "+item.name+"獲得":"");
+ refreshAll();
+ if(respawnTimer)clearTimeout(respawnTimer);
+ respawnTimer=setTimeout(()=>{monsterHP=monsterMaxHP;monster.position.set(Math.random()*12-6,1.1,Math.random()*-12-3);monster.visible=true;updateMonsterUI();$("message").textContent=info.name+"が復活した！"},3000);
+}
+function showMagicText(text,color){
+ const p=document.createElement("div");p.className="damagePopup";p.textContent=text;p.style.color=color;
+ const pos=monster.position.clone();pos.y+=2;pos.project(camera);const rect=renderer.domElement.getBoundingClientRect();
+ p.style.left=((pos.x*.5+.5)*rect.width)+"px";p.style.top=((-pos.y*.5+.5)*rect.height)+"px";$("game").appendChild(p);setTimeout(()=>p.remove(),900);
+}
+function applyMagicDamage(k){
+ if(!monster.visible)return;
+ const d=spellDamage(k);monsterHP=Math.max(0,monsterHP-d);showMagicText("-"+d,k==="thunder"?"#fff27a":"#79e8ff");updateMonsterUI();
+ if(monsterHP<=0)defeatMonster();
+}
+function castSpell(k){
+ if(isDead)return;const s=spells[k];if(cooldown[k]>0){$("message").textContent="魔法はまだ使用できません！";return}
+ if(character.mp<s.cost){$("message").textContent="MPが足りません！";return}
+ character.mp-=s.cost;cooldown[k]=k==="heal"?3:k==="fire"?1.2:2.5;
+ if(k==="heal"){
+  const d=Math.min(healAmount(),character.maxHp-character.hp);character.hp+=d;createBurst(player.position.clone().add(new THREE.Vector3(0,1.5,0)),0x5affae,1.1);$("message").textContent="ヒール！ HPを"+d+"回復！";refreshAll();return;
+ }
+ if(!monster.visible||player.position.distanceTo(monster.position)>18){$("message").textContent="敵が遠すぎます！";character.mp+=s.cost;cooldown[k]=0;updateRPGUI();return}
+ if(k==="fire"){
+  const start=player.position.clone().add(new THREE.Vector3(0,1.8,0)),target=monster.position.clone().add(new THREE.Vector3(0,.8,0));
+  const orb=new THREE.Mesh(new THREE.SphereGeometry(.28,16,16),new THREE.MeshBasicMaterial({color:0xff6128}));
+  orb.position.copy(start);scene.add(orb);projectiles.push({mesh:orb,direction:target.sub(start).normalize(),speed:17,life:2.5,damage:spellDamage(k)});
+  $("message").textContent="ファイア！ 火球を放った！";
+ }
+ if(k==="thunder"){createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),0xffe45c,1.5);applyMagicDamage(k);$("message").textContent="サンダー！"}
+ if(k==="ice"){createBurst(monster.position.clone().add(new THREE.Vector3(0,1,0)),0x61d9ff,1.4);applyMagicDamage(k);frozen=3+s.level*.3;$("message").textContent="アイス！ 敵を凍結させた！"}
  updateRPGUI();
- updateInventoryUI();
- updateBlacksmithUI();
- updateEquipmentUI();
- updateUpgradeUI();
- updateSkillUI();
+}
+function updateEffects(dt){
+ for(let i=effects.length-1;i>=0;i--){
+  const e=effects[i];e.life-=dt;const t=1-e.life/e.max;
+  e.mesh.scale.setScalar(1+t*e.expand);e.mesh.material.opacity=Math.max(0,e.life/e.max);
+  if(e.life<=0){scene.remove(e.mesh);e.mesh.geometry.dispose();e.mesh.material.dispose();effects.splice(i,1)}
+ }
+ for(let i=projectiles.length-1;i>=0;i--){
+  const p=projectiles[i];p.life-=dt;p.mesh.position.addScaledVector(p.direction,p.speed*dt);
+  if(monster.visible&&p.mesh.position.distanceTo(monster.position.clone().add(new THREE.Vector3(0,.7,0)))<1.1){
+   createBurst(p.mesh.position.clone(),0xff6128,1.4);monsterHP=Math.max(0,monsterHP-p.damage);showMagicText("-"+p.damage,"#ff9a62");updateMonsterUI();scene.remove(p.mesh);projectiles.splice(i,1);if(monsterHP<=0)defeatMonster();continue;
+  }
+  if(p.life<=0){scene.remove(p.mesh);projectiles.splice(i,1)}
+ }
 }
 
-// 16. INITIAL EQUIPMENT REFRESH
-updateEquipmentAppearance();
+// BUTTONS / PANELS
+$("statusBtn").onclick=()=>showPanel("statusPanel");
+$("inventoryBtn").onclick=()=>{updateInventoryUI();showPanel("inventoryPanel")};
+$("blacksmithBtn").onclick=()=>{updateBlacksmithUI();showPanel("blacksmithPanel")};
+$("equipmentBtn").onclick=()=>{updateEquipmentUI();showPanel("equipmentPanel")};
+$("skillBtn").onclick=()=>{updateSkillUI();showPanel("skillPanel")};
+$("fire").onpointerdown=e=>{e.preventDefault();castSpell("fire")};
+$("thunder").onpointerdown=e=>{e.preventDefault();castSpell("thunder")};
+$("ice").onpointerdown=e=>{e.preventDefault();castSpell("ice")};
+$("heal").onpointerdown=e=>{e.preventDefault();castSpell("heal")};
 
 // INITIALIZE
-refreshAll();
-updateMonsterUI();
+let isDead=false,deathTimer=0,jumpVelocity=0,attacking=0;
+const respawnPosition=new THREE.Vector3(0,1.1,3);
+refreshAll();updateMonsterUI();
 
 // CAMERA
 let cameraAngle=0,cameraPitch=.35,cameraDistance=8;
 function updateCamera(){
-const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);
-camera.position.set(
-target.x+Math.sin(cameraAngle)*cameraDistance,
-target.y+cameraPitch*cameraDistance,
-target.z+Math.cos(cameraAngle)*cameraDistance
-);
-camera.lookAt(target);
+ const target=new THREE.Vector3(player.position.x,player.position.y+2,player.position.z);
+ camera.position.set(target.x+Math.sin(cameraAngle)*cameraDistance,target.y+cameraPitch*cameraDistance,target.z+Math.cos(cameraAngle)*cameraDistance);
+ camera.lookAt(target);
 }
 updateCamera();
 
 // JOYSTICK
-const joystick=document.getElementById("joystick");
-const stick=document.getElementById("stick");
-let moveX=0,moveZ=0,joyId=null;
-let camId=null,lastX=0,lastY=0;
-
-joystick.addEventListener("pointerdown",e=>{
-joyId=e.pointerId;
-joystick.setPointerCapture(joyId);
-moveJoystick(e);
-});
-joystick.addEventListener("pointermove",e=>{
-if(e.pointerId===joyId)moveJoystick(e);
-});
-
+const joystick=$("joystick"),stick=$("stick");
+let moveX=0,moveZ=0,joyId=null,camId=null,lastX=0,lastY=0;
+joystick.addEventListener("pointerdown",e=>{joyId=e.pointerId;joystick.setPointerCapture(joyId);moveJoystick(e)});
+joystick.addEventListener("pointermove",e=>{if(e.pointerId===joyId)moveJoystick(e)});
 function moveJoystick(e){
-const r=joystick.getBoundingClientRect();
-const dx=e.clientX-(r.left+r.width/2);
-const dy=e.clientY-(r.top+r.height/2);
-const len=Math.min(43,Math.hypot(dx,dy));
-const a=Math.atan2(dy,dx);
-const x=Math.cos(a)*len,y=Math.sin(a)*len;
-stick.style.transform=`translate(${x}px,${y}px)`;
-moveX=x/43;
-moveZ=y/43;
+ const r=joystick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+ const len=Math.min(40,Math.hypot(dx,dy)),a=Math.atan2(dy,dx),x=Math.cos(a)*len,y=Math.sin(a)*len;
+ stick.style.transform=`translate(${x}px,${y}px)`;moveX=x/40;moveZ=y/40;
 }
-function stopJoy(){
-joyId=null;
-moveX=0;
-moveZ=0;
-stick.style.transform="translate(0,0)";
-}
-joystick.addEventListener("pointerup",stopJoy);
-joystick.addEventListener("pointercancel",stopJoy);
-
-// CAMERA DRAG
-renderer.domElement.addEventListener("pointerdown",e=>{
-if(e.clientX<innerWidth*.38)return;
-camId=e.pointerId;
-lastX=e.clientX;
-lastY=e.clientY;
-});
+function stopJoy(){joyId=null;moveX=0;moveZ=0;stick.style.transform="translate(0,0)"}
+joystick.addEventListener("pointerup",stopJoy);joystick.addEventListener("pointercancel",stopJoy);
+renderer.domElement.addEventListener("pointerdown",e=>{if(e.clientX<innerWidth*.38)return;camId=e.pointerId;lastX=e.clientX;lastY=e.clientY});
 renderer.domElement.addEventListener("pointermove",e=>{
-if(e.pointerId!==camId)return;
-cameraAngle-=(e.clientX-lastX)*.006;
-cameraPitch=Math.max(-.15,Math.min(.8,cameraPitch+(e.clientY-lastY)*.004));
-lastX=e.clientX;
-lastY=e.clientY;
+ if(e.pointerId!==camId)return;
+ cameraAngle-=(e.clientX-lastX)*.006;cameraPitch=Math.max(-.15,Math.min(.8,cameraPitch+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY;
 });
-function stopCam(e){if(e.pointerId===camId)camId=null}
-renderer.domElement.addEventListener("pointerup",stopCam);
-renderer.domElement.addEventListener("pointercancel",stopCam);
+renderer.domElement.addEventListener("pointerup",()=>camId=null);renderer.domElement.addEventListener("pointercancel",()=>camId=null);
 
-// JUMP / ATTACK
-let jumpVelocity=0,attacking=0,isDead=false,deathTimer=0;
-const respawnPosition=new THREE.Vector3(0,1.1,3);
-
-document.getElementById("jump").addEventListener("pointerdown",e=>{
-e.preventDefault();
-if(!isDead&&player.position.y<=1.11)jumpVelocity=7;
-});
-
-document.getElementById("attack").addEventListener("pointerdown",e=>{
-e.preventDefault();
-if(isDead)return;
-attacking=.42;
-createSlashEffect();
-if(player.position.distanceTo(monster.position)<3.5&&monster.visible){
-damageMonster();
-}else{
-document.getElementById("message").textContent="敵が近くにいない！";
-}
-});
+$("jump").onpointerdown=e=>{e.preventDefault();if(!isDead&&player.position.y<=1.11)jumpVelocity=7};
+$("attack").onpointerdown=e=>{
+ e.preventDefault();if(isDead)return;attacking=.42;
+ if(player.position.distanceTo(monster.position)<3.5&&monster.visible)damageMonster();
+ else $("message").textContent="敵が近くにいない！";
+};
 
 // MAIN LOOP
-const clock=new THREE.Clock();
-
+const clock=new THREE.Clock();let mpTimer=0;
 function animate(){
-requestAnimationFrame(animate);
-const dt=Math.min(clock.getDelta(),.05);
-
-// MP REGEN
-mpRegenTimer+=dt;
-if(mpRegenTimer>=1){
-mpRegenTimer=0;
-if(character.mp<character.maxMp){
-character.mp=Math.min(character.maxMp,character.mp+2);
-updateRPGUI();
-}
-}
-
-// COOLDOWNS
-Object.keys(spellCooldowns).forEach(key=>{
-spellCooldowns[key]=Math.max(0,spellCooldowns[key]-dt);
-});
-
-updateProjectiles(dt);
-updateMagicEffects(dt);
-
-// ICE FREEZE
-if(monsterFrozenTime>0){
-monsterFrozenTime=Math.max(0,monsterFrozenTime-dt);
-if(monsterFrozenTime===0){
-monster.traverse(o=>{
-if(o.isMesh&&o.material&&o.material.color){
-if(o===slime)o.material.color.setHex(0x54d7a0);
-else if(o===goblinBody||o===goblinHead)o.material.color.setHex(0x8dbb45);
-}
-});
-document.getElementById("message").textContent="敵の凍結が解けた！";
-}
-}
-
-// AURA
-if(magicAura.visible){
-magicAura.rotation.z+=dt*1.5;
-magicAura.material.opacity=.55+Math.sin(clock.elapsedTime*4)*.3;
-}
-
-// EQUIPMENT PREVIEW
-if(document.getElementById("equipmentPanel").style.display==="block"){
-previewPlayer.rotation.y+=dt*.6;
-renderEquipmentPreview();
-}
-
-// DEATH
-if(isDead){
-deathTimer-=dt;
-if(deathTimer<=0){
-isDead=false;
-character.hp=character.maxHp;
-character.mp=character.maxMp;
-player.position.copy(respawnPosition);
-jumpVelocity=0;
-updateRPGUI();
-const overlay=document.getElementById("deathScreen");
-if(overlay)overlay.remove();
-}
-updateCamera();
-renderer.render(scene,camera);
-return;
-}
-
-// MOVEMENT
-const inputLength=Math.hypot(moveX,moveZ);
-if(inputLength>.05){
-const forward=new THREE.Vector3(-Math.sin(cameraAngle),0,-Math.cos(cameraAngle));
-const right=new THREE.Vector3(Math.cos(cameraAngle),0,-Math.sin(cameraAngle));
-const direction=forward.clone().multiplyScalar(-moveZ)
-.add(right.multiplyScalar(moveX)).normalize();
-player.position.addScaledVector(direction,6*dt);
-player.rotation.y=Math.atan2(direction.x,direction.z);
-}
-
-const distanceFromCenter=Math.hypot(player.position.x,player.position.z);
-if(distanceFromCenter>26){
-player.position.x*=26/distanceFromCenter;
-player.position.z*=26/distanceFromCenter;
-}
-
-// JUMP PHYSICS
-jumpVelocity-=18*dt;
-player.position.y+=jumpVelocity*dt;
-if(player.position.y<1.1){
-player.position.y=1.1;
-jumpVelocity=0;
-}
-
-// SLIME ANIMATION
-slime.position.y=.65+Math.sin(clock.elapsedTime*3)*.12;
-monster.rotation.y+=dt*.3;
-
-// CHARACTER WALK / IDLE ANIMATION
-const walkAmount=Math.min(1,inputLength);
-
-if(walkAmount>.05){
-const walkTime=clock.elapsedTime*9;
-legGroups[0].rotation.x=Math.sin(walkTime)*.55*walkAmount;
-legGroups[1].rotation.x=Math.sin(walkTime+Math.PI)*.55*walkAmount;
-
-rightArm.rotation.z=-.15;
-rightArm.rotation.x=-Math.sin(walkTime+Math.PI)*.22*walkAmount;
-leftArm.rotation.z=.15;
-leftArm.rotation.x=-Math.sin(walkTime)*.22*walkAmount;
-body.scale.y=1;
-}else{
-const idle=Math.sin(clock.elapsedTime*2)*.008;
-legGroups[0].rotation.x=0;
-legGroups[1].rotation.x=0;
-rightArm.rotation.z=-.15;
-rightArm.rotation.x=0;
-leftArm.rotation.z=.15;
-leftArm.rotation.x=0;
-body.scale.y=1+idle;
-}
-
-// ATTACK ANIMATION
-if(attacking>0){
-attacking=Math.max(0,attacking-dt);
-const progress=1-attacking/.42;
-const swing=Math.sin(progress*Math.PI);
-
-rightArm.rotation.z=-.15-swing*1.25;
-rightArm.rotation.x=swing*.3;
-leftArm.rotation.z=.15+swing*.22;
-body.rotation.z=-swing*.08;
-}else{
-body.rotation.z=0;
-}
-
-updateCamera();
-
-// MONSTER AI
-if(monster.visible){
-const dx=player.position.x-monster.position.x;
-const dz=player.position.z-monster.position.z;
-const distance=Math.sqrt(dx*dx+dz*dz);
-
-if(monsterFrozenTime<=0){
-if(distance<12&&distance>1.8){
-monster.position.x+=dx/distance*2.2*dt;
-monster.position.z+=dz/distance*2.2*dt;
-monster.rotation.y=Math.atan2(dx,dz);
-}
-
-if(distance<=1.8&&character.hp>0){
-monster.userData.attackCooldown=(monster.userData.attackCooldown||0)-dt;
-if(monster.userData.attackCooldown<=0){
-character.hp=Math.max(0,character.hp-Math.max(1,8-currentDefense()));
-updateRPGUI();
-monster.userData.attackCooldown=1.5;
-
-if(character.hp<=0){
-isDead=true;
-deathTimer=3;
-moveX=0;
-moveZ=0;
-jumpVelocity=0;
-const overlay=document.createElement("div");
-overlay.id="deathScreen";
-overlay.innerHTML='<div style="font-size:42px;font-weight:bold;color:#ff5555">YOU DIED</div><div style="margin-top:15px">3秒後に復活します...</div>';
-document.body.appendChild(overlay);
-}
-}
-}
-}
-}
-
-renderer.render(scene,camera);
+ requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);
+ mpTimer+=dt;if(mpTimer>=1){mpTimer=0;if(character.mp<character.maxMp){character.mp=Math.min(character.maxMp,character.mp+2);updateRPGUI()}}
+ Object.keys(cooldown).forEach(k=>cooldown[k]=Math.max(0,cooldown[k]-dt));
+ updateEffects(dt);
+ if(frozen>0)frozen=Math.max(0,frozen-dt);
+ if(magicAura.visible){magicAura.rotation.z+=dt*1.5;magicAura.material.opacity=.55+Math.sin(clock.elapsedTime*4)*.3}
+ if($("equipmentPanel").style.display==="block"){previewPlayer.rotation.y+=dt*.6;renderPreview()}
+ if(isDead){
+  deathTimer-=dt;
+  if(deathTimer<=0){isDead=false;character.hp=character.maxHp;character.mp=character.maxMp;player.position.copy(respawnPosition);updateRPGUI();$("deathScreen")?.remove()}
+  updateCamera();renderer.render(scene,camera);return;
+ }
+ const inputLength=Math.hypot(moveX,moveZ);
+ if(inputLength>.05){
+  const forward=new THREE.Vector3(-Math.sin(cameraAngle),0,-Math.cos(cameraAngle));
+  const right=new THREE.Vector3(Math.cos(cameraAngle),0,-Math.sin(cameraAngle));
+  const direction=forward.clone().multiplyScalar(-moveZ).add(right.multiplyScalar(moveX)).normalize();
+  player.position.addScaledVector(direction,6*dt);player.rotation.y=Math.atan2(direction.x,direction.z);
+ }
+ const dist=Math.hypot(player.position.x,player.position.z);
+ if(dist>26){player.position.x*=26/dist;player.position.z*=26/dist}
+ jumpVelocity-=18*dt;player.position.y+=jumpVelocity*dt;
+ if(player.position.y<1.1){player.position.y=1.1;jumpVelocity=0}
+ const walk=Math.min(1,inputLength);
+ if(walk>.05){
+  const t=clock.elapsedTime*9;legGroups[0].rotation.x=Math.sin(t)*.55*walk;legGroups[1].rotation.x=Math.sin(t+Math.PI)*.55*walk;
+  rightArm.rotation.x=-Math.sin(t+Math.PI)*.22*walk;leftArm.rotation.x=-Math.sin(t)*.22*walk;
+ }else{legGroups.forEach(g=>g.rotation.x=0);rightArm.rotation.x=0;leftArm.rotation.x=0}
+ if(attacking>0){attacking=Math.max(0,attacking-dt);const swing=Math.sin((1-attacking/.42)*Math.PI);rightArm.rotation.z=-.15-swing*1.25}
+ else rightArm.rotation.z=-.15;
+ updateCamera();
+ if(monster.visible){
+  const dx=player.position.x-monster.position.x,dz=player.position.z-monster.position.z,d=Math.hypot(dx,dz);
+  if(frozen<=0){
+   if(d<12&&d>1.8){monster.position.x+=dx/d*2.2*dt;monster.position.z+=dz/d*2.2*dt;monster.rotation.y=Math.atan2(dx,dz)}
+   if(d<=1.8){
+    monster.userData.attackCooldown=(monster.userData.attackCooldown||0)-dt;
+    if(monster.userData.attackCooldown<=0){
+     character.hp=Math.max(0,character.hp-Math.max(1,8-currentDefense()));updateRPGUI();monster.userData.attackCooldown=1.5;
+     if(character.hp<=0){
+      isDead=true;deathTimer=3;stopJoy();
+      const overlay=document.createElement("div");overlay.id="deathScreen";overlay.style.cssText="position:fixed;inset:0;background:#000d;z-index:999;display:flex;flex-direction:column;justify-content:center;align-items:center";
+      overlay.innerHTML='<div style="font-size:42px;font-weight:bold;color:#ff5555">YOU DIED</div><div style="margin-top:15px">3秒後に復活します...</div>';document.body.appendChild(overlay);
+     }
+    }
+   }
+  }
+ }
+ renderer.render(scene,camera);
 }
 animate();
 
-// RESIZE
 window.addEventListener("resize",()=>{
-camera.aspect=innerWidth/innerHeight;
-camera.updateProjectionMatrix();
-renderer.setSize(innerWidth,innerHeight);
-renderEquipmentPreview();
+ camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderPreview();
 });
 </script>
-
 <script>
 let lastTap=0;
-document.addEventListener("touchstart",e=>{
-if(e.touches.length>1)e.preventDefault();
-},{passive:false});
-document.addEventListener("touchend",e=>{
-const now=Date.now();
-if(now-lastTap<400)e.preventDefault();
-lastTap=now;
-},{passive:false});
+document.addEventListener("touchstart",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener("touchend",e=>{const now=Date.now();if(now-lastTap<400)e.preventDefault();lastTap=now},{passive:false});
 document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 </script>
