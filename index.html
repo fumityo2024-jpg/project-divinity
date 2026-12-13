@@ -1931,6 +1931,49 @@ const tick98=tickV5;tickV5=function(dt){
 };
 $('logo').textContent='PROJECT: DIVINITY · V98';
 
+// V99: temple-exclusive weapon drops
+const kill99=questKill;
+questKill=function(type){
+ kill99(type);
+ const e=enemyTypes[type];
+ if(!nest11||!e?.boss||loot34.items.length>=150||Math.random()>=dragonRate100())return;
+ const job=profile.job;
+ if(!weapons34[job])return;
+ const item={id:'dragon99-'+Date.now().toString(36)+Math.random().toString(36).slice(2),job,tier:5,element:5,bonus:Math.round(35+e.level*.8),name:'神竜の'+weapons34[job],relic:true};
+ loot34.items.push(item);
+ say('神竜の秘宝獲得！ '+item.name);
+};
+extraPanel('dragon99','神竜の秘宝','<p>地下洞窟のボス討伐時、通常15%。遠征中はNORMAL 5%、HARD 15%、EXPERT 30%。</p><p>光属性・最高レアリティ。武器装備画面から装備できます。</p><div id="dragonList99"></div>');
+extraMenu('神竜の秘宝',()=>{
+ const root=$('dragonList99');root.replaceChildren();
+ for(const [job,name] of Object.entries(weapons34)){
+ const owned=loot34.items.some(i=>i.job===job&&i.name==='神竜の'+name);
+ card10(root,'神竜の'+name+' / '+(owned?'所持済み':'未所持'));
+ }
+ openPanel('dragon99');
+});
+$('logo').textContent='PROJECT: DIVINITY · V99';
+
+// V100: expedition-aware loot and local warrior challenge.
+function dragonRate100(){
+ const r=expData90?.run;
+ if(!partyMode74||!r||r.expired||r.area!==scopeKey74()||r.received)return .15;
+ return r.goal===40?.30:r.goal===30?.15:.05;
+}
+let challengeUntil100=0;
+const challenge100=actionV5('challenge100','挑発',()=>{
+ if(profile.job!=='warrior'||dead||!cloudReady)return;
+ if(partyMode74)return say('協力戦闘の挑発は未対応です');
+ if(performance.now()<challengeUntil100)return say('挑発の再使用待ち');
+ const targets=mobs11.filter(e=>e.hp>0&&distance11(e.root.position,player.position)<=10&&distance11(e.root.position,e.home)<=18);
+ if(!targets.length)return say('近くに敵がいません');
+ challengeUntil100=performance.now()+12000;
+ for(const e of targets){e.aggro=true;}
+ burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0xffaa33);say('挑発！ '+targets.length+'体');
+});
+const tick100=tickV5;tickV5=function(dt){tick100(dt);challenge100.style.display=profile.job==='warrior'&&!partyMode74?'':'none';challenge100.disabled=dead||performance.now()<challengeUntil100;};
+$('logo').textContent='PROJECT: DIVINITY · V100';
+
 // START
 buildScenery("island");
 updateStatus();
