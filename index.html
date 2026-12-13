@@ -730,9 +730,7 @@ equipmentCamera.updateProjectionMatrix();
 equipmentRenderer.render(equipmentScene,equipmentCamera);
 }
 
-function weaponPower(){
-return equipment.weapon?equipment.weapon.bonus+(equipmentLevels.weapon||0)*3:0;
-}
+
 function armorPower(){
 return equipment.armor?equipment.armor.bonus+(equipmentLevels.armor||0)*2:0;
 }
