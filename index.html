@@ -1296,6 +1296,687 @@ document.getElementById("thunder").addEventListener("pointerdown",e=>{e.preventD
 document.getElementById("ice").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("ice")});
 document.getElementById("heal").addEventListener("pointerdown",e=>{e.preventDefault();castSpell("heal")});
 
+// ==========================================
+// PROJECT: DIVINITY
+// COMPLETE 6-SLOT EQUIPMENT SYSTEM
+// ==========================================
+
+// 1. EQUIPMENT DATA
+equipment.helmet=null;
+equipment.gloves=null;
+equipment.boots=null;
+
+equipmentLevels.helmet=0;
+equipmentLevels.gloves=0;
+equipmentLevels.boots=0;
+equipmentLevels.accessory=0;
+
+const equipmentSlotNames={
+weapon:"武器",
+helmet:"兜",
+armor:"鎧",
+gloves:"手袋",
+boots:"ブーツ",
+accessory:"アクセサリー"
+};
+
+const equipmentSlotIcons={
+weapon:"⚔️",
+helmet:"🪖",
+armor:"🛡️",
+gloves:"🧤",
+boots:"🥾",
+accessory:"💍"
+};
+
+// 2. NEW RECIPES
+recipes.push(
+{id:"helmet",name:"アイアンヘルム",type:"helmet",material:"ゴブリンの牙",amount:3,bonus:4,rarity:"RARE"},
+{id:"gloves",name:"アイアンガントレット",type:"gloves",material:"スライムゼリー",amount:4,bonus:5,rarity:"RARE"},
+{id:"boots",name:"アイアンブーツ",type:"boots",material:"ゴブリンの牙",amount:2,bonus:4,rarity:"RARE"},
+{id:"ring2",name:"蒼晶のリング",type:"accessory",material:"魔力の結晶",amount:3,bonus:45,rarity:"EPIC"}
+);
+
+// 3. 3D EQUIPMENT MODELS
+const equipmentMetalMat=new THREE.MeshStandardMaterial({
+ color:0xcbd8e8,metalness:.9,roughness:.22
+});
+const equipmentGoldMat=new THREE.MeshStandardMaterial({
+ color:0xe3bd65,metalness:.85,roughness:.2
+});
+const equipmentGlowMat=new THREE.MeshStandardMaterial({
+ color:0x62dfff,
+ emissive:0x1678bb,
+ emissiveIntensity:.8,
+ metalness:.5,
+ roughness:.2
+});
+
+// HELMET
+const helmetModel=new THREE.Group();
+
+const helmetDome=new THREE.Mesh(
+ new THREE.SphereGeometry(.405,20,16,0,Math.PI*2,0,Math.PI*.55),
+ equipmentMetalMat
+);
+helmetDome.position.y=2.65;
+helmetModel.add(helmetDome);
+
+const helmetFront=new THREE.Mesh(
+ new THREE.BoxGeometry(.55,.11,.12),
+ equipmentGoldMat
+);
+helmetFront.position.set(0,2.51,.31);
+helmetModel.add(helmetFront);
+
+const helmetCrest=new THREE.Mesh(
+ new THREE.ConeGeometry(.105,.42,8),
+ equipmentGoldMat
+);
+helmetCrest.position.set(0,3.04,0);
+helmetModel.add(helmetCrest);
+
+helmetModel.visible=false;
+player.add(helmetModel);
+previewPlayer.add(helmetModel.clone(true));
+
+// GLOVES
+const gloveModels=[];
+for(const sign of [-1,1]){
+ const glove=new THREE.Group();
+
+ const handArmor=new THREE.Mesh(
+  new THREE.SphereGeometry(.17,14,12),
+  equipmentMetalMat
+ );
+ handArmor.scale.set(1.05,.85,1);
+ glove.add(handArmor);
+
+ const wrist=new THREE.Mesh(
+  new THREE.TorusGeometry(.14,.035,8,16),
+  equipmentGoldMat
+ );
+ wrist.rotation.x=Math.PI/2;
+ wrist.position.y=.12;
+ glove.add(wrist);
+
+ glove.position.set(sign*.62,.91,.07);
+ glove.visible=false;
+
+ player.add(glove);
+ previewPlayer.add(glove.clone(true));
+ gloveModels.push(glove);
+}
+
+// BOOTS
+const bootModels=[];
+for(const sign of [-1,1]){
+ const bootArmor=new THREE.Group();
+
+ const plate=new THREE.Mesh(
+  new THREE.BoxGeometry(.42,.38,.55),
+  equipmentMetalMat
+ );
+ bootArmor.add(plate);
+
+ const trim=new THREE.Mesh(
+  new THREE.BoxGeometry(.44,.07,.57),
+  equipmentGoldMat
+ );
+ trim.position.y=.16;
+ bootArmor.add(trim);
+
+ bootArmor.position.set(sign*.25,.30,.12);
+ bootArmor.visible=false;
+
+ player.add(bootArmor);
+ previewPlayer.add(bootArmor.clone(true));
+ bootModels.push(bootArmor);
+}
+
+// SHOULDER ARMOR
+const shoulderModels=[];
+for(const sign of [-1,1]){
+ const shoulderArmor=new THREE.Group();
+
+ const plate=new THREE.Mesh(
+  new THREE.SphereGeometry(.32,16,12),
+  equipmentMetalMat
+ );
+ plate.scale.set(1.12,.75,1.1);
+ shoulderArmor.add(plate);
+
+ const crest=new THREE.Mesh(
+  new THREE.OctahedronGeometry(.105),
+  equipmentGoldMat
+ );
+ crest.position.set(0,.17,.19);
+ shoulderArmor.add(crest);
+
+ shoulderArmor.position.set(sign*.52,1.92,0);
+ shoulderArmor.visible=false;
+
+ player.add(shoulderArmor);
+ previewPlayer.add(shoulderArmor.clone(true));
+ shoulderModels.push(shoulderArmor);
+}
+
+// ACCESSORY GEM
+const accessoryGem=new THREE.Mesh(
+ new THREE.OctahedronGeometry(.17),
+ equipmentGlowMat
+);
+accessoryGem.position.set(0,1.75,.49);
+accessoryGem.visible=false;
+player.add(accessoryGem);
+previewPlayer.add(accessoryGem.clone(true));
+
+// 4. ACCESSORY BONUS MANAGEMENT
+function accessoryHPBonus(item,level){
+ if(!item)return 0;
+ return (item.bonus||0)+(level||0)*5;
+}
+
+function updateAccessoryHP(oldBonus,newBonus){
+ const difference=newBonus-oldBonus;
+ character.maxHp=Math.max(1,character.maxHp+difference);
+ character.hp=Math.min(character.maxHp,character.hp+difference);
+}
+
+// 5. EQUIPMENT POWER
+function weaponPower(){
+ if(!equipment.weapon)return 0;
+ return (equipment.weapon.bonus||0)+(equipmentLevels.weapon||0)*3;
+}
+
+function armorPower(){
+ let total=0;
+ ["armor","helmet","gloves","boots"].forEach(slot=>{
+  if(equipment[slot]){
+   total+=(equipment[slot].bonus||0)+(equipmentLevels[slot]||0)*2;
+  }
+ });
+ return total;
+}
+
+function attackPower(){
+ return 5+character.stats.POW*2+weaponPower();
+}
+
+function currentDefense(){
+ return armorPower();
+}
+
+function equipmentMagicBonus(){
+ return equipment.accessory?(equipmentLevels.accessory||0)*5:0;
+}
+
+// 6. EQUIPMENT APPEARANCE
+function updateEquipmentAppearance(){
+ const weaponLevel=equipmentLevels.weapon||0;
+ const armorLevel=equipmentLevels.armor||0;
+
+ swordPivot.visible=!!equipment.weapon;
+
+ if(equipment.weapon){
+  const color=weaponLevel>=7?0xffd45a:
+              weaponLevel>=4?0x77dfff:0xcbd8e8;
+
+  sword.material=new THREE.MeshStandardMaterial({
+   color,
+   metalness:.95,
+   roughness:.16,
+   emissive:weaponLevel>=5?0x664400:0x183c68,
+   emissiveIntensity:weaponLevel>=5?.75:.2
+  });
+
+  sword.scale.set(
+   1+weaponLevel*.025,
+   1+weaponLevel*.02,
+   1
+  );
+ }else{
+  sword.scale.set(1,1,1);
+ }
+
+ // HELMET
+ helmetModel.visible=!!equipment.helmet;
+
+ // Hide hair under helmet
+ hair.visible=!equipment.helmet;
+ player.children.forEach(o=>{
+  if(o.geometry&&o.geometry.type==="ConeGeometry"&&
+     o.position.y>2.3&&o.position.y<2.8){
+   o.visible=!equipment.helmet;
+  }
+ });
+
+ // BODY ARMOR
+ armorMesh.visible=!!equipment.armor;
+
+ if(equipment.armor){
+  const level=equipmentLevels.armor||0;
+  armorMesh.material.color.setHex(
+   level>=7?0x9d8aff:
+   level>=4?0x9abbdc:0x8b5a35
+  );
+  armorMesh.material.emissive.setHex(
+   level>=5?0x332255:0x000000
+  );
+ }
+
+ // SHOULDER ARMOR
+ shoulderModels.forEach(m=>{
+  m.visible=!!equipment.armor;
+ });
+
+ // GLOVES
+ gloveModels.forEach(m=>{
+  m.visible=!!equipment.gloves;
+ });
+
+ // BOOTS
+ bootModels.forEach(m=>{
+  m.visible=!!equipment.boots;
+ });
+
+ // ACCESSORY
+ magicAura.visible=!!equipment.accessory;
+ accessoryGem.visible=!!equipment.accessory;
+
+ if(equipment.accessory){
+  const level=equipmentLevels.accessory||0;
+  accessoryGem.material.color.setHex(
+   level>=7?0xffd45a:0x62dfff
+  );
+ }
+
+ // UPGRADE GLOW
+ if(weaponLevel>=5&&equipment.weapon){
+  sword.material.emissiveIntensity=.8;
+ }
+
+ // PREVIEW COPY
+ const originals=[];
+ const previews=[];
+
+ player.traverse(o=>{
+  if(o.isMesh)originals.push(o);
+ });
+
+ previewPlayer.traverse(o=>{
+  if(o.isMesh)previews.push(o);
+ });
+
+ originals.forEach((o,i)=>{
+  const p=previews[i];
+  if(!p)return;
+
+  p.visible=o.visible;
+  p.position.copy(o.position);
+  p.rotation.copy(o.rotation);
+  p.scale.copy(o.scale);
+
+  if(o.material){
+   p.material=o.material.clone();
+  }
+ });
+}
+
+// 7. EQUIPMENT PANEL UI
+const equipmentPanel=document.getElementById("equipmentPanel");
+
+equipmentPanel.querySelectorAll(".equipRow").forEach(row=>row.remove());
+
+const equipmentRows={};
+
+const equipmentPreviewElement=document.getElementById("equipmentPreview");
+
+Object.keys(equipmentSlotNames).forEach(slot=>{
+ const row=document.createElement("div");
+ row.className="equipRow";
+
+ const left=document.createElement("span");
+ left.textContent=equipmentSlotIcons[slot]+" "+equipmentSlotNames[slot];
+
+ const right=document.createElement("span");
+ right.id="equip_"+slot;
+ right.textContent="なし";
+
+ row.append(left,right);
+ equipmentPreviewElement.insertAdjacentElement("afterend",row);
+ equipmentRows[slot]=right;
+});
+
+// 8. EQUIPMENT UI
+function updateEquipmentUI(){
+ Object.keys(equipmentSlotNames).forEach(slot=>{
+  const item=equipment[slot];
+  const level=equipmentLevels[slot]||0;
+
+  equipmentRows[slot].textContent=
+   item?item.name+" +"+level:"なし";
+ });
+
+ document.getElementById("equipmentStats").innerHTML=
+  "攻撃力："+attackPower()+"<br>"+
+  "防御力："+currentDefense()+"<br>"+
+  "魔法補正：+"+equipmentMagicBonus()+"<br>"+
+  "最大HP："+character.maxHp+"<br>"+
+  "最大MP："+character.maxMp+"<br>"+
+  "強化石："+getItemCount("強化石")+"個";
+
+ updateEquipmentAppearance();
+ renderEquipmentPreview();
+}
+
+// 9. CRAFTING
+function updateBlacksmithUI(){
+ const list=document.getElementById("recipeList");
+ list.innerHTML="";
+
+ recipes.forEach(recipe=>{
+  const owned=getItemCount(recipe.material);
+  const isEquipped=equipment[recipe.type]?.id===recipe.id;
+
+  const row=document.createElement("div");
+  row.className="recipe";
+
+  const slotName=equipmentSlotNames[recipe.type]||"装備";
+
+  row.innerHTML=`
+   <div class="recipeName">${recipe.name}</div>
+   <div class="recipeInfo">
+    部位：${slotName}<br>
+    必要素材：${recipe.material} × ${recipe.amount}<br>
+    所持数：${owned}<br>
+    効果：+${recipe.bonus}
+   </div>
+   <button ${owned<recipe.amount||isEquipped?"disabled":""}>
+    ${isEquipped?"装備中":owned<recipe.amount?"素材不足":"作成・装備"}
+   </button>
+  `;
+
+  row.querySelector("button").onclick=()=>craftItem(recipe.id);
+  list.appendChild(row);
+ });
+}
+
+function craftItem(id){
+ const recipe=recipes.find(r=>r.id===id);
+ if(!recipe)return;
+
+ if(getItemCount(recipe.material)<recipe.amount)return;
+
+ for(let i=0;i<recipe.amount;i++){
+  const index=inventory.findIndex(item=>item.name===recipe.material);
+  if(index>=0)inventory.splice(index,1);
+ }
+
+ const slot=recipe.type;
+ const oldItem=equipment[slot];
+
+ if(slot==="accessory"){
+  const oldBonus=accessoryHPBonus(
+   oldItem,equipmentLevels.accessory||0
+  );
+  updateAccessoryHP(oldBonus,recipe.bonus);
+ }
+
+ equipment[slot]=recipe;
+ equipmentLevels[slot]=0;
+
+ document.getElementById("message").textContent=
+  recipe.name+"を作成・装備しました！";
+
+ refreshAll();
+}
+
+// 10. STATUS DISPLAY
+function updateRPGUI(){
+ document.getElementById("status").innerHTML=
+  `冒険者 Lv.${character.level}
+  <div id="hp"><div id="hpbar"></div></div>
+  HP ${character.hp} / ${character.maxHp}
+  <div id="mp"><div id="mpbar"></div></div>
+  MP ${Math.floor(character.mp)} / ${character.maxMp}`;
+
+ document.getElementById("hpbar").style.width=
+  (character.hp/character.maxHp*100)+"%";
+
+ document.getElementById("mpbar").style.width=
+  (character.mp/character.maxMp*100)+"%";
+
+ document.getElementById("levelInfo").textContent=
+  "LEVEL : "+character.level;
+
+ document.getElementById("expInfo").textContent=
+  "EXP : "+character.exp+" / "+character.nextExp;
+
+ document.getElementById("pointInfo").textContent=
+  "未使用ポイント : "+character.points;
+
+ const list=document.getElementById("statList");
+ list.innerHTML="";
+
+ Object.keys(character.stats).forEach(key=>{
+  const row=document.createElement("div");
+  row.className="statRow";
+
+  const label=document.createElement("span");
+  label.textContent=key+" : "+character.stats[key];
+
+  const btn=document.createElement("button");
+  btn.textContent="+";
+  btn.disabled=character.points<=0;
+
+  btn.onclick=()=>{
+   if(character.points<=0)return;
+
+   character.stats[key]++;
+   character.points--;
+
+   if(key==="VIT"){
+    character.maxHp+=10;
+    character.hp+=10;
+   }
+
+   if(key==="INT"){
+    character.maxMp+=5;
+    character.mp+=5;
+   }
+
+   refreshAll();
+  };
+
+  row.append(label,btn);
+  list.appendChild(row);
+ });
+
+ const equipmentLines=Object.keys(equipmentSlotNames).map(slot=>{
+  const item=equipment[slot];
+  return equipmentSlotNames[slot]+"："+(
+   item?item.name+" +"+(equipmentLevels[slot]||0):"なし"
+  );
+ });
+
+ document.getElementById("equipmentInfo").innerHTML=
+  equipmentLines.join("<br>")+
+  "<br>攻撃力："+attackPower()+
+  "<br>防御力："+currentDefense()+
+  "<br>最大HP："+character.maxHp+
+  "<br>最大MP："+character.maxMp+
+  "<br>魔法攻撃力："+(character.stats.INT*2+equipmentMagicBonus());
+}
+
+// 11. MAGIC BONUS
+function spellDamage(key){
+ const spell=spells[key];
+ return Math.floor(
+  spell.base+
+  character.stats.INT*2+
+  spell.level*12+
+  equipmentMagicBonus()
+ );
+}
+
+// 12. UPGRADE SLOT SELECTOR
+let upgradeSelector=document.getElementById("upgradeSelector");
+
+if(!upgradeSelector){
+ upgradeSelector=document.createElement("div");
+ upgradeSelector.id="upgradeSelector";
+ upgradeSelector.style.cssText=
+  "display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0;";
+
+ document.getElementById("upgradeItem").insertAdjacentElement(
+  "afterend",upgradeSelector
+ );
+}
+
+function upgradeBonusText(slot){
+ if(slot==="weapon")return "攻撃力";
+ if(slot==="accessory")return "最大HP";
+ return "防御力";
+}
+
+function upgradeIncrease(slot){
+ if(slot==="weapon")return 3;
+ if(slot==="accessory")return 5;
+ return 2;
+}
+
+function updateUpgradeUI(){
+ upgradeSelector.innerHTML="";
+
+ Object.keys(equipmentSlotNames).forEach(slot=>{
+  const button=document.createElement("button");
+  button.textContent=equipmentSlotNames[slot];
+  button.style.cssText=
+   "padding:8px 3px;border:1px solid #b88b45;border-radius:7px;background:"+
+   (selectedUpgradeType===slot?"#b88b45":"#243b5b")+
+   ";color:white;font-size:11px;";
+
+  button.disabled=!equipment[slot];
+
+  button.onclick=()=>{
+   selectedUpgradeType=slot;
+   updateUpgradeUI();
+  };
+
+  upgradeSelector.appendChild(button);
+ });
+
+ const item=equipment[selectedUpgradeType];
+ const level=equipmentLevels[selectedUpgradeType]||0;
+ const increase=upgradeIncrease(selectedUpgradeType);
+
+ document.getElementById("upgradeItem").textContent=
+  item?item.name+" / "+equipmentSlotNames[selectedUpgradeType]:
+  "装備を選択してください";
+
+ document.getElementById("upgradeLevel").textContent="+"+level;
+
+ document.getElementById("upgradeStats").innerHTML=item?
+  upgradeBonusText(selectedUpgradeType)+"：+"+
+  (selectedUpgradeType==="weapon"?weaponPower():
+   selectedUpgradeType==="accessory"?
+   accessoryHPBonus(item,level):armorPower())+
+  "<br>次の強化：+"+increase+" "+
+  upgradeBonusText(selectedUpgradeType):
+  "装備していません";
+
+ const chances=[100,100,95,90,85,80,70,60,50,40];
+ const chance=chances[level]??0;
+
+ document.getElementById("upgradeChance").textContent=
+  "成功率："+chance+"%";
+
+ document.getElementById("upgradeStoneCount").textContent=
+  "強化石："+getItemCount("強化石")+"個";
+
+ document.getElementById("enhanceButton").disabled=
+  !item||level>=10||getItemCount("強化石")<1;
+
+ if(!item){
+  document.getElementById("upgradeMessage").textContent=
+   "装備を選択してください";
+ }else if(level>=10){
+  document.getElementById("upgradeMessage").textContent=
+   "最大強化レベルに到達しています！";
+ }else if(getItemCount("強化石")<1){
+  document.getElementById("upgradeMessage").textContent=
+   "強化石が足りません";
+ }else{
+  document.getElementById("upgradeMessage").textContent=
+   "強化石を使って装備を強化できます";
+ }
+}
+
+// 13. ENHANCEMENT
+function enhanceEquipment(){
+ const slot=selectedUpgradeType;
+ const item=equipment[slot];
+ const level=equipmentLevels[slot]||0;
+
+ if(!item||level>=10||getItemCount("強化石")<1)return;
+
+ const index=inventory.findIndex(i=>i.name==="強化石");
+ if(index<0)return;
+
+ inventory.splice(index,1);
+
+ const chances=[100,100,95,90,85,80,70,60,50,40];
+
+ if(Math.random()*100<chances[level]){
+  equipmentLevels[slot]=level+1;
+
+  if(slot==="accessory"){
+   updateAccessoryHP(0,5);
+  }
+
+  document.getElementById("upgradeMessage").textContent=
+   "強化成功！！ +"+(level+1)+" になりました！";
+
+  document.getElementById("message").textContent=
+   item.name+"の強化に成功！";
+ }else{
+  document.getElementById("upgradeMessage").textContent=
+   "強化失敗……装備は無事です。";
+
+  document.getElementById("message").textContent=
+   "強化に失敗した……";
+ }
+
+ refreshAll();
+}
+
+document.getElementById("enhanceButton").onclick=enhanceEquipment;
+
+// 14. OPEN UPGRADE
+document.getElementById("openUpgrade").onclick=()=>{
+ const slots=Object.keys(equipmentSlotNames);
+ const first=slots.find(slot=>equipment[slot]);
+
+ if(first)selectedUpgradeType=first;
+
+ updateUpgradeUI();
+ showPanel("upgradePanel");
+};
+
+// 15. REFRESH ALL
+function refreshAll(){
+ updateRPGUI();
+ updateInventoryUI();
+ updateBlacksmithUI();
+ updateEquipmentUI();
+ updateUpgradeUI();
+ updateSkillUI();
+}
+
+// 16. INITIAL EQUIPMENT REFRESH
+updateEquipmentAppearance();
+
 // INITIALIZE
 refreshAll();
 updateMonsterUI();
