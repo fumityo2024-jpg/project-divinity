@@ -2203,6 +2203,32 @@ makeMob11=function(type,x,z){const e=mob125(type,x,z),d=enemyTypes[type],shape=d
 const tick125=tickV5;tickV5=function(dt){tick125(dt);for(const [e,parts] of animated125){if(!mobs11.includes(e)){animated125.delete(e);continue;}for(const o of parts){o.rotation.y+=dt*.8;const pulse=1+Math.sin(clock.elapsedTime*3)*.06;o.scale.multiplyScalar(pulse/(o.userData.pulse125||1));o.userData.pulse125=pulse;}}};
 $('logo').textContent='PROJECT: DIVINITY · V125';
 
+
+// V126: textured environment, generated locally without network assets.
+function texture126(kind){
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');
+ let seed=126;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ g.fillStyle=kind==='stone'?'#514d45':'#a0a398';g.fillRect(0,0,512,512);
+ if(kind==='stone'){
+ for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){
+ const xx=x*64+(y%2)*32,yy=y*64,v=125+Math.floor(rand()*55);
+ g.fillStyle=`rgb(${v},${v-5},${v-12})`;g.fillRect(xx+2,yy+2,60,60);
+ g.fillStyle='#ffffff25';g.fillRect(xx+3,yy+3,58,3);g.fillRect(xx+3,yy+3,3,58);
+ g.fillStyle='#00000035';g.fillRect(xx+3,yy+59,58,3);g.fillRect(xx+59,yy+3,3,58);
+ }}
+ for(let i=0;i<22000;i++){const x=rand()*512,y=rand()*512;g.fillStyle=rand()<.5?'#ffffff18':'#00000020';g.fillRect(x,y,1+rand()*4,1+rand()*3);}
+ if(kind==='grass')for(let i=0;i<12000;i++){const x=rand()*512,y=rand()*512;g.strokeStyle=rand()<.5?'#d9e1b744':'#354a3544';g.beginPath();g.moveTo(x,y);g.lineTo(x+rand()*4-2,y-2-rand()*7);g.stroke();}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return t;
+}
+const grass126=texture126('grass');grass126.repeat.set(105,105);grass.material.map=grass126;grass.material.needsUpdate=true;
+const stone126=texture126('stone');
+const pathMaterials126=new Map();
+const scenery126=buildScenery;buildScenery=function(type){scenery126(type);decor.traverse(o=>{if(!o.isMesh||o.material!==pathMat)return;const p=o.geometry.parameters;if(!p||!p.width||!p.height)return;const key=p.width+':'+p.height;if(!pathMaterials126.has(key)){const m=pathMat.clone(),t=stone126.clone();t.repeat.set(p.width/4,p.height/4);t.needsUpdate=true;m.map=t;m.color.setHex(0xd1c4ad);m.roughness=.88;pathMaterials126.set(key,m);}o.material=pathMaterials126.get(key);});};
+const wave126=document.createElement('canvas');wave126.width=wave126.height=128;const wg126=wave126.getContext('2d');const im126=wg126.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=x*Math.PI/64,b=y*Math.PI/64,i=(y*128+x)*4;im126.data[i]=128+35*Math.cos(a*3+b*2);im126.data[i+1]=128+35*Math.cos(b*4-a*2);im126.data[i+2]=245;im126.data[i+3]=255;}wg126.putImageData(im126,0,0);const normal126=new THREE.CanvasTexture(wave126);normal126.wrapS=normal126.wrapT=THREE.RepeatWrapping;normal126.repeat.set(160,160);water.material.normalMap=normal126;water.material.normalScale.set(.35,.35);water.material.roughness=.3;water.material.needsUpdate=true;
+const tick126=tickV5;tickV5=function(dt){tick126(dt);normal126.offset.x=(normal126.offset.x+dt*.018)%1;normal126.offset.y=(normal126.offset.y+dt*.009)%1;};
+sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;renderer.toneMappingExposure=1.05;
+$('logo').textContent='PROJECT: DIVINITY · V126';
+
 // START
 buildScenery("island");
 updateStatus();
