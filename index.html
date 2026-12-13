@@ -1698,6 +1698,53 @@ $('raidAttack52').onclick=()=>raid52('attack');$('raidClaim52').onclick=()=>raid
 extraMenu('協力ボス・ギルド順位',()=>{openPanel('raid52');raidOpen52=true;void raid52();});
 const tick52=tickV5;tickV5=function(dt){tick52(dt);raidTimer52+=dt;if(raidTimer52>=3){raidTimer52=0;if(raidOpen52&&$('raid52').getClientRects().length)void raid52();}};
 
+// V56: server-owned collectible market
+extraPanel('market56','勲章交換・冒険者市場','<p id="marketStatus56"></p><div id="marketBody56"></div><button id="marketRefresh56">更新</button>');
+let marketBusy56=false;
+async function market56(op='read',arg='',amount=0){
+ if(marketBusy56||!cloudReady||!session||!cloud)return;
+ marketBusy56=true;const uid=session.user.id;try{
+ const {data,error}=await cloud.rpc('dv_market56',{op,arg,amount});if(error)throw error;if(session?.user.id!==uid)return;
+ $('marketStatus56').textContent='使用可能勲章 '+data.balance;const root=$('marketBody56');root.replaceChildren();
+ card10(root,'交換所：各100勲章（収集品・能力補正なし）');for(const name of ['守護竜の記章','古代の王冠','白銀の翼'])btn10(root,name,()=>market56('exchange',name),data.balance<100);
+ card10(root,'所持収集品');for(const item of data.mine){const c=card10(root,item.item+(item.price?' 出品中 '+item.price:''));if(item.price)btn10(c,'取消',()=>market56('cancel',item.id));else{const input=document.createElement('input');input.type='number';input.min=1;input.max=100000;input.value=100;c.append(input);btn10(c,'出品',()=>{const n=Number(input.value);if(Number.isInteger(n)&&n>=1&&n<=100000)market56('list',item.id,n);});}}
+ card10(root,'市場');for(const item of data.market){const c=card10(root,item.item+' / '+item.price+'勲章');btn10(c,'購入',()=>market56('buy',item.id),data.balance<item.price);}
+ }catch(e){if(session?.user.id===uid)$('marketStatus56').textContent=e.message;}finally{marketBusy56=false;}}
+$('marketRefresh56').onclick=()=>market56();extraMenu('勲章交換・市場',()=>{openPanel('market56');$('marketBody56').replaceChildren();void market56();});
+// Raid preview: separate animated model in the existing world, no local damage authority.
+let raidModel56=null,raidUid56=null;
+const raidBase56=raid52;raid52=async function(op='read'){await raidBase56(op);if(session&&$('raidStatus52').textContent.startsWith('守護竜 HP ')){raidUid56=session.user.id;if(!raidModel56){raidModel56=group(scene);const source=[...dragons14.values()][0];if(source)raidModel56.add(source.r.clone(true));else{mesh(raidModel56,new THREE.SphereGeometry(1.2,20,16),mat(0x7355aa),0,1.4,0);for(const s of [-1,1])mesh(raidModel56,new THREE.ConeGeometry(.25,1.2,12),mat(0xdac48c),s*.7,2.6,0);}raidModel56.position.copy(player.position);raidModel56.position.z-=6;}}};
+const tick56=tickV5;tickV5=function(dt){tick56(dt);if(raidModel56){raidModel56.visible=raidUid56===session?.user.id&&$('raidStatus52').textContent.startsWith('守護竜 HP ')&&$('raid52').getClientRects().length>0;raidModel56.rotation.y+=dt*.25;}};
+$('logo').textContent='PROJECT: DIVINITY · V56';
+
+// V57–61: independent cosmetic wardrobe and gold-only collection.
+const catalog61=[['ruby','紅蓮の礼装','衣装',0x9e203b,45],['azure','蒼月の礼装','衣装',0x235ab5,25],['ivory','白銀の礼装','衣装',0xe8e4d8,15],['royal','王冠','頭飾り',0xffcc66,7],['feather','天使の翼','翼',0xf1f5ff,5],['night','漆黒の翼','翼',0x39234e,2],['star','星光の武器装飾','武器装飾',0x9deeff,1]];
+const slots61=['衣装','頭飾り','翼','武器装飾'];
+let wardrobe61={owned:[],wear:{},draws:0};
+const save61=createSaveData,load61=loadGame;
+createSaveData=function(){return {...save61(),wardrobe61:JSON.parse(JSON.stringify(wardrobe61))};};
+loadGame=function(show=false){const ok=load61(show);if(ok){wardrobe61={owned:[],wear:{},draws:0};try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)).wardrobe61||{};wardrobe61.owned=catalog61.filter(x=>Array.isArray(d.owned)&&d.owned.includes(x[0])).map(x=>x[0]);for(const s of slots61){const id=d.wear?.[s];if(wardrobe61.owned.includes(id)&&catalog61.some(x=>x[0]===id&&x[2]===s))wardrobe61.wear[s]=id;}wardrobe61.draws=Math.max(0,Number(d.draws)||0);}catch{}apply61();}return ok;};
+const costume61=group(player),crown61=group(player,0,2.95,0),wing61=group(player,0,1.8,-.32),skin61=group(arms[1],0,-.55,0);
+const cloth61=mat(0x9e203b,.15,.5),wingMat61=mat(0xf1f5ff,.15,.5),trim61=mat(0xe5bd68,.7,.25);
+mesh(costume61,new THREE.CylinderGeometry(.37,.52,.78,12,1,true),cloth61,0,1.48,0);mesh(costume61,new THREE.CylinderGeometry(.49,.49,.09,16),trim61,0,1.1,0);
+const crownRing61=mesh(crown61,new THREE.TorusGeometry(.25,.035,8,24),trim61);crownRing61.rotation.x=Math.PI/2;
+for(let i=0;i<7;i++){const a=i*Math.PI*2/7;mesh(crown61,new THREE.ConeGeometry(.06,.19,5),trim61,Math.cos(a)*.25,.09,Math.sin(a)*.25);}
+const wings61=[];for(const s of [-1,1]){const w=group(wing61,s*.25,0,0);wings61.push(w);for(let i=0;i<7;i++){const f=mesh(w,new THREE.SphereGeometry(.18,12,8),wingMat61,s*(.24+i*.13),.35-i*.13,-i*.035);f.scale.set(.65,2.6,.32);f.rotation.z=-s*(.65+i*.08);}}
+const jewel61=mesh(skin61,new THREE.OctahedronGeometry(.13),mat(0x9deeff,.4,.2),0,.1,.12);
+function apply61(){const get=s=>catalog61.find(x=>x[0]===wardrobe61.wear[s]&&wardrobe61.owned.includes(x[0]));const c=get('衣装'),w=get('翼');costume61.visible=!!c;if(c)cloth61.color.setHex(c[3]);wing61.visible=!!w;if(w)wingMat61.color.setHex(w[3]);crown61.visible=!!get('頭飾り');skin61.visible=!!get('武器装飾');}
+extraPanel('wardrobe61','AVATAR COLLECTION','<p>見た目専用・能力補正なし・現金決済なし</p><p id="gold61"></p><button id="draw61">ガチャ 300G</button><p id="result61"></p><div id="rates61"></div><div id="items61"></div>');
+function show61(){const root=$('items61');root.replaceChildren();$('gold61').textContent='所持 '+goldCoins+'G / 収集 '+wardrobe61.owned.length+'/'+catalog61.length+' / 抽選 '+wardrobe61.draws+'回';$('draw61').disabled=!cloudReady||goldCoins<300;for(const s of slots61){const c=card10(root,s);btn10(c,'外す',()=>{delete wardrobe61.wear[s];apply61();saveGame();show61();});for(const item of catalog61.filter(x=>x[2]===s)){const owned=wardrobe61.owned.includes(item[0]);btn10(c,item[1]+(wardrobe61.wear[s]===item[0]?' ✓':owned?'':' 🔒'),()=>{wardrobe61.wear[s]=item[0];apply61();saveGame();show61();},!owned||!cloudReady);}}}
+$('rates61').textContent='抽選率：'+catalog61.map(x=>x[1]+' '+x[4]+'%').join(' / ')+'。重複時は150G返却。';
+$('draw61').onclick=()=>{if(!cloudReady||goldCoins<300)return;goldCoins-=300;let r=Math.random()*100;const item=catalog61.find(x=>(r-=x[4])<0)||catalog61[0];const dup=wardrobe61.owned.includes(item[0]);if(dup)goldCoins+=150;else wardrobe61.owned.push(item[0]);wardrobe61.draws++;$('result61').textContent=item[1]+(dup?'（重複・150G返却）':' 獲得！');updateStatus();updateInventoryUI();saveGame();show61();};
+extraMenu('アバターガチャ・着せ替え',()=>{openPanel('wardrobe61');show61();});
+const tick61=tickV5;tickV5=function(dt){tick61(dt);for(let i=0;i<wings61.length;i++)wings61[i].rotation.y=Math.sin(clock.elapsedTime*2)*.12*(i?1:-1);jewel61.rotation.y+=dt;};
+// Extend existing creation screen without changing saved face IDs.
+$('facePick').add(new Option('面長','2'));$('stylePick').add(new Option('ロング','2'));
+const locks61=[];for(const s of [-1,1]){const l=mesh(player,new THREE.CapsuleGeometry(.105,.43,6,12),hairMat,s*.27,2.25,-.12);l.rotation.z=s*.12;locks61.push(l);}
+const look61=applyLook;applyLook=function(){look61();head.scale.y=profile.face==='2'?1.23:1.1;for(const l of locks61)l.visible=profile.style==='2'&&!equipment.helmet;};
+const equip61=updateEquipAppearance;updateEquipAppearance=function(){equip61();for(const l of locks61)l.visible=profile.style==='2'&&!equipment.helmet;};
+apply61();applyLook();$('logo').textContent='PROJECT: DIVINITY · V61';
+
 // START
 buildScenery("island");
 updateStatus();
