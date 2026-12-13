@@ -2042,6 +2042,86 @@ let avatar106Job='';const tick106=tickV5;tickV5=function(dt){tick106(dt);if(!ava
 };
 $('logo').textContent='PROJECT: DIVINITY · V106';
 
+// V107: articulated fantasy costume details on native avatar
+const fantasy107=[];
+const palettes107={warrior:[0x34465d,0xd6b36a],mage:[0x34316c,0xa7b8ff],rogue:[0x342d39,0x9b7770],ninja:[0x202333,0xb94b50],archer:[0x304b38,0xb9a66c],priest:[0xe0d9c7,0xe5bd65]};
+const plate107=mat(0x34465d,.65,.32),trim107=mat(0xd6b36a,.8,.25),cloth107=mat(0x22283b,.05,.85);
+function detail107(parent,geo,material,x,y,z){const o=mesh(parent,geo,material,x,y,z);fantasy107.push(o);return o;}
+for(const side of [-1,1]){
+ const i=side===-1?0:1;
+ const shoulder=detail107(arms[i],new THREE.SphereGeometry(.31,20,12,0,Math.PI*2,0,Math.PI*.62),plate107,side*.04,.04,0);shoulder.scale.set(1.25,.8,1.05);
+ for(let j=0;j<3;j++){const p=detail107(arms[i],new THREE.CylinderGeometry(.19-j*.012,.18-j*.012,.13,8),j===0?trim107:plate107,0,-.48-j*.10,0);p.rotation.z=side*.06;}
+ const shin=detail107(legs[i],new THREE.CylinderGeometry(.19,.15,.40,8),plate107,0,-.35,0);shin.scale.z=1.15;
+ detail107(legs[i],new THREE.BoxGeometry(.20,.28,.065),trim107,0,-.34,.19);
+ const skirt=detail107(player,new THREE.BoxGeometry(.27,.48,.13),cloth107,side*.31,.85,.17);skirt.rotation.z=side*.18;
+ const edge=detail107(player,new THREE.BoxGeometry(.035,.44,.035),trim107,side*.39,.85,.25);edge.rotation.z=side*.18;
+ const chest=detail107(player,new THREE.SphereGeometry(.31,16,12),plate107,side*.23,1.65,.25);chest.scale.set(1,.85,.35);
+}
+const crest107=detail107(player,new THREE.OctahedronGeometry(.15),trim107,0,1.64,.39);crest107.scale.set(.7,1.3,.35);
+for(let j=0;j<3;j++){const rib=detail107(player,new THREE.BoxGeometry(.62-j*.07,.075,.08),plate107,0,1.34-j*.10,.28);rib.rotation.z=0;}
+const clasp107=detail107(player,new THREE.OctahedronGeometry(.13),trim107,0,1.04,.44);clasp107.scale.z=.4;
+let fantasyOn107=localStorage.getItem('dv_fantasy107')!=='off';
+let lastJob107='';
+function refresh107(){const colors=palettes107[profile.job]||palettes107.warrior;plate107.color.setHex(colors[0]);trim107.color.setHex(colors[1]);cloth107.color.setHex(colors[0]);fantasy107.forEach(o=>o.visible=fantasyOn107&&!modelRoot);}
+extraPanel('fantasy107','ファンタジー装備外観','<p>職業別カラー、肩鎧、胸甲、籠手、すね当て、腰布。能力値は変化しません。</p><button id="fantasyToggle107">外観切替</button><p id="fantasyState107"></p>');
+extraMenu('ファンタジー装備外観',()=>{openPanel('fantasy107');$('fantasyState107').textContent=fantasyOn107?'ON':'OFF';});
+$('fantasyToggle107').onclick=()=>{fantasyOn107=!fantasyOn107;if(fantasyOn107&&modelRoot)reset106();localStorage.setItem('dv_fantasy107',fantasyOn107?'on':'off');refresh107();$('fantasyState107').textContent=fantasyOn107?'ON':'OFF';};
+const tick107=tickV5;tickV5=function(dt){tick107(dt);if(lastJob107!==profile.job){lastJob107=profile.job;refresh107();}fantasy107.forEach(o=>o.visible=fantasyOn107&&!modelRoot);};
+refresh107();
+$('logo').textContent='PROJECT: DIVINITY · V107';
+
+// V108-110: native avatar face, hair and job ornaments
+const face108=group(player,0,2.48,0),hair108=group(player,0,2.48,0);
+const lip108=mat(0x995c58,0,.8),white108=mat(0xfff4e8,0,.55),pupil108=mat(0x171523,0,.4);
+for(const side of [-1,1]){
+ const eye=mesh(face108,new THREE.SphereGeometry(.065,16,12),white108,side*.12,.005,.276);eye.scale.set(1,.52,.42);
+ const iris=mesh(face108,new THREE.SphereGeometry(.037,16,12),eyeMat,side*.12,.005,.304);iris.scale.set(.85,1,.35);
+ const pupil=mesh(face108,new THREE.SphereGeometry(.018,12,8),pupil108,side*.12,.005,.316);pupil.scale.z=.4;
+ mesh(face108,new THREE.SphereGeometry(.009,8,6),basic(0xffffff),side*.12-.01,.019,.322);
+ const brow=mesh(face108,new THREE.CapsuleGeometry(.013,.09,4,8),hairMat,side*.12,.075,.285);brow.rotation.z=Math.PI/2+side*.12;
+ const cheek=mesh(face108,new THREE.SphereGeometry(.055,12,8),skin,side*.18,-.075,.24);cheek.scale.set(1,.7,.45);
+}
+const nose108=mesh(face108,new THREE.SphereGeometry(.045,16,12),skin,0,-.055,.304);nose108.scale.set(.7,1.25,.8);
+const lipMesh108=mesh(face108,new THREE.SphereGeometry(.052,16,8),lip108,0,-.135,.278);lipMesh108.scale.set(1,.19,.35);
+const strands108=[];
+for(let i=0;i<9;i++){const angle=(i-4)*.17;const h=mesh(hair108,new THREE.CapsuleGeometry(.047,.23,5,10),hairMat,Math.sin(angle)*.36,.13+Math.cos(angle)*.035,.24);h.rotation.z=-angle-.35;strands108.push(h);}
+const tail108=mesh(hair108,new THREE.CapsuleGeometry(.09,.48,6,12),hairMat,0,-.17,-.32);tail108.rotation.x=.25;
+$('stylePick').add(new Option('束感ショート','3'));$('stylePick').add(new Option('ポニーテール','4'));
+$('facePick').add(new Option('クール','3'));
+const look108=applyLook;applyLook=function(){look108();if(profile.face==='3'){head.scale.set(.86,1.13,.9);}face108.scale.x=profile.face==='1'?1.05:profile.face==='3'?.94:1;};
+const ornament108=group(player,0,1.66,.43),gem108=mat(0x66aaff,.3,.22);gem108.emissive.setHex(0x224466);gem108.emissiveIntensity=.45;
+mesh(ornament108,new THREE.OctahedronGeometry(.085),gem108,0,0,0);
+const tick108=tickV5;tickV5=function(dt){tick108(dt);const native=!modelRoot;face108.visible=native;hair108.visible=native&&!equipment.helmet;const style=String(profile.style);strands108.forEach((h,i)=>{h.visible=style==='3'||style==='4';h.rotation.z=-(i-4)*.17-.35;});tail108.visible=style==='4';fringe.visible=native&&!equipment.helmet&&style!=='3'&&style!=='4';ornament108.visible=native&&fantasyOn107;const colors=palettes107[profile.job]||palettes107.warrior;gem108.color.setHex(colors[1]);};
+$('logo').textContent='PROJECT: DIVINITY · V110';
+
+// V111: isolated live character creation preview
+const creation111=$('creation'), preview111=$('previewCanvas');
+const home111=preview111.parentNode, next111=preview111.nextSibling;
+const stage111=document.createElement('div');stage111.style.cssText='display:flex;flex-direction:column;gap:5px;min-width:0';
+stage111.innerHTML='<div style="display:flex;gap:5px;flex-wrap:wrap"><button id="face111">顔アップ</button><button id="full111">全身</button><button id="left111">◀</button><button id="right111">▶</button></div><div id="zoom111note" style="font-size:11px">左右にドラッグして回転</div>';
+creation111.insertBefore(stage111,creation111.children[1]);
+let zoom111=true,angle111=0,drag111=null,dirty111=true,active111=false,style111='';
+const fields111={job:'jobSelect',hair:'hairPick',skin:'skinPick',eyes:'eyePick',face:'facePick',style:'stylePick'};
+function draw111(){
+ if(!active111||!dirty111)return;dirty111=false;
+ if(modelRoot){$('zoom111note').textContent='外部モデルの顔変更は未対応。標準モデルで試着してください。';return;}
+ const old={...profile}, scale=head.scale.clone(), vis=[fringe.visible,hair108.visible,tail108.visible,...strands108.map(h=>h.visible)];
+ const pos=previewCamera.position.clone(),quat=previewCamera.quaternion.clone(),aspect=previewCamera.aspect;
+ try{
+ for(const [k,id] of Object.entries(fields111))profile[k]=$(id).value;
+ applyLook();refresh107();hair108.visible=true;fringe.visible=!['3','4'].includes(profile.style);strands108.forEach(h=>h.visible=['3','4'].includes(profile.style));tail108.visible=profile.style==='4';
+ const copy=player.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,angle111,0);
+ previewScene.remove(previewPlayer);previewScene.add(copy);
+ try{const w=preview111.clientWidth,h=preview111.clientHeight;if(w&&h){previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.position.set(0,zoom111?2.48:1.65,zoom111?1.65:6);previewCamera.lookAt(0,zoom111?2.48:1.4,0);previewCamera.updateProjectionMatrix();previewRenderer.render(previewScene,previewCamera);}}finally{previewScene.remove(copy);previewScene.add(previewPlayer);}
+ }finally{Object.assign(profile,old);applyLook();refresh107();head.scale.copy(scale);[fringe,hair108,tail108,...strands108].forEach((h,i)=>h.visible=vis[i]);previewCamera.position.copy(pos);previewCamera.quaternion.copy(quat);previewCamera.aspect=aspect;previewCamera.updateProjectionMatrix();}
+}
+function frame111(){requestAnimationFrame(frame111);const on=creation111.style.display==='block';if(on!==active111){active111=on;if(on){style111=preview111.style.cssText;stage111.prepend(preview111);preview111.style.cssText='width:100%;height:clamp(100px,34vh,240px);display:block;touch-action:none';zoom111=true;angle111=0;dirty111=true;}else{home111.insertBefore(preview111,next111);preview111.style.cssText=style111;}}if(on)draw111();}
+for(const id of Object.values(fields111))for(const event of ['input','change'])$(id).addEventListener(event,()=>dirty111=true);
+$('face111').onclick=()=>{zoom111=true;dirty111=true;};$('full111').onclick=()=>{zoom111=false;dirty111=true;};$('left111').onclick=()=>{angle111-=.35;dirty111=true;};$('right111').onclick=()=>{angle111+=.35;dirty111=true;};
+preview111.addEventListener('pointerdown',e=>{if(active111){drag111=e.clientX;preview111.setPointerCapture(e.pointerId);}});preview111.addEventListener('pointermove',e=>{if(active111&&drag111!==null){angle111+=(e.clientX-drag111)*.015;drag111=e.clientX;dirty111=true;}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])preview111.addEventListener(ev,()=>drag111=null);
+window.addEventListener('resize',()=>dirty111=true);requestAnimationFrame(frame111);
+$('logo').textContent='PROJECT: DIVINITY · V111';
+
 // START
 buildScenery("island");
 updateStatus();
