@@ -695,7 +695,7 @@ function cast(k){
 }
 function updateEffects(dt){
  for(let i=effects.length-1;i>=0;i--){
-  const e=effects[i];e.life-=dt;e.m.scale.multiplyScalar(1.06);
+  const e=effects[i];e.life-=dt;e.m.scale.multiplyScalar(Math.exp(dt*2.5));
   e.m.material.opacity=Math.max(0,e.life*2);
   if(e.life<=0){scene.remove(e.m);effects.splice(i,1)}
  }
@@ -1280,6 +1280,60 @@ async function connectSession(next){cloudReady=false;session=next;if(!next){$('a
 async function initCloud(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');cloud=createClient('https://varogoifchdvnowbppwb.supabase.co','sb_publishable_5PLxijG4FgEwpuwBEIipHg_Abklz-om');const {data}=await cloud.auth.getSession();await connectSession(data.session);}catch(e){$('accountInfo').textContent='接続失敗: '+e.message;}}
 async function authAction(signup){if(!cloud)return say('接続準備中');try{const credentials={email:$('accountEmail').value,password:$('accountPassword').value};const {data,error}=await (signup?cloud.auth.signUp(credentials):cloud.auth.signInWithPassword(credentials));if(error)throw error;if(data.session)await connectSession(data.session);else $('accountInfo').textContent='確認メールを確認してください';}catch(e){$('accountInfo').textContent=e.message;}}
 $('signUp').onclick=()=>authAction(true);$('signIn').onclick=()=>authAction(false);$('signOut').onclick=async()=>{if(cloud){await uploadCloud();await cloud.auth.signOut();cloudReady=false;session=null;$('accountInfo').textContent='ログアウト済み';}};$('cloudSave').onclick=()=>uploadCloud();
+
+
+// V4: procedural art upgrade, no external asset dependency
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+const trimMat=mat(0xd7b879,.8,.27);
+const leatherMat=mat(0x302735,0,.85);
+for(const side of [-1,1]){
+ const a=arms[side===-1?0:1], l=legs[side===-1?0:1];
+ for(let i=0;i<3;i++){
+  const plate=mesh(a,new THREE.SphereGeometry(.19,12,8),trimMat,0,-.16-i*.13,.025);plate.scale.set(1,.43,1);
+ }
+ mesh(l,new THREE.BoxGeometry(.26,.39,.09),trimMat,0,-.23,.17);
+ mesh(l,new THREE.BoxGeometry(.27,.08,.1),leatherMat,0,-.42,.18);
+ const brow=mesh(player,new THREE.BoxGeometry(.11,.025,.035),hairMat,side*.12,2.55,.28);brow.rotation.z=side*.12;
+ const ear=mesh(player,new THREE.SphereGeometry(.065,12,8),skin,side*.28,2.46,0);ear.scale.y=1.5;
+ const lock=mesh(player,new THREE.ConeGeometry(.09,.36,8),hairMat,side*.22,2.48,.13);lock.rotation.z=side*.25;
+}
+mesh(player,new THREE.BoxGeometry(.10,.018,.035),mat(0x9d625b),0,2.36,.285);
+for(let i=0;i<4;i++)mesh(player,new THREE.BoxGeometry(.58-i*.08,.055,.065),trimMat,0,1.25+i*.13,.29);
+const bladeTip=mesh(swordPivot,new THREE.ConeGeometry(.085,.28,4),silver,0,1.25,0);bladeTip.rotation.y=Math.PI/4;
+mesh(swordPivot,new THREE.BoxGeometry(.035,1.1,.085),trimMat,0,.45,0);
+for(const side of [-1,1]){const q=mesh(swordPivot,new THREE.ConeGeometry(.075,.24,6),trimMat,side*.23,-.15,0);q.rotation.z=-side*1.1;}
+// Attach gloves and boots to their animated limbs while retaining world position.
+player.updateMatrixWorld(true);
+equipMeshes.gloves.forEach((m,i)=>arms[i].attach(m));equipMeshes.boots.forEach((m,i)=>legs[i].attach(m));
+const oldPreview=renderPreview;
+renderPreview=function(){const angle=previewPlayer.rotation.y;previewScene.remove(previewPlayer);const copy=player.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,angle,0);previewScene.add(copy);const c=$('previewCanvas');if(c.clientWidth&&c.clientHeight){previewRenderer.setSize(c.clientWidth,c.clientHeight,false);previewCamera.aspect=c.clientWidth/c.clientHeight;previewCamera.updateProjectionMatrix();previewRenderer.render(previewScene,previewCamera);}previewScene.remove(copy);previewScene.add(previewPlayer);};
+const artScenery=buildScenery;
+buildScenery=function(type){artScenery(type);
+ const stone=mat(type==='ice'?0xb5d7e5:type==='volcano'?0x45343d:0x8d929b,.12,.8);
+ const roof=mat(type==='heaven'?0xd4b66d:0x354b69,.35,.5);
+ for(const side of [-1,1]){
+  const tower=group(decor,side*13,GROUND_Y,-16);
+  mesh(tower,new THREE.CylinderGeometry(2.1,2.4,8,12),stone,0,4,0);
+  mesh(tower,new THREE.CylinderGeometry(2.5,2.5,.5,12),trimMat,0,8,0);
+  mesh(tower,new THREE.ConeGeometry(2.8,4,12),roof,0,10,0);
+  for(let j=0;j<4;j++){const a=j*Math.PI/2;const w=mesh(tower,new THREE.BoxGeometry(.55,1.4,.12),basic(0x263347),Math.sin(a)*2.15,5,Math.cos(a)*2.15);w.rotation.y=a;}
+  for(let j=0;j<5;j++){const x=side*(7+j*4);const g=group(decor,x,GROUND_Y,12);mesh(g,new THREE.BoxGeometry(3.2,2.8,3.2),stone,0,1.4,0);const r=mesh(g,new THREE.ConeGeometry(2.6,2,4),roof,0,3.6,0);r.rotation.y=Math.PI/4;mesh(g,new THREE.BoxGeometry(.8,1.6,.1),leatherMat,0,.8,1.65);}
+ }
+ mesh(decor,new THREE.BoxGeometry(22,2.2,2),stone,0,7,-16);
+ const portal=mesh(decor,new THREE.TorusGeometry(2.6,.28,8,48),trimMat,0,3,-16);
+ const glow=new THREE.MeshStandardMaterial({color:0x79dfff,emissive:0x328bcc,emissiveIntensity:1.5,transparent:true,opacity:.28,side:THREE.DoubleSide});mesh(decor,new THREE.CircleGeometry(2.35,40),glow,0,3,-16.05);
+};
+const artEnemy=createEnemyAppearance;
+createEnemyAppearance=function(type){artEnemy(type);const d=enemyTypes[type];enemyVisual.scale.setScalar(d.size||1);enemyVisual.position.y=0;enemyVisual.rotation.set(0,0,0);const shape=d.shape||type;
+ if(shape==='wolf'){for(const side of [-1,1])mesh(enemyVisual,new THREE.CapsuleGeometry(.11,.42,5,8),mat(d.color),side*.3,.32,-.4);}
+ if(shape==='guardian'||d.boss){for(const side of [-1,1]){const spike=mesh(enemyVisual,new THREE.ConeGeometry(.19,.7,6),trimMat,side*.85,2.4,0);spike.rotation.z=-side*.6;}mesh(enemyVisual,new THREE.OctahedronGeometry(.28),new THREE.MeshStandardMaterial({color:d.color,emissive:d.color,emissiveIntensity:.8}),0,1.5,.65);}
+};
+const artAttack=attack;
+attack=function(){if(dead||attackTimer>0)return;artAttack();const arc=mesh(scene,new THREE.TorusGeometry(1.7,.045,6,32,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0xffdf99,transparent:true,opacity:.85}),player.position.x,player.position.y+1.3,player.position.z);arc.rotation.set(Math.PI/2,.2,-player.rotation.y);effects.push({m:arc,life:.22});};
+const artCast=cast;
+cast=function(k){const before=character.mp;artCast(k);if(character.mp<before){const colors={fire:0xff7733,thunder:0xffed83,ice:0x77dcff,heal:0x68ffaa};const ring=mesh(scene,new THREE.TorusGeometry(1.1,.045,6,40),new THREE.MeshBasicMaterial({color:colors[k],transparent:true,opacity:.9}),player.position.x,GROUND_Y+.08,player.position.z);ring.rotation.x=Math.PI/2;effects.push({m:ring,life:.45});}};
+$('logo').textContent='PROJECT: DIVINITY · V4';
 
 // START
 buildScenery("island");
