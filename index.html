@@ -571,7 +571,7 @@ function respawn(){
 }
 
 // LOOP
-let jumpVelocity=0,attackTimer=0,mpTimer=0,frozen=0;
+let jumpVelocity=0,mpTimer=0;
 const clock=new THREE.Clock();
 function updateCamera(){
  const target=player.position.clone().add(new THREE.Vector3(0,2,0));
