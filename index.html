@@ -731,9 +731,7 @@ equipmentRenderer.render(equipmentScene,equipmentCamera);
 }
 
 
-function armorPower(){
-return equipment.armor?equipment.armor.bonus+(equipmentLevels.armor||0)*2:0;
-}
+
 function attackPower(){
 return 5+character.stats.POW*2+weaponPower();
 }
