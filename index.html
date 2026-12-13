@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -52,7 +53,7 @@ button:disabled{opacity:.4}
 .saveButtons button{background:#70552f}
 .saveInfo{font-size:10px;color:#b8c9d9;text-align:center;margin-top:8px}
 @media(orientation:portrait){
- #game:after{content:"ã¹ãã¼ããã©ã³ãæ¨ªåãã«ãã¦ãã ãã";position:fixed;inset:0;background:#101827;z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px}
+ #game:after{content:"スマートフォンを横向きにしてください";position:fixed;inset:0;background:#101827;z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px}
 }
 @media(max-height:430px){
  #joystick{width:82px;height:82px}
@@ -70,14 +71,14 @@ button:disabled{opacity:.4}
 <div id="ui">
  <div id="logo">PROJECT: DIVINITY</div>
  <div id="status"></div>
- <div id="area">å§ã¾ãã®å³¶</div>
+ <div id="area">始まりの島</div>
  <div id="enemyUI">
   <div id="enemyName">---</div>
   <div id="enemyBar"><div id="enemyFill"></div></div>
   <div id="enemyHP"></div>
  </div>
- <div id="message">æ°ããªåéºãå§ã¾ãã</div>
- <button id="menuPlus">ï¼</button>
+ <div id="message">新たな冒険が始まる。</div>
+ <button id="menuPlus">＋</button>
  <div id="joystick"><div id="stick"></div></div>
  <div id="actions">
   <button class="action" id="fire">FIRE</button>
@@ -87,26 +88,26 @@ button:disabled{opacity:.4}
   <button class="action" id="jump">JUMP</button>
   <button class="action" id="attack">ATTACK</button>
  </div>
- <button id="interact">è©±ãããã</button>
+ <button id="interact">話しかける</button>
  <div id="toast"></div>
 </div>
 
 <div class="panel" id="menuPanel">
  <h2>ADVENTURE MENU</h2>
  <div class="menuGrid">
-  <button data-panel="statusPanel"><span>â</span>ã¹ãã¼ã¿ã¹</button>
-  <button data-panel="questPanel"><span>ð</span>ã¯ã¨ã¹ã</button>
-  <button data-panel="inventoryPanel"><span>ð</span>ã¢ã¤ãã </button>
-  <button data-panel="equipPanel"><span>â</span>è£åã»éå¶</button>
-  <button data-panel="mapPanel"><span>ðº</span>ã¯ã¼ã«ãããã</button>
-  <button data-panel="skillPanel"><span>â¦</span>ã¹ã­ã«</button>
+  <button data-panel="statusPanel"><span>♙</span>ステータス</button>
+  <button data-panel="questPanel"><span>📜</span>クエスト</button>
+  <button data-panel="inventoryPanel"><span>🎒</span>アイテム</button>
+  <button data-panel="equipPanel"><span>⚔</span>装備・鍛冶</button>
+  <button data-panel="mapPanel"><span>🗺</span>ワールドマップ</button>
+  <button data-panel="skillPanel"><span>✦</span>スキル</button>
  </div>
  <div class="saveButtons">
-  <button id="manualSave">ð¾ æåã»ã¼ã</button>
-  <button id="manualLoad">â» ã­ã¼ã</button>
+  <button id="manualSave">💾 手動セーブ</button>
+  <button id="manualLoad">↻ ロード</button>
  </div>
- <div class="saveInfo" id="saveInfo">èªåã»ã¼ãæºåä¸­...</div>
- <button class="close" data-close="menuPanel">éãã</button>
+ <div class="saveInfo" id="saveInfo">自動セーブ準備中...</div>
+ <button class="close" data-close="menuPanel">閉じる</button>
 </div>
 
 <div class="panel" id="statusPanel">
@@ -142,7 +143,7 @@ button:disabled{opacity:.4}
 </div>
 <div id="death">
  <strong style="color:#ef5353;font-size:42px">YOU DIED</strong>
- <p>å¾©æ´»ãã¦ãã¾ã...</p>
+ <p>復活しています...</p>
 </div>
 
 <script type="module">
@@ -297,9 +298,9 @@ function buildScenery(type){
 
 // ZONES
 const zones={
- island:{name:"å§ã¾ãã®å³¶",radius:WORLD_RADIUS,color:0x6d9b56},
- forest:{name:"æ·±ç·ã®å¤§æ£®æ",radius:WORLD_RADIUS,color:0x315f3e},
- dungeon:{name:"å¤ä»£éºè·¡",radius:WORLD_RADIUS,color:0x555c71}
+ island:{name:"始まりの島",radius:WORLD_RADIUS,color:0x6d9b56},
+ forest:{name:"深緑の大森林",radius:WORLD_RADIUS,color:0x315f3e},
+ dungeon:{name:"古代遺跡",radius:WORLD_RADIUS,color:0x555c71}
 };
 let currentZone="island";
 
@@ -373,21 +374,21 @@ equipMeshes.accessory=mesh(player,new THREE.OctahedronGeometry(.16),mat(0x68e5ff
 const character={level:1,exp:0,nextExp:100,points:0,skillPoints:0,hp:120,maxHp:120,mp:100,maxMp:100,stats:{POW:5,INT:5,SPD:5,VIT:5,LUC:5,DEX:5}};
 const equipment={weapon:null,helmet:null,armor:null,gloves:null,boots:null,accessory:null};
 const levels={weapon:0,helmet:0,armor:0,gloves:0,boots:0,accessory:0};
-const slotNames={weapon:"æ­¦å¨",helmet:"å",armor:"é§",gloves:"æè¢",boots:"ãã¼ã",accessory:"ã¢ã¯ã»ãµãªã¼"};
+const slotNames={weapon:"武器",helmet:"兜",armor:"鎧",gloves:"手袋",boots:"ブーツ",accessory:"アクセサリー"};
 const inventory=[];
 const recipes=[
- {id:"sword",name:"èéã®å£",slot:"weapon",bonus:12,mat:"é­ç©ã®ç",count:3},
- {id:"helm",name:"é¨å£«ã®å",slot:"helmet",bonus:5,mat:"é­ç©ã®ç",count:3},
- {id:"armor",name:"å®è­·èã®é§",slot:"armor",bonus:8,mat:"é­ç©ã®ç",count:4},
- {id:"gloves",name:"é¨å£«ã®æç²",slot:"gloves",bonus:5,mat:"é­ç©ã®ç",count:2},
- {id:"boots",name:"ç¾é¢¨ã®ãã¼ã",slot:"boots",bonus:5,mat:"é­ç©ã®ç",count:2},
- {id:"ring",name:"è¼æ¶ã®æè¼ª",slot:"accessory",bonus:40,mat:"é­åçµæ¶",count:3}
+ {id:"sword",name:"聖銀の剣",slot:"weapon",bonus:12,mat:"魔物の牙",count:3},
+ {id:"helm",name:"騎士の兜",slot:"helmet",bonus:5,mat:"魔物の牙",count:3},
+ {id:"armor",name:"守護者の鎧",slot:"armor",bonus:8,mat:"魔物の牙",count:4},
+ {id:"gloves",name:"騎士の手甲",slot:"gloves",bonus:5,mat:"魔物の牙",count:2},
+ {id:"boots",name:"疾風のブーツ",slot:"boots",bonus:5,mat:"魔物の牙",count:2},
+ {id:"ring",name:"蒼晶の指輪",slot:"accessory",bonus:40,mat:"魔力結晶",count:3}
 ];
 const spells={
- fire:{name:"ãã¡ã¤ã¢",base:25,cost:18,level:1},
- thunder:{name:"ãµã³ãã¼",base:34,cost:25,level:1},
- ice:{name:"ã¢ã¤ã¹",base:20,cost:20,level:1},
- heal:{name:"ãã¼ã«",base:30,cost:22,level:1}
+ fire:{name:"ファイア",base:25,cost:18,level:1},
+ thunder:{name:"サンダー",base:34,cost:25,level:1},
+ ice:{name:"アイス",base:20,cost:20,level:1},
+ heal:{name:"ヒール",base:30,cost:22,level:1}
 };
 
 function countItem(n){return inventory.filter(x=>x===n).length}
@@ -404,7 +405,7 @@ function magicPower(){return character.stats.INT*2+levels.accessory*5}
 function spellDamage(k){return spells[k].base+magicPower()+spells[k].level*10}
 function healValue(){return spells.heal.base+character.stats.INT*3+spells.heal.level*8}
 
-// è£åã®è¦ãç®ã¨å¼·åã¨ãã§ã¯ã
+// 装備の見た目と強化エフェクト
 function updateEquipAppearance(){
  swordPivot.visible=true;
  equipMeshes.helmet.visible=!!equipment.helmet;
@@ -437,9 +438,9 @@ function updateEquipAppearance(){
 const enemy=group(scene,6,GROUND_Y,-5);
 const enemyVisual=group(enemy);
 const enemyTypes={
- slime:{name:"ã¹ã©ã¤ã ",hp:55,level:1,exp:45,color:0x58d6a2,damage:7,drop:"é­ç©ã®ç"},
- wolf:{name:"æ£®ç¼",hp:110,level:5,exp:100,color:0x798b9c,damage:13,drop:"é­ç©ã®ç"},
- guardian:{name:"å¤ä»£å®è­·è",hp:650,level:15,exp:1200,color:0x9b78d7,damage:28,drop:"é­åçµæ¶",boss:true}
+ slime:{name:"スライム",hp:55,level:1,exp:45,color:0x58d6a2,damage:7,drop:"魔物の牙"},
+ wolf:{name:"森狼",hp:110,level:5,exp:100,color:0x798b9c,damage:13,drop:"魔物の牙"},
+ guardian:{name:"古代守護者",hp:650,level:15,exp:1200,color:0x9b78d7,damage:28,drop:"魔力結晶",boss:true}
 };
 let enemyType="slime",enemyHP=55,enemyMax=55,enemyCooldown=0,frozen=0;
 
@@ -496,16 +497,16 @@ function spawnEnemy(type){
 }
 function updateEnemyUI(){
  const d=enemyTypes[enemyType];
- $("enemyName").textContent=d.name+" Lv."+d.level+(d.boss?" â BOSS":"");
+ $("enemyName").textContent=d.name+" Lv."+d.level+(d.boss?" ★ BOSS":"");
  $("enemyFill").style.width=(enemyHP/enemyMax*100)+"%";
  $("enemyHP").textContent=enemyHP+" / "+enemyMax;
 }
 
 // QUESTS
 const quests=[
- {id:"first",name:"æåã®è¨ä¼",desc:"ã¹ã©ã¤ã ã3ä½åããã",target:"slime",need:3,reward:100,coins:20},
- {id:"forest",name:"æ£®ã®èå¨",desc:"æ£®ç¼ã3ä½åããã",target:"wolf",need:3,reward:300,coins:50},
- {id:"guardian",name:"å¤ä»£éºè·¡ã®å®è­·è",desc:"å¤ä»£å®è­·èãåããã",target:"guardian",need:1,reward:1200,coins:200}
+ {id:"first",name:"最初の討伐",desc:"スライムを3体倒そう。",target:"slime",need:3,reward:100,coins:20},
+ {id:"forest",name:"森の脅威",desc:"森狼を3体倒そう。",target:"wolf",need:3,reward:300,coins:50},
+ {id:"guardian",name:"古代遺跡の守護者",desc:"古代守護者を倒そう。",target:"guardian",need:1,reward:1200,coins:200}
 ];
 const questProgress={first:0,forest:0,guardian:0};
 const questAccepted={first:true,forest:false,guardian:false};
@@ -518,13 +519,13 @@ function updateQuestUI(){
   const done=questProgress[q.id]>=q.need;
   const accepted=questAccepted[q.id];
   const card=document.createElement("div");card.className="card";
-  card.innerHTML=`<strong>${q.name}</strong><p>${q.desc}</p><p>é²è¡åº¦ï¼${Math.min(q.need,questProgress[q.id])} / ${q.need}</p><p>å ±é¬ï¼EXP ${q.reward} / GOLD ${q.coins}</p>`;
+  card.innerHTML=`<strong>${q.name}</strong><p>${q.desc}</p><p>進行度：${Math.min(q.need,questProgress[q.id])} / ${q.need}</p><p>報酬：EXP ${q.reward} / GOLD ${q.coins}</p>`;
   const b=document.createElement("button");
-  b.textContent=questClaimed[q.id]?"éææ¸ã¿":!accepted?"ä¾é ¼ãåãã":done?"å ±é¬ãåãåã":"é²è¡ä¸­";
+  b.textContent=questClaimed[q.id]?"達成済み":!accepted?"依頼を受ける":done?"報酬を受け取る":"進行中";
   b.disabled=questClaimed[q.id]||(accepted&&!done);
   b.onclick=()=>{
-   if(!accepted){questAccepted[q.id]=true;say("ã¯ã¨ã¹ããåæ³¨ããï¼")}
-   else if(done){questClaimed[q.id]=true;goldCoins+=q.coins;gainEXP(q.reward);say("ã¯ã¨ã¹ãéæï¼å ±é¬ãç²å¾ï¼")}
+   if(!accepted){questAccepted[q.id]=true;say("クエストを受注した！")}
+   else if(done){questClaimed[q.id]=true;goldCoins+=q.coins;gainEXP(q.reward);say("クエスト達成！報酬を獲得！")}
    updateQuestUI();updateStatus();saveGame();
   };
   card.appendChild(b);d.appendChild(card);
@@ -554,10 +555,10 @@ function createNPC(x,z,name,kind){
 function spawnNPCs(){
  npcs.forEach(n=>scene.remove(n.group));npcs.length=0;
  if(currentZone==="island"){
-  createNPC(-4,2,"è³¢èã¨ãªã¢ã¹","elder");
-  createNPC(4,3,"éå¶å¸«ã¬ã«ã","smith");
+  createNPC(-4,2,"賢者エリアス","elder");
+  createNPC(4,3,"鍛冶師ガルド","smith");
  }else if(currentZone==="forest"){
-  createNPC(-3,3,"æ£®ã®æ¡åäºº","guide");
+  createNPC(-3,3,"森の案内人","guide");
  }
 }
 function nearestNPC(){
@@ -571,12 +572,12 @@ function nearestNPC(){
 function interactNPC(n){
  if(!n)return;
  if(n.kind==="elder"){
-  say("è³¢èãåéºèããã¯ã¨ã¹ããç¢ºèªããã®ã ãã");
+  say("賢者「冒険者よ。クエストを確認するのだ。」");
   updateQuestUI();openPanel("questPanel");
  }else if(n.kind==="smith"){
-  say("éå¶å¸«ãç´ æã¨GOLDãããã°è£åãå¼·åãã¦ããããã");
+  say("鍛冶師「素材とGOLDがあれば装備を強化してやろう。」");
   updateEquipUI();openPanel("equipPanel");renderPreview();
- }else say("æ¡åäººãæ£®ã®å¥¥ã«ã¯å¤ä»£éºè·¡ã¸ç¶ãéããããã");
+ }else say("案内人「森の奥には古代遺跡へ続く道がある。」");
 }
 
 // ZONE
@@ -591,7 +592,7 @@ function buildZone(type){
  spawnNPCs();
  spawnEnemy(nextMonster());
  updateWorldUI();
- say(zones[type].name+"ã¸å°çããï¼");
+ say(zones[type].name+"へ到着した！");
  saveGame();
 }
 function updateWorldUI(){$("area").textContent=zones[currentZone].name}
@@ -609,7 +610,7 @@ function gainEXP(v){
   character.maxMp+=10;
   character.hp=character.maxHp;
   character.mp=character.maxMp;
-  say("LEVEL UPï¼ Lv."+character.level+" / ã¹ã­ã«ãã¤ã³ã +1");
+  say("LEVEL UP！ Lv."+character.level+" / スキルポイント +1");
  }
  updateStatus();
  saveGame();
@@ -620,16 +621,16 @@ function defeatEnemy(){
  questKill(type);
  gainEXP(d.exp);
  inventory.push(d.drop);
- if(Math.random()<.85)inventory.push("å¼·åç³");
- if(Math.random()<.3)inventory.push("åå¾©è¬");
+ if(Math.random()<.85)inventory.push("強化石");
+ if(Math.random()<.3)inventory.push("回復薬");
  if(d.boss){
-  inventory.push("å¤ä»£ã®å®ç³");
+  inventory.push("古代の宝石");
   goldCoins+=200;
-  inventory.push("å¼·åç³","å¼·åç³","é­åçµæ¶");
-  say("BOSSè¨ä¼ï¼å¤ä»£ã®å®ç³ã¨å¼·åç³ãå¥æï¼");
+  inventory.push("強化石","強化石","魔力結晶");
+  say("BOSS討伐！古代の宝石と強化石を入手！");
  }else{
   goldCoins+=10;
-  say(d.name+"ãè¨ä¼ï¼ EXP +"+d.exp+" / "+d.drop+"ç²å¾");
+  say(d.name+"を討伐！ EXP +"+d.exp+" / "+d.drop+"獲得");
  }
  updateInventoryUI();updateQuestUI();updateStatus();saveGame();
  const defeatedZone=currentZone;
@@ -664,22 +665,22 @@ function attack(){
   const d=Math.floor(attackPower()*(critical?2:1));
   damageEnemy(d,critical?0xffd34c:0x9deaff);
   damageNumber(d);
- }else say("æµãè¿ãã«ããªãï¼");
+ }else say("敵が近くにいない！");
 }
 function cast(k){
  if(dead)return;
  const s=spells[k];
- if(character.mp<s.cost){say("MPãè¶³ãã¾ãã");return}
+ if(character.mp<s.cost){say("MPが足りません");return}
  character.mp-=s.cost;updateStatus();
  if(k==="heal"){
   const n=Math.min(healValue(),character.maxHp-character.hp);
   character.hp+=n;
   burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0x5cffae);
-  say("HPã"+n+"åå¾©ï¼");
+  say("HPを"+n+"回復！");
   updateStatus();return;
  }
  if(!enemy.visible||player.position.distanceTo(enemy.position)>22){
-  say("æµãé ããã¾ã");character.mp+=s.cost;updateStatus();return;
+  say("敵が遠すぎます");character.mp+=s.cost;updateStatus();return;
  }
  const d=spellDamage(k);
  if(k==="fire"){
@@ -690,7 +691,7 @@ function cast(k){
   damageNumber(d);
   if(k==="ice")frozen=3;
  }
- say(s.name+"ï¼");
+ say(s.name+"！");
 }
 function updateEffects(dt){
  for(let i=effects.length-1;i>=0;i--){
@@ -713,7 +714,7 @@ function updateEffects(dt){
 
 // EQUIPMENT / BLACKSMITH
 function craft(r){
- if(countItem(r.mat)<r.count){say("ç´ æãè¶³ãã¾ãã");return}
+ if(countItem(r.mat)<r.count){say("素材が足りません");return}
  takeItem(r.mat,r.count);
  const old=equipment[r.slot]?.bonus||0;
  equipment[r.slot]=r;
@@ -723,11 +724,11 @@ function craft(r){
   character.hp=Math.min(character.maxHp,character.hp+r.bonus-old);
  }
  updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();updateInventoryUI();
- say(r.name+"ãè£åããï¼");
+ say(r.name+"を装備した！");
  saveGame();
 }
 
-// å¼·åè²»ç¨ã¯ã¬ãã«ã«å¿ãã¦ä¸æ
+// 強化費用はレベルに応じて上昇
 function enhancementCost(slot){
  const lv=levels[slot]||0;
  return {
@@ -737,20 +738,20 @@ function enhancementCost(slot){
 }
 
 function enhance(slot){
- if(!equipment[slot]){say("å¼·åããè£åãããã¾ãã");return}
+ if(!equipment[slot]){say("強化する装備がありません");return}
  const lv=levels[slot]||0;
- if(lv>=10){say("ãã®è£åã¯æå¤§å¼·åã§ã");return}
+ if(lv>=10){say("この装備は最大強化です");return}
  const cost=enhancementCost(slot);
  if(goldCoins<cost.gold){
-  say("GOLDãè¶³ãã¾ããï¼ å¿è¦ï¼"+cost.gold+"G");
+  say("GOLDが足りません！ 必要："+cost.gold+"G");
   return;
  }
- if(countItem("å¼·åç³")<cost.stones){
-  say("å¼·åç³ãè¶³ãã¾ããï¼ å¿è¦ï¼"+cost.stones+"å");
+ if(countItem("強化石")<cost.stones){
+  say("強化石が足りません！ 必要："+cost.stones+"個");
   return;
  }
  goldCoins-=cost.gold;
- takeItem("å¼·åç³",cost.stones);
+ takeItem("強化石",cost.stones);
  levels[slot]++;
 
  if(slot==="accessory"){
@@ -767,35 +768,35 @@ function enhance(slot){
  renderPreview();
  updateInventoryUI();
  saveGame();
- say(slotNames[slot]+"ãå¼·åï¼ +" +levels[slot]+" / GOLD -"+cost.gold);
+ say(slotNames[slot]+"を強化！ +" +levels[slot]+" / GOLD -"+cost.gold);
 }
 
 function updateEquipUI(){
  const d=$("equipDetails");d.innerHTML="";
  Object.keys(slotNames).forEach(k=>{
   const r=document.createElement("div");r.className="row";
-  r.innerHTML=`<span>${slotNames[k]}</span><span>${equipment[k]?equipment[k].name+" +"+levels[k]:"æªè£å"}</span>`;
+  r.innerHTML=`<span>${slotNames[k]}</span><span>${equipment[k]?equipment[k].name+" +"+levels[k]:"未装備"}</span>`;
   d.appendChild(r);
   if(equipment[k]){
    const cost=enhancementCost(k);
    const info=document.createElement("div");info.className="card";
-   info.innerHTML=`å¼·åæ®µéï¼${levels[k]}/10<br>æ¬¡åå¼·åï¼GOLD ${cost.gold} / å¼·åç³ ${cost.stones}å`;
+   info.innerHTML=`強化段階：${levels[k]}/10<br>次回強化：GOLD ${cost.gold} / 強化石 ${cost.stones}個`;
    const b=document.createElement("button");
-   b.textContent="éå¶å±ã§å¼·å";
-   b.disabled=levels[k]>=10||goldCoins<cost.gold||countItem("å¼·åç³")<cost.stones;
+   b.textContent="鍛冶屋で強化";
+   b.disabled=levels[k]>=10||goldCoins<cost.gold||countItem("強化石")<cost.stones;
    b.onclick=()=>enhance(k);
    info.appendChild(b);
    d.appendChild(info);
   }
  });
  const summary=document.createElement("div");summary.className="card";
- summary.innerHTML=`<strong>è£åè½å</strong><br>æ»æåï¼${attackPower()}<br>é²å¾¡åï¼${defense()}<br>æå¤§HPï¼${character.maxHp}<br>é­æ³è£æ­£ï¼${magicPower()}<br>ææGOLDï¼${goldCoins}<br>å¼·åç³ï¼${countItem("å¼·åç³")}`;
+ summary.innerHTML=`<strong>装備能力</strong><br>攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>魔法補正：${magicPower()}<br>所持GOLD：${goldCoins}<br>強化石：${countItem("強化石")}`;
  d.appendChild(summary);
  recipes.forEach(r=>{
   const c=document.createElement("div");c.className="card";
-  c.innerHTML=`<strong>${r.name}</strong><br>ç´ æï¼${r.mat} Ã ${r.count}<br>å¹æï¼+${r.bonus}`;
+  c.innerHTML=`<strong>${r.name}</strong><br>素材：${r.mat} × ${r.count}<br>効果：+${r.bonus}`;
   const b=document.createElement("button");
-  b.textContent="ä½æã»è£å";
+  b.textContent="作成・装備";
   b.disabled=countItem(r.mat)<r.count;
   b.onclick=()=>craft(r);
   c.appendChild(b);d.appendChild(c);
@@ -804,20 +805,20 @@ function updateEquipUI(){
 }
 
 function updateInventoryUI(){
- const d=$("inventoryDetails");d.innerHTML=`ææGOLDï¼${goldCoins}<br>`;
+ const d=$("inventoryDetails");d.innerHTML=`所持GOLD：${goldCoins}<br>`;
  const counts={};inventory.forEach(i=>counts[i]=(counts[i]||0)+1);
  Object.keys(counts).forEach(k=>{
   const r=document.createElement("div");r.className="row";
-  r.textContent=k+" Ã "+counts[k];d.appendChild(r);
+  r.textContent=k+" × "+counts[k];d.appendChild(r);
  });
- if(!inventory.length)d.innerHTML+="ã¢ã¤ãã ãæã£ã¦ãã¾ãã";
+ if(!inventory.length)d.innerHTML+="アイテムを持っていません";
  const potion=document.createElement("button");
- potion.textContent="åå¾©è¬ãä½¿ç¨";
- potion.disabled=!countItem("åå¾©è¬")||character.hp>=character.maxHp;
+ potion.textContent="回復薬を使用";
+ potion.disabled=!countItem("回復薬")||character.hp>=character.maxHp;
  potion.onclick=()=>{
-  if(!takeItem("åå¾©è¬",1))return;
+  if(!takeItem("回復薬",1))return;
   character.hp=Math.min(character.maxHp,character.hp+60);
-  updateStatus();updateInventoryUI();say("HPã60åå¾©ï¼");
+  updateStatus();updateInventoryUI();say("HPを60回復！");
   saveGame();
  };
  d.appendChild(potion);
@@ -828,10 +829,10 @@ function updateStatus(){
  $("hpbar").style.width=character.hp/character.maxHp*100+"%";
  $("mpbar").style.width=character.mp/character.maxMp*100+"%";
  $("expbar").style.width=character.exp/character.nextExp*100+"%";
- $("statusDetails").innerHTML=`LEVELï¼${character.level}<br>EXPï¼${character.exp} / ${character.nextExp}<br>æªä½¿ç¨ãã¤ã³ãï¼${character.points}<br>ã¹ã­ã«ãã¤ã³ãï¼${character.skillPoints}<br>GOLDï¼${goldCoins}<br>æ»æåï¼${attackPower()}<br>é²å¾¡åï¼${defense()}<br>æå¤§HPï¼${character.maxHp}<br>æå¤§MPï¼${character.maxMp}`;
+ $("statusDetails").innerHTML=`LEVEL：${character.level}<br>EXP：${character.exp} / ${character.nextExp}<br>未使用ポイント：${character.points}<br>スキルポイント：${character.skillPoints}<br>GOLD：${goldCoins}<br>攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>最大MP：${character.maxMp}`;
  Object.keys(character.stats).forEach(k=>{
   const row=document.createElement("div");row.className="row";
-  row.innerHTML=`<span>${k}ï¼${character.stats[k]}</span>`;
+  row.innerHTML=`<span>${k}：${character.stats[k]}</span>`;
   const b=document.createElement("button");b.textContent="+";
   b.disabled=character.points<=0;
   b.onclick=()=>{
@@ -846,17 +847,17 @@ function updateStatus(){
 }
 
 function updateSkillUI(){
- const d=$("skillDetails");d.innerHTML=`ã¹ã­ã«ãã¤ã³ãï¼${character.skillPoints}`;
+ const d=$("skillDetails");d.innerHTML=`スキルポイント：${character.skillPoints}`;
  Object.keys(spells).forEach(k=>{
   const s=spells[k];
   const c=document.createElement("div");c.className="card";
-  c.innerHTML=`<strong>${s.name}</strong><p>ã¹ã­ã«ã¬ãã«ï¼${s.level}</p><p>å¨åï¼${spellDamage(k)} / æ¶è²»MPï¼${s.cost}</p>`;
-  const b=document.createElement("button");b.textContent="ã¹ã­ã«å¼·å";
+  c.innerHTML=`<strong>${s.name}</strong><p>スキルレベル：${s.level}</p><p>威力：${spellDamage(k)} / 消費MP：${s.cost}</p>`;
+  const b=document.createElement("button");b.textContent="スキル強化";
   b.disabled=character.skillPoints<=0;
   b.onclick=()=>{
    if(character.skillPoints<=0)return;
    character.skillPoints--;s.level++;
-   updateSkillUI();updateStatus();say(s.name+"ã®ã¬ãã«ãä¸ãã£ãï¼");
+   updateSkillUI();updateStatus();say(s.name+"のレベルが上がった！");
    saveGame();
   };
   c.appendChild(b);d.appendChild(c);
@@ -867,15 +868,15 @@ function updateSkillUI(){
 function updateMapUI(){
  const d=$("mapDetails");d.innerHTML="";
  const places=[
-  ["island","å§ã¾ãã®å³¶","åºå¤§ãªèåã¨åå¿èåãã®é­ç©"],
-  ["forest","æ·±ç·ã®å¤§æ£®æ","æ£®ç¼ãå¾å¾ããåºå¤§ãªæ£®"],
-  ["dungeon","å¤ä»£éºè·¡","å¼·å¤§ãªå®è­·èãå¾ã¡åããå±éºå°å¸¯"]
+  ["island","始まりの島","広大な草原と初心者向けの魔物"],
+  ["forest","深緑の大森林","森狼が徘徊する広大な森"],
+  ["dungeon","古代遺跡","強大な守護者が待ち受ける危険地帯"]
  ];
  places.forEach(([id,name,desc])=>{
   const c=document.createElement("div");c.className="card";
-  c.innerHTML=`<strong>${name}</strong><p>${desc}</p><p>æ¢ç´¢ã¨ãªã¢ï¼ç´ ${WORLD_RADIUS*2} Ã ${WORLD_RADIUS*2}</p>`;
+  c.innerHTML=`<strong>${name}</strong><p>${desc}</p><p>探索エリア：約 ${WORLD_RADIUS*2} × ${WORLD_RADIUS*2}</p>`;
   const b=document.createElement("button");
-  b.textContent=currentZone===id?"ç¾å¨å°":"ã¨ãªã¢ã¸ç§»å";
+  b.textContent=currentZone===id?"現在地":"エリアへ移動";
   b.disabled=currentZone===id;
   b.onclick=()=>{buildZone(id);closePanels()};
   c.appendChild(b);d.appendChild(c);
@@ -947,12 +948,12 @@ function saveGame(showMessage=false){
   const data=createSaveData();
   localStorage.setItem(SAVE_KEY,JSON.stringify(data));
   lastSaveTime=Date.now();
-  $("saveInfo").textContent="æçµã»ã¼ãï¼"+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
-  if(showMessage)say("ã»ã¼ããã¾ããï¼");
+  $("saveInfo").textContent="最終セーブ："+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
+  if(showMessage)say("セーブしました！");
   return true;
  }catch(e){
-  $("saveInfo").textContent="ã»ã¼ãã§ãã¾ããã§ãã";
-  if(showMessage)say("ã»ã¼ãã«å¤±æãã¾ãã");
+  $("saveInfo").textContent="セーブできませんでした";
+  if(showMessage)say("セーブに失敗しました");
   return false;
  }
 }
@@ -961,7 +962,7 @@ function loadGame(showMessage=false){
  try{
   const raw=localStorage.getItem(SAVE_KEY);
   if(!raw){
-   if(showMessage)say("ã»ã¼ããã¼ã¿ãããã¾ãã");
+   if(showMessage)say("セーブデータがありません");
    return false;
   }
   const data=JSON.parse(raw);
@@ -1019,12 +1020,12 @@ function loadGame(showMessage=false){
 
   saveLoaded=true;
   lastSaveTime=data.savedAt||Date.now();
-  $("saveInfo").textContent="æçµã»ã¼ãï¼"+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
-  if(showMessage)say("åéºãã¼ã¿ãã­ã¼ããã¾ããï¼");
+  $("saveInfo").textContent="最終セーブ："+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
+  if(showMessage)say("冒険データをロードしました！");
   return true;
  }catch(e){
   console.error("LOAD ERROR",e);
-  if(showMessage)say("ã­ã¼ãã§ãã¾ããã§ããããã¼ã¿ãç¢ºèªãã¦ãã ãã");
+  if(showMessage)say("ロードできませんでした。データを確認してください");
   return false;
  }
 }
@@ -1051,7 +1052,7 @@ document.querySelectorAll("[data-panel]").forEach(button=>{
    mapPanel:updateMapUI,
    skillPanel:updateSkillUI
   };
-  if(!updates[id]){say("ç»é¢ãéãã¾ããã§ãã");return}
+  if(!updates[id]){say("画面を開けませんでした");return}
   updates[id]();
   openPanel(id);
  });
@@ -1122,7 +1123,7 @@ function respawn(){
  character.hp=character.maxHp;character.mp=character.maxMp;
  player.position.set(0,GROUND_Y,5);
  jumpVelocity=0;
- updateStatus();say("å¾©æ´»ããï¼");
+ updateStatus();say("復活した！");
  saveGame();
 }
 
@@ -1212,7 +1213,7 @@ function animate(){
    const damage=Math.max(1,raw-defense());
    character.hp=Math.max(0,character.hp-damage);
    enemyCooldown=1.4;
-   updateStatus();say("æµã®æ»æï¼ "+damage+"ãã¡ã¼ã¸");
+   updateStatus();say("敵の攻撃！ "+damage+"ダメージ");
    if(character.hp<=0)die();
   }
   if(enemyType==="slime")enemyVisual.position.y=.08+Math.sin(clock.elapsedTime*3)*.08;
@@ -1229,56 +1230,56 @@ function animate(){
 }
 
 
-// DIVINITY expansion â original combat retained
+// DIVINITY expansion — original combat retained
 const regions=[
- ['island','å§ã¾ãã®å³¶',1,0x6d9b56,['ã¹ã©ã¤ã ','èåç¼','éç','æ£®ã®ç²¾é','èåã®å·¨äºº']],
- ['forest','æ·±ç·ã®å¤§æ£®æ',5,0x315f3e,['æ£®ç¼','æ¯ã¹ã©ã¤ã ','æ¨¹æ¨åµ','é»è±¹','æ£®ã®ç']],
- ['dungeon','å¤ä»£éºè·¡',15,0x555c71,['å¤ä»£å®è­·è','ç³ååµ','å½±ç¼','é­æ¶ã¹ã©ã¤ã ','éºè·¡ã®é­ç']],
- ['ice','æ°·çµã®å³¶',35,0xc4dce8,['æ°·ç²¾é','éªç¼','æ°·é¨å£«','æ°·æ¶ç£','æ°·ã®ç']],
- ['volcano','ç¼ç±ã®å³¶',60,0x6b3932,['æº¶å²©ç²¾é','çç¼','ç«çåµ','é»æç£','çå¸']],
- ['heaven','ç¥ç',85,0xb3a8d6,['åç²¾é','å¤©ç¼','ç¥åµ','æã®ç£','åµé ç¥']]
+ ['island','始まりの島',1,0x6d9b56,['スライム','草原狼','野盗','森の精霊','草原の巨人']],
+ ['forest','深緑の大森林',5,0x315f3e,['森狼','毒スライム','樹木兵','黒豹','森の王']],
+ ['dungeon','古代遺跡',15,0x555c71,['古代守護者','石像兵','影狼','魔晶スライム','遺跡の魔王']],
+ ['ice','氷結の島',35,0xc4dce8,['氷精霊','雪狼','氷騎士','氷晶獣','氷の王']],
+ ['volcano','灼熱の島',60,0x6b3932,['溶岩精霊','炎狼','火炎兵','黒曜獣','炎帝']],
+ ['heaven','神界',85,0xb3a8d6,['光精霊','天狼','神兵','星の獣','創造神']]
 ];
 const pools={};
 regions.forEach(([id,name,lv,color,names],i)=>{
  zones[id]={name,radius:WORLD_RADIUS,color}; pools[id]=[];
  names.forEach((name,j)=>{
  const key=j===0&&i<3?['slime','wolf','guardian'][i]:id+'_'+j;
- if(!enemyTypes[key])enemyTypes[key]={name,level:lv+j,hp:Math.round((55+lv*9)*(1+j*.45)),exp:Math.round((45+lv*12)*(1+j*.5)),damage:Math.round(7+lv*.7+j*3),color:[0x65c9b2,0x8294b0,0x9c80c5,0xd88c51,0xe0b65e][j],shape:['slime','wolf','guardian','wolf','guardian'][j],size:j===4?1.4:1+j*.06,drop:j>=2?'é­åçµæ¶':'é­ç©ã®ç',boss:j===4};
+ if(!enemyTypes[key])enemyTypes[key]={name,level:lv+j,hp:Math.round((55+lv*9)*(1+j*.45)),exp:Math.round((45+lv*12)*(1+j*.5)),damage:Math.round(7+lv*.7+j*3),color:[0x65c9b2,0x8294b0,0x9c80c5,0xd88c51,0xe0b65e][j],shape:['slime','wolf','guardian','wolf','guardian'][j],size:j===4?1.4:1+j*.06,drop:j>=2?'魔力結晶':'魔物の牙',boss:j===4};
  pools[id].push(key);
  });
 });
 function nextMonster(){const pool=pools[currentZone];return pool[Math.floor(Math.random()*pool.length)];}
 const oldScenery=buildScenery;
 buildScenery=function(type){oldScenery(['ice','volcano','heaven'].includes(type)?'dungeon':type); if(['ice','volcano','heaven'].includes(type)){const c=zones[type].color; decor.traverse(o=>{if(o.isMesh&&o.material.color)o.material.color.lerp(new THREE.Color(c),.55);});} scene.background.setHex(type==='volcano'?0xc77c65:type==='heaven'?0xc4b6ec:0x91c7e5);scene.fog.color.copy(scene.background);};
-const jobs={warrior:['æ¦å£«',1.3,1,1.2],mage:['é­æ³ä½¿ã',.85,1.5,1],rogue:['çè³',1.2,1,.9],ninja:['å¿è',1.25,1.1,.9],archer:['å¼ä½¿ã',1.15,1.1,1],priest:['èè·è',.9,1.3,1.1]};
+const jobs={warrior:['戦士',1.3,1,1.2],mage:['魔法使い',.85,1.5,1],rogue:['盗賊',1.2,1,.9],ninja:['忍者',1.25,1.1,.9],archer:['弓使い',1.15,1.1,1],priest:['聖職者',.9,1.3,1.1]};
 let profile={job:'warrior',hair:'#292333',skin:'#e9bd9a',eyes:'#283d60',face:'0',style:'0',created:false,costume:'0'},storyKills={};
 const baseAttack=attackPower,baseMagic=magicPower,baseDefense=defense;
 attackPower=()=>Math.round(baseAttack()*jobs[profile.job][1]);magicPower=()=>Math.round(baseMagic()*jobs[profile.job][2]);defense=()=>Math.round(baseDefense()*jobs[profile.job][3]);
 function applyLook(){hairMat.color.set(profile.hair);skin.color.set(profile.skin);eyeMat.color.set(profile.eyes);head.scale.x=profile.face==='1'?1.02:.9;fringe.scale.y=profile.style==='1'?.8:.45;cape.material.color.setHex([0x832f4b,0x254d92,0xe5e0d1,0x252036][Number(profile.costume)]||0x832f4b);}
 const originalKill=questKill;questKill=function(type){originalKill(type);storyKills[currentZone]=(storyKills[currentZone]||0)+1;};
-updateMapUI=function(){const d=$('mapDetails');d.innerHTML='';regions.forEach(([id,name,lv])=>{const c=document.createElement('div');c.className='card';c.textContent=name+' / æ¨å¥¨ Lv.'+lv+' / æµ5ç¨®é¡';const b=document.createElement('button');b.textContent=currentZone===id?'ç¾å¨å°':'ç§»å';b.disabled=currentZone===id||character.level<lv;b.onclick=()=>{buildZone(id);closePanels()};c.appendChild(b);d.appendChild(c);});};
-function extraPanel(id,title,html){const p=document.createElement('div');p.id=id;p.className='panel';p.innerHTML='<h2>'+title+'</h2>'+html+'<button class="close">éãã</button>';p.querySelector('.close').onclick=closePanels;document.body.appendChild(p);return p;}
+updateMapUI=function(){const d=$('mapDetails');d.innerHTML='';regions.forEach(([id,name,lv])=>{const c=document.createElement('div');c.className='card';c.textContent=name+' / 推奨 Lv.'+lv+' / 敵5種類';const b=document.createElement('button');b.textContent=currentZone===id?'現在地':'移動';b.disabled=currentZone===id||character.level<lv;b.onclick=()=>{buildZone(id);closePanels()};c.appendChild(b);d.appendChild(c);});};
+function extraPanel(id,title,html){const p=document.createElement('div');p.id=id;p.className='panel';p.innerHTML='<h2>'+title+'</h2>'+html+'<button class="close">閉じる</button>';p.querySelector('.close').onclick=closePanels;document.body.appendChild(p);return p;}
 function extraMenu(label,fn){const b=document.createElement('button');b.textContent=label;b.onclick=fn;document.querySelector('.menuGrid').appendChild(b);}
-extraPanel('creation','CHARACTER CREATION','<p>è·æ¥­</p><select id="jobSelect">'+Object.entries(jobs).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><p>é«ªè² <input type="color" id="hairPick"> èè² <input type="color" id="skinPick"> ç³ <input type="color" id="eyePick"></p><p>é¡ <select id="facePick"><option value="0">ã·ã£ã¼ã</option><option value="1">ä¸¸é¡</option></select> é«ªå <select id="stylePick"><option value="0">ã·ã§ã¼ã</option><option value="1">é·ãã®åé«ª</option></select></p><button id="createConfirm">ç¢ºå®</button>');
+extraPanel('creation','CHARACTER CREATION','<p>職業</p><select id="jobSelect">'+Object.entries(jobs).map(([k,v])=>'<option value="'+k+'">'+v[0]+'</option>').join('')+'</select><p>髪色 <input type="color" id="hairPick"> 肌色 <input type="color" id="skinPick"> 瞳 <input type="color" id="eyePick"></p><p>顔 <select id="facePick"><option value="0">シャープ</option><option value="1">丸顔</option></select> 髪型 <select id="stylePick"><option value="0">ショート</option><option value="1">長めの前髪</option></select></p><button id="createConfirm">確定</button>');
 function showCreation(){ $('jobSelect').value=profile.job;$('hairPick').value=profile.hair;$('skinPick').value=profile.skin;$('eyePick').value=profile.eyes;$('facePick').value=profile.face;$('stylePick').value=profile.style;openPanel('creation');}
-$('createConfirm').onclick=()=>{Object.assign(profile,{job:$('jobSelect').value,hair:$('hairPick').value,skin:$('skinPick').value,eyes:$('eyePick').value,face:$('facePick').value,style:$('stylePick').value,created:true});applyLook();updateStatus();saveGame();closePanels();};extraMenu('ã­ã£ã©ã¡ã¤ã¯',showCreation);
+$('createConfirm').onclick=()=>{Object.assign(profile,{job:$('jobSelect').value,hair:$('hairPick').value,skin:$('skinPick').value,eyes:$('eyePick').value,face:$('facePick').value,style:$('stylePick').value,created:true});applyLook();updateStatus();saveGame();closePanels();};extraMenu('キャラメイク',showCreation);
 extraPanel('story','MAIN STORY','<div id="storyText"></div>');
-const chapters=['è³¢èã¨ãªã¢ã¹ããç¥ãã®ç°å¤ãèããã','æ£®ã®ç²¾éãéã«ä¾µããã¦ããã','å¤ä»£éºè·¡ã«ç¥çã¸ã®ææãããç ãã','æ°·ã®å°å°ãè§£ãæ¾ã¦ã','çå¸ã®è©¦ç·´ãä¹ãè¶ããã','åµé ç¥ã®æ¯éã«æãã'];
-extraMenu('ã¹ãã¼ãªã¼',()=>{ $('storyText').innerHTML=regions.map(([id,name],i)=>'<div class="card"><strong>ç¬¬'+(i+1)+'ç«  '+name+'</strong><p>'+chapters[i]+'</p>è¨ä¼ '+Math.min(10,storyKills[id]||0)+'/10</div>').join('');openPanel('story');});
-extraPanel('cosmetics','AVATAR SHOP','<p>è©¦çãã¢ã»æ±ºæ¸ãªãã»è½åå¤åãªã</p><div id="costumes"></div>');
-['ç´è®','è¼é¨å£«','ç½é','æ¼é»'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n+' è©¦ç';b.onclick=()=>{profile.costume=String(i);applyLook();saveGame();say(n+'ãè£ç');};$('costumes').appendChild(b);});extraMenu('ã¢ãã¿ã¼ã·ã§ãã',()=>openPanel('cosmetics'));
+const chapters=['賢者エリアスから神々の異変を聞いた。','森の精霊が闇に侵されている。','古代遺跡に神界への手掛かりが眠る。','氷の封印を解き放て。','炎帝の試練を乗り越えよ。','創造神の支配に抗え。'];
+extraMenu('ストーリー',()=>{ $('storyText').innerHTML=regions.map(([id,name],i)=>'<div class="card"><strong>第'+(i+1)+'章 '+name+'</strong><p>'+chapters[i]+'</p>討伐 '+Math.min(10,storyKills[id]||0)+'/10</div>').join('');openPanel('story');});
+extraPanel('cosmetics','AVATAR SHOP','<p>試着デモ・決済なし・能力変化なし</p><div id="costumes"></div>');
+['紅蓮','蒼騎士','白銀','漆黒'].forEach((n,i)=>{const b=document.createElement('button');b.textContent=n+' 試着';b.onclick=()=>{profile.costume=String(i);applyLook();saveGame();say(n+'を装着');};$('costumes').appendChild(b);});extraMenu('アバターショップ',()=>openPanel('cosmetics'));
 const baseData=createSaveData,baseLoad=loadGame;
 createSaveData=function(){return {...baseData(),profile:{...profile},storyKills:{...storyKills}};};
 loadGame=function(show=false){const ok=baseLoad(show);if(ok){const d=JSON.parse(localStorage.getItem(SAVE_KEY));profile={...profile,...d.profile};if(!jobs[profile.job])profile.job='warrior';storyKills=d.storyKills||{};applyLook();updateStatus();}return ok;};
-extraPanel('account','ACCOUNT','<p id="accountInfo">ã²ã¹ããã¬ã¤</p><input id="accountEmail" type="email" placeholder="ã¡ã¼ã«ã¢ãã¬ã¹"><input id="accountPassword" type="password" placeholder="ãã¹ã¯ã¼ãï¼6æå­ä»¥ä¸ï¼"><p><button id="signUp">ç»é²</button> <button id="signIn">ã­ã°ã¤ã³</button> <button id="signOut">ã­ã°ã¢ã¦ã</button></p><button id="cloudSave">ã¯ã©ã¦ãä¿å­</button>');extraMenu('ã¢ã«ã¦ã³ã',()=>openPanel('account'));
+extraPanel('account','ACCOUNT','<p id="accountInfo">ゲストプレイ</p><input id="accountEmail" type="email" placeholder="メールアドレス"><input id="accountPassword" type="password" placeholder="パスワード（6文字以上）"><p><button id="signUp">登録</button> <button id="signIn">ログイン</button> <button id="signOut">ログアウト</button></p><button id="cloudSave">クラウド保存</button>');extraMenu('アカウント',()=>openPanel('account'));
 let cloud=null,session=null,cloudReady=false,cloudBusy=false;
 const baseSave=saveGame;
-async function uploadCloud(){if(!session||!cloudReady||cloudBusy)return;cloudBusy=true;try{const {error}=await cloud.from('player_saves').upsert({user_id:session.user.id,save_data:createSaveData(),updated_at:new Date().toISOString()});if(error)throw error;$('accountInfo').textContent='ã¯ã©ã¦ãä¿å­æ¸ã¿';}catch(e){$('accountInfo').textContent='ã¯ã©ã¦ãä¿å­å¤±æ: '+e.message;}finally{cloudBusy=false;}}
+async function uploadCloud(){if(!session||!cloudReady||cloudBusy)return;cloudBusy=true;try{const {error}=await cloud.from('player_saves').upsert({user_id:session.user.id,save_data:createSaveData(),updated_at:new Date().toISOString()});if(error)throw error;$('accountInfo').textContent='クラウド保存済み';}catch(e){$('accountInfo').textContent='クラウド保存失敗: '+e.message;}finally{cloudBusy=false;}}
 saveGame=function(show=false){const ok=baseSave(show);if(ok)void uploadCloud();return ok;};
-async function connectSession(next){cloudReady=false;session=next;if(!next){$('accountInfo').textContent='ã²ã¹ããã¬ã¤';return;}const {data,error}=await cloud.from('player_saves').select('save_data').eq('user_id',next.user.id).maybeSingle();if(error){$('accountInfo').textContent=error.message;return;}if(data?.save_data){localStorage.setItem(SAVE_KEY,JSON.stringify(data.save_data));loadGame(false);}cloudReady=true;$('accountInfo').textContent='ã­ã°ã¤ã³æ¸ã¿';await uploadCloud();}
-async function initCloud(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');cloud=createClient('https://varogoifchdvnowbppwb.supabase.co','sb_publishable_5PLxijG4FgEwpuwBEIipHg_Abklz-om');const {data}=await cloud.auth.getSession();await connectSession(data.session);}catch(e){$('accountInfo').textContent='æ¥ç¶å¤±æ: '+e.message;}}
-async function authAction(signup){if(!cloud)return say('æ¥ç¶æºåä¸­');try{const credentials={email:$('accountEmail').value,password:$('accountPassword').value};const {data,error}=await (signup?cloud.auth.signUp(credentials):cloud.auth.signInWithPassword(credentials));if(error)throw error;if(data.session)await connectSession(data.session);else $('accountInfo').textContent='ç¢ºèªã¡ã¼ã«ãç¢ºèªãã¦ãã ãã';}catch(e){$('accountInfo').textContent=e.message;}}
-$('signUp').onclick=()=>authAction(true);$('signIn').onclick=()=>authAction(false);$('signOut').onclick=async()=>{if(cloud){await uploadCloud();await cloud.auth.signOut();cloudReady=false;session=null;$('accountInfo').textContent='ã­ã°ã¢ã¦ãæ¸ã¿';}};$('cloudSave').onclick=()=>uploadCloud();
+async function connectSession(next){cloudReady=false;session=next;if(!next){$('accountInfo').textContent='ゲストプレイ';return;}const {data,error}=await cloud.from('player_saves').select('save_data').eq('user_id',next.user.id).maybeSingle();if(error){$('accountInfo').textContent=error.message;return;}if(data?.save_data){localStorage.setItem(SAVE_KEY,JSON.stringify(data.save_data));loadGame(false);}cloudReady=true;$('accountInfo').textContent='ログイン済み';await uploadCloud();}
+async function initCloud(){try{const {createClient}=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');cloud=createClient('https://varogoifchdvnowbppwb.supabase.co','sb_publishable_5PLxijG4FgEwpuwBEIipHg_Abklz-om');const {data}=await cloud.auth.getSession();await connectSession(data.session);}catch(e){$('accountInfo').textContent='接続失敗: '+e.message;}}
+async function authAction(signup){if(!cloud)return say('接続準備中');try{const credentials={email:$('accountEmail').value,password:$('accountPassword').value};const {data,error}=await (signup?cloud.auth.signUp(credentials):cloud.auth.signInWithPassword(credentials));if(error)throw error;if(data.session)await connectSession(data.session);else $('accountInfo').textContent='確認メールを確認してください';}catch(e){$('accountInfo').textContent=e.message;}}
+$('signUp').onclick=()=>authAction(true);$('signIn').onclick=()=>authAction(false);$('signOut').onclick=async()=>{if(cloud){await uploadCloud();await cloud.auth.signOut();cloudReady=false;session=null;$('accountInfo').textContent='ログアウト済み';}};$('cloudSave').onclick=()=>uploadCloud();
 
 // START
 buildScenery("island");
@@ -1290,12 +1291,12 @@ spawnEnemy("slime");
 updateEnemyUI();
 updateWorldUI();
 
-// æ¢å­ãã¼ã¿ãããã°èªåã­ã¼ã
+// 既存データがあれば自動ロード
 if(localStorage.getItem(SAVE_KEY)){
  loadGame(false);
- $("saveInfo").textContent="æ¢å­ã®åéºãã¼ã¿ãã­ã¼ããã¾ãã";
+ $("saveInfo").textContent="既存の冒険データをロードしました";
 }else{
- $("saveInfo").textContent="æ°ããåéºï¼èªåã»ã¼ãæå¹";
+ $("saveInfo").textContent="新しい冒険：自動セーブ有効";
  saveGame(false);
 }
 
