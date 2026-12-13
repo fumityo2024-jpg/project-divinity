@@ -1153,7 +1153,8 @@ function animate(){
  }
 
  if(dead){
-  deathTimer-=dt;
+  deathTimer=Math.max(0,(deathDeadline73-Date.now())/1000);
+  updateDeath73();
   if(deathTimer<=0)respawn();
   updateCamera();renderer.render(scene,camera);return;
  }
@@ -1785,6 +1786,22 @@ async function refreshPartyName72(){if(partyNameBusy72||!session||!cloudReady)re
 function joinParty72(m){if(!cloudReady||dead||!m.online||!zones[m.zone])return;const r=regions.find(x=>x[0]===m.zone);if(!r||character.level<r[2])return say('移動先のレベル条件を満たしていません');if(nest11)exitNest18();if(currentZone!==m.zone)buildZone(m.zone);if(m.cave)enterNest18();if(!m.cave&&Math.hypot(m.x,m.z)<=WORLD_RADIUS)player.position.set(m.x,GROUND_Y,m.z+1);closePanels();saveGame();say('仲間のエリアに合流しました');void syncParty48();}
 const tick72=tickV5;tickV5=function(dt){tick72(dt);if(!cloudReady||!session||partySelfUid72!==session.user.id){for(const n of partyActors72.keys())removeParty72(n);partySelf72='';}partyNameCheck72+=dt;if(partyNameCheck72>=3){partyNameCheck72=0;void refreshPartyName72();}for(const [n,a] of partyActors72){if(performance.now()-a.last>8000){removeParty72(n);continue;}a.root.visible=a.zone===currentZone&&a.cave===!!nest11;const dx=a.target.x-a.root.position.x,dz=a.target.z-a.root.position.z;const moving=Math.hypot(dx,dz)>.12;if(moving)a.root.rotation.y=Math.atan2(dx,dz);a.root.position.lerp(a.target,Math.min(1,dt*3));a.limbs.forEach((l,i)=>l.rotation.x=moving?Math.sin(performance.now()/140+i*Math.PI)*.55:0);}};
 $('logo').textContent='PROJECT: DIVINITY · V72';
+
+// V73: death, return penalty, self revival
+let deathDeadline73=0;
+const deathBox73=$('death');
+deathBox73.innerHTML='<strong style="color:#ef5353;font-size:32px">戦闘不能</strong><p id="deathCount73" style="margin:8px"></p><p style="font-size:13px;margin:8px">街へ帰還すると所持金・現在の経験値が10%減少</p><button id="revive73">復活の羽根</button><button id="return73" style="margin-top:8px">最初の街へ帰還</button>';
+function updateDeath73(){ $('deathCount73').textContent='帰還まで '+Math.ceil(Math.max(0,deathDeadline73-Date.now())/1000)+'秒';$('revive73').textContent='その場で復活（羽根 '+countItem('復活の羽根')+'個）';$('revive73').disabled=!countItem('復活の羽根'); }
+die=function(){if(dead)return;dead=true;character.hp=0;deathDeadline73=Date.now()+30000;deathTimer=30;stopJoy();closePanels();dismount42();player.rotation.z=Math.PI/2;deathBox73.style.display='flex';updateDeath73();updateStatus();saveGame();};
+function finishDeath73(local){if(!dead)return;if(local&&!takeItem('復活の羽根',1))return;dead=false;deathDeadline73=0;deathTimer=0;deathBox73.style.display='none';player.rotation.z=0;character.hp=local?Math.ceil(character.maxHp/2):character.maxHp;character.mp=local?Math.ceil(character.maxMp/2):character.maxMp;jumpVelocity=0;attackTimer=0;dodgeUntil=performance.now()+5000;if(!local){goldCoins=Math.floor(goldCoins*.9);character.exp=Math.floor(character.exp*.9);buildZone('island');}updateStatus();updateInventoryUI();saveGame();say(local?'その場で復活！':'街へ帰還：所持金・経験値10%減少');}
+respawn=function(){finishDeath73(false);};
+$('return73').onclick=()=>finishDeath73(false);$('revive73').onclick=()=>{if(Date.now()<deathDeadline73)finishDeath73(true);else respawn();};
+extraPanel('reviveShop73','復活アイテム','<p>復活の羽根：500G / 戦闘不能時にその場で復活</p><p id="reviveStock73"></p><button id="buyRevive73">500Gで購入</button>');
+function showRevive73(){ $('reviveStock73').textContent='所持金 '+goldCoins+'G / 羽根 '+countItem('復活の羽根')+'個';$('buyRevive73').disabled=goldCoins<500||dead||!cloudReady; }
+extraMenu('復活アイテム',()=>{showRevive73();openPanel('reviveShop73');});
+$('buyRevive73').onclick=()=>{if(dead||!cloudReady||goldCoins<500)return;goldCoins-=500;inventory.push('復活の羽根');updateInventoryUI();updateStatus();saveGame();showRevive73();};
+const save73=createSaveData;createSaveData=function(){return {...save73(),deathDeadline73:dead?deathDeadline73:0};};
+const load73=loadGame;loadGame=function(show=false){dead=false;deathDeadline73=0;deathBox73.style.display='none';player.rotation.z=0;const ok=load73(show);if(ok&&character.hp<=0){const d=JSON.parse(localStorage.getItem(SAVE_KEY));dead=true;deathDeadline73=Number(d.deathDeadline73)||Date.now();deathTimer=Math.max(0,(deathDeadline73-Date.now())/1000);player.rotation.z=Math.PI/2;deathBox73.style.display='flex';updateDeath73();}return ok;};
 
 // START
 buildScenery("island");
