@@ -17,11 +17,13 @@ button:disabled{opacity:.4}
 #status{position:absolute;top:32px;left:12px;font-size:10px;text-shadow:0 2px 4px black}
 .bar{height:6px;width:125px;background:#333;border-radius:8px;margin:3px 0 4px;overflow:hidden}
 .bar div{height:100%;width:100%}
-#hpbar{background:#e94e61}#mpbar{background:#4b9dff}#expbar{background:#e8c25c}
+#hpbar{background:#e94e61}
+#mpbar{background:#4b9dff}
+#expbar{background:#e8c25c}
 #area{position:absolute;top:9px;right:12px;padding:8px 12px;background:#14263cdd;border:1px solid #b99a61;border-radius:9px;font-size:11px}
 #enemyUI{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:180px;text-align:center;font-size:11px;text-shadow:0 2px 5px black}
 #enemyBar{height:9px;background:#333;border-radius:8px;overflow:hidden;margin-top:5px}
-#enemyFill{height:100%;background:#df4545;width:100%}
+#enemyFill{height:100%;background:#df4545;width:100%;transition:width .15s}
 #message{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#101c2ddd;border:1px solid #b99a61;border-radius:8px;padding:8px 12px;font-size:11px;white-space:nowrap;max-width:90vw;overflow:hidden}
 #menuPlus{position:absolute;top:75px;left:12px;width:45px;height:45px;border-radius:50%;font-size:27px;padding:0;background:#8a6634;border:1px solid #f2d18b;pointer-events:auto;box-shadow:0 3px 12px #0008}
 #joystick{position:absolute;bottom:15px;left:15px;width:100px;height:100px;border:2px solid #ffffff77;border-radius:50%;background:#ffffff22;pointer-events:auto;touch-action:none}
@@ -39,7 +41,7 @@ button:disabled{opacity:.4}
 .card strong{color:#f3d28b}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 3px;border-bottom:1px solid #ffffff22}
 .row button{font-size:10px}
-#preview{height:150px;background:radial-gradient(#3d5c82,#111d32);border-radius:9px;margin-bottom:10px}
+#preview{height:150px;background:radial-gradient(#3d5c82,#111d32);border-radius:9px;margin-bottom:10px;overflow:hidden}
 #preview canvas{width:100%;height:100%}
 #death{display:none;position:fixed;inset:0;background:#000d;z-index:100;align-items:center;justify-content:center;flex-direction:column;font-size:24px}
 .menuGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -99,25 +101,37 @@ button:disabled{opacity:.4}
  </div>
  <button class="close" data-close="menuPanel">閉じる</button>
 </div>
+
 <div class="panel" id="statusPanel">
- <h2>CHARACTER STATUS</h2><div id="statusDetails"></div><button class="close" data-close="statusPanel">CLOSE</button>
+ <h2>CHARACTER STATUS</h2>
+ <div id="statusDetails"></div>
+ <button class="close" data-close="statusPanel">CLOSE</button>
 </div>
 <div class="panel" id="questPanel">
- <h2>QUEST & ADVENTURE</h2><div id="questDetails"></div><button class="close" data-close="questPanel">CLOSE</button>
+ <h2>QUEST & ADVENTURE</h2>
+ <div id="questDetails"></div>
+ <button class="close" data-close="questPanel">CLOSE</button>
 </div>
 <div class="panel" id="inventoryPanel">
- <h2>INVENTORY</h2><div id="inventoryDetails"></div><button class="close" data-close="inventoryPanel">CLOSE</button>
+ <h2>INVENTORY</h2>
+ <div id="inventoryDetails"></div>
+ <button class="close" data-close="inventoryPanel">CLOSE</button>
 </div>
 <div class="panel" id="equipPanel">
  <h2>EQUIPMENT & BLACKSMITH</h2>
  <div id="preview"><canvas id="previewCanvas"></canvas></div>
- <div id="equipDetails"></div><button class="close" data-close="equipPanel">CLOSE</button>
+ <div id="equipDetails"></div>
+ <button class="close" data-close="equipPanel">CLOSE</button>
 </div>
 <div class="panel" id="mapPanel">
- <h2>WORLD MAP</h2><div id="mapDetails"></div><button class="close" data-close="mapPanel">CLOSE</button>
+ <h2>WORLD MAP</h2>
+ <div id="mapDetails"></div>
+ <button class="close" data-close="mapPanel">CLOSE</button>
 </div>
 <div class="panel" id="skillPanel">
- <h2>SKILL DEVELOPMENT</h2><div id="skillDetails"></div><button class="close" data-close="skillPanel">CLOSE</button>
+ <h2>SKILL DEVELOPMENT</h2>
+ <div id="skillDetails"></div>
+ <button class="close" data-close="skillPanel">CLOSE</button>
 </div>
 <div id="death">
  <strong style="color:#ef5353;font-size:42px">YOU DIED</strong>
@@ -150,12 +164,9 @@ function openPanel(id){
  if(panel)panel.style.display="block";
 }
 
-document.querySelectorAll("[data-close]").forEach(b=>{
- b.addEventListener("click",()=>{
-  const p=$(b.dataset.close);
-  if(p)p.style.display="none";
- });
-});
+function closePanels(){
+ document.querySelectorAll(".panel").forEach(p=>p.style.display="none");
+}
 
 // THREE CORE
 const scene=new THREE.Scene();
@@ -184,6 +195,7 @@ scene.add(sun);
 
 const mat=(c,m=0,r=.6)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r});
 const basic=c=>new THREE.MeshBasicMaterial({color:c});
+
 function mesh(parent,g,m,x=0,y=0,z=0){
  const o=new THREE.Mesh(g,m);
  o.position.set(x,y,z);
@@ -368,6 +380,7 @@ const spells={
  ice:{name:"アイス",base:20,cost:20,level:1},
  heal:{name:"ヒール",base:30,cost:22,level:1}
 };
+
 function countItem(n){return inventory.filter(x=>x===n).length}
 function takeItem(n,c){
  if(countItem(n)<c)return false;
@@ -487,7 +500,7 @@ function updateQuestUI(){
   b.onclick=()=>{
    if(!accepted){questAccepted[q.id]=true;say("クエストを受注した！")}
    else if(done){questClaimed[q.id]=true;goldCoins+=q.coins;gainEXP(q.reward);say("クエスト達成！報酬を獲得！")}
-   updateQuestUI();
+   updateQuestUI();updateStatus();
   };
   card.appendChild(b);d.appendChild(card);
  });
@@ -549,6 +562,7 @@ function buildZone(type){
  buildScenery(type);
  player.position.set(0,GROUND_Y,5);
  player.rotation.set(0,0,0);
+ jumpVelocity=0;
  spawnNPCs();
  spawnEnemy(type==="dungeon"?"guardian":type==="forest"?"wolf":"slime");
  updateWorldUI();
@@ -588,7 +602,7 @@ function defeatEnemy(){
   goldCoins+=10;
   say(d.name+"を討伐！ EXP +"+d.exp+" / "+d.drop+"獲得");
  }
- updateInventoryUI();updateQuestUI();
+ updateInventoryUI();updateQuestUI();updateStatus();
  setTimeout(()=>{
   if(currentZone==="island")spawnEnemy("slime");
   else if(currentZone==="forest")spawnEnemy("wolf");
@@ -663,15 +677,15 @@ function updateEffects(dt){
   const target=enemy.position.clone().add(new THREE.Vector3(0,1,0));
   const dir=target.clone().sub(p.m.position).normalize();
   p.m.position.addScaledVector(dir,20*dt);
-  if(p.m.position.distanceTo(target)<.8){
+  if(p.m.position.distanceTo(target)<.8&&enemy.visible){
    damageEnemy(p.d,0xff7838);damageNumber(p.d);
    scene.remove(p.m);projectiles.splice(i,1);continue;
   }
-  if(p.life<=0){scene.remove(p.m);projectiles.splice(i,1)}
+  if(p.life<=0||!enemy.visible){scene.remove(p.m);projectiles.splice(i,1)}
  }
 }
 
-// EQUIPMENT
+// EQUIPMENT / BLACKSMITH
 function craft(r){
  if(countItem(r.mat)<r.count){say("素材が足りません");return}
  takeItem(r.mat,r.count);
@@ -682,8 +696,20 @@ function craft(r){
   character.maxHp+=r.bonus-old;
   character.hp=Math.min(character.maxHp,character.hp+r.bonus-old);
  }
- updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();
+ updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();updateInventoryUI();
  say(r.name+"を装備した！");
+}
+function enhance(slot){
+ if(!equipment[slot]){say("強化する装備がありません");return}
+ if(levels[slot]>=10){say("この装備は最大強化です");return}
+ if(!takeItem("強化石",1)){say("強化石が足りません");return}
+ levels[slot]++;
+ if(slot==="accessory"){
+  character.maxHp+=5;
+  character.hp=Math.min(character.maxHp,character.hp+5);
+ }
+ updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();updateInventoryUI();
+ say(slotNames[slot]+"を強化した！ +" +levels[slot]);
 }
 function updateEquipUI(){
  const d=$("equipDetails");d.innerHTML="";
@@ -691,9 +717,18 @@ function updateEquipUI(){
   const r=document.createElement("div");r.className="row";
   r.innerHTML=`<span>${slotNames[k]}</span><span>${equipment[k]?equipment[k].name+" +"+levels[k]:"未装備"}</span>`;
   d.appendChild(r);
+  if(equipment[k]){
+   const b=document.createElement("button");
+   b.textContent="強化石で強化";
+   b.disabled=countItem("強化石")<1||levels[k]>=10;
+   b.onclick=()=>enhance(k);
+   const wrap=document.createElement("div");wrap.className="row";
+   wrap.innerHTML=`<span>強化段階：${levels[k]}/10</span>`;
+   wrap.appendChild(b);d.appendChild(wrap);
+  }
  });
  const summary=document.createElement("div");summary.className="card";
- summary.innerHTML=`攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>魔法補正：${magicPower()}<br>所持GOLD：${goldCoins}`;
+ summary.innerHTML=`攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>魔法補正：${magicPower()}<br>所持GOLD：${goldCoins}<br>強化石：${countItem("強化石")}`;
  d.appendChild(summary);
  recipes.forEach(r=>{
   const c=document.createElement("div");c.className="card";
@@ -716,7 +751,7 @@ function updateInventoryUI(){
  if(!inventory.length)d.innerHTML+="アイテムを持っていません";
  const potion=document.createElement("button");
  potion.textContent="回復薬を使用";
- potion.disabled=!countItem("回復薬");
+ potion.disabled=!countItem("回復薬")||character.hp>=character.maxHp;
  potion.onclick=()=>{
   if(!takeItem("回復薬",1))return;
   character.hp=Math.min(character.maxHp,character.hp+60);
@@ -756,7 +791,7 @@ function updateSkillUI(){
   b.onclick=()=>{
    if(character.skillPoints<=0)return;
    character.skillPoints--;s.level++;
-   updateSkillUI();say(s.name+"のレベルが上がった！");
+   updateSkillUI();updateStatus();say(s.name+"のレベルが上がった！");
   };
   c.appendChild(b);d.appendChild(c);
  });
@@ -776,7 +811,7 @@ function updateMapUI(){
   const b=document.createElement("button");
   b.textContent=currentZone===id?"現在地":"エリアへ移動";
   b.disabled=currentZone===id;
-  b.onclick=()=>{buildZone(id);$("mapPanel").style.display="none"};
+  b.onclick=()=>{buildZone(id);closePanels()};
   c.appendChild(b);d.appendChild(c);
  });
 }
@@ -803,25 +838,31 @@ function renderPreview(){
  previewRenderer.render(previewScene,previewCamera);
 }
 
-// MENU: すべて同じmodule内で処理
+// MENU
 $("menuPlus").addEventListener("click",()=>{
- openPanel("menuPanel");
+ if($("menuPanel").style.display==="block")closePanels();
+ else openPanel("menuPanel");
 });
+
 document.querySelectorAll("[data-panel]").forEach(button=>{
  button.addEventListener("click",()=>{
   const id=button.dataset.panel;
-  $("menuPanel").style.display="none";
-  switch(id){
-   case "statusPanel":updateStatus();break;
-   case "questPanel":updateQuestUI();break;
-   case "inventoryPanel":updateInventoryUI();break;
-   case "equipPanel":updateEquipUI();renderPreview();break;
-   case "mapPanel":updateMapUI();break;
-   case "skillPanel":updateSkillUI();break;
-   default:say("画面を開けませんでした");return;
-  }
+  const updates={
+   statusPanel:updateStatus,
+   questPanel:updateQuestUI,
+   inventoryPanel:updateInventoryUI,
+   equipPanel:()=>{updateEquipUI();renderPreview()},
+   mapPanel:updateMapUI,
+   skillPanel:updateSkillUI
+  };
+  if(!updates[id]){say("画面を開けませんでした");return}
+  updates[id]();
   openPanel(id);
  });
+});
+
+document.querySelectorAll("[data-close]").forEach(button=>{
+ button.addEventListener("click",()=>closePanels());
 });
 
 // CONTROLS
@@ -831,7 +872,7 @@ $("attack").onpointerdown=e=>{e.preventDefault();attack()};
 });
 $("jump").onpointerdown=e=>{
  e.preventDefault();
- if(player.position.y<=GROUND_Y+.03&&jumpVelocity===0)jumpVelocity=7;
+ if(!dead&&player.position.y<=GROUND_Y+.03&&jumpVelocity===0)jumpVelocity=7;
 };
 $("interact").onclick=()=>{const n=nearestNPC();if(n)interactNPC(n)};
 
@@ -883,6 +924,7 @@ function respawn(){
  dead=false;$("death").style.display="none";
  character.hp=character.maxHp;character.mp=character.maxMp;
  player.position.set(0,GROUND_Y,5);
+ jumpVelocity=0;
  updateStatus();say("復活した！");
 }
 
@@ -933,10 +975,12 @@ function animate(){
   arms[0].rotation.x=0;
   body.position.y=1.38;
  }
- jumpVelocity-=19*dt;
- player.position.y+=jumpVelocity*dt;
- if(player.position.y<GROUND_Y){
-  player.position.y=GROUND_Y;jumpVelocity=0;
+ if(jumpVelocity!==0||player.position.y>GROUND_Y){
+  jumpVelocity-=19*dt;
+  player.position.y+=jumpVelocity*dt;
+  if(player.position.y<=GROUND_Y){
+   player.position.y=GROUND_Y;jumpVelocity=0;
+  }
  }
  const dist=Math.hypot(player.position.x,player.position.z);
  if(dist>WORLD_RADIUS-5){
