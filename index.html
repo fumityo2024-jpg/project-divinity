@@ -49,6 +49,9 @@ button:disabled{opacity:.4}
 .menuGrid button span{display:block;font-size:21px;margin-bottom:5px}
 #menuPanel{z-index:30}
 #mapDetails button{margin-top:5px}
+.saveButtons{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.saveButtons button{background:#70552f}
+.saveInfo{font-size:10px;color:#b8c9d9;text-align:center;margin-top:8px}
 @media(orientation:portrait){
  #game:after{content:"スマートフォンを横向きにしてください";position:fixed;inset:0;background:#101827;z-index:999;display:flex;align-items:center;justify-content:center;font-size:18px}
 }
@@ -99,6 +102,11 @@ button:disabled{opacity:.4}
   <button data-panel="mapPanel"><span>🗺</span>ワールドマップ</button>
   <button data-panel="skillPanel"><span>✦</span>スキル</button>
  </div>
+ <div class="saveButtons">
+  <button id="manualSave">💾 手動セーブ</button>
+  <button id="manualLoad">↻ ロード</button>
+ </div>
+ <div class="saveInfo" id="saveInfo">自動セーブ準備中...</div>
  <button class="close" data-close="menuPanel">閉じる</button>
 </div>
 
@@ -144,6 +152,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.m
 const $=id=>document.getElementById(id);
 const GROUND_Y=2.02;
 const WORLD_RADIUS=290;
+const SAVE_KEY="PROJECT_DIVINITY_SAVE_V2";
 
 window.addEventListener("error",e=>{
  const t=$("toast");
@@ -340,14 +349,14 @@ cape.rotation.x=-.1;
 cape.scale.set(1,1,.3);
 
 const swordPivot=group(arms[1],0,-.55,0);
-mesh(swordPivot,new THREE.BoxGeometry(.12,1.35,.07),silver,0,.45,0);
+const swordBlade=mesh(swordPivot,new THREE.BoxGeometry(.12,1.35,.07),silver,0,.45,0);
 mesh(swordPivot,new THREE.BoxGeometry(.42,.11,.15),gold,0,-.2,0);
 mesh(swordPivot,new THREE.CylinderGeometry(.055,.065,.4,12),mat(0x75452c),0,-.43,0);
 mesh(swordPivot,new THREE.SphereGeometry(.1,12,10),gold,0,-.65,0);
 
 const equipMeshes={};
 equipMeshes.helmet=group(player);
-mesh(equipMeshes.helmet,new THREE.SphereGeometry(.39,24,18,0,Math.PI*2,0,Math.PI*.55),silver,0,2.68,0);
+const helmetShell=mesh(equipMeshes.helmet,new THREE.SphereGeometry(.39,24,18,0,Math.PI*2,0,Math.PI*.55),silver,0,2.68,0);
 mesh(equipMeshes.helmet,new THREE.BoxGeometry(.62,.11,.16),gold,0,2.5,.29);
 equipMeshes.armor=mesh(player,new THREE.BoxGeometry(1.03,1.1,.65),mat(0x8b5b39,.65,.3),0,1.45,0);
 equipMeshes.gloves=[];
@@ -395,6 +404,7 @@ function magicPower(){return character.stats.INT*2+levels.accessory*5}
 function spellDamage(k){return spells[k].base+magicPower()+spells[k].level*10}
 function healValue(){return spells.heal.base+character.stats.INT*3+spells.heal.level*8}
 
+// 装備の見た目と強化エフェクト
 function updateEquipAppearance(){
  swordPivot.visible=!!equipment.weapon;
  equipMeshes.helmet.visible=!!equipment.helmet;
@@ -405,8 +415,22 @@ function updateEquipAppearance(){
  equipMeshes.gloves.forEach(x=>x.visible=!!equipment.gloves);
  equipMeshes.boots.forEach(x=>x.visible=!!equipment.boots);
  equipMeshes.accessory.visible=!!equipment.accessory;
- const glowColor=levels.weapon>=7?0xffd45c:levels.weapon>=4?0x5edcff:0xcbd9e9;
- swordPivot.children[0].material.color.setHex(glowColor);
+
+ const lv=levels.weapon;
+ const glowColor=lv>=8?0xffa4ff:lv>=5?0xffd45c:lv>=3?0x5edcff:0xcbd9e9;
+ swordBlade.material.color.setHex(glowColor);
+ swordBlade.material.emissive=new THREE.Color(lv>=3?glowColor:0x000000);
+ swordBlade.material.emissiveIntensity=lv>=8?.9:lv>=5?.55:lv>=3?.3:0;
+
+ const armorLv=Math.max(levels.armor,levels.helmet,levels.gloves,levels.boots);
+ const armorColor=armorLv>=8?0x9c5bdb:armorLv>=5?0xc89a42:armorLv>=3?0x4e9fbd:0xcbd9e9;
+ [equipMeshes.armor,...equipMeshes.shoulders,...equipMeshes.gloves,...equipMeshes.boots].forEach(m=>{
+  if(m.material&&m.material.color)m.material.color.setHex(armorColor);
+ });
+ helmetShell.material.color.setHex(armorColor);
+
+ const accessoryLv=levels.accessory;
+ equipMeshes.accessory.material.color.setHex(accessoryLv>=5?0xffd45c:0x68e5ff);
 }
 
 // ENEMIES
@@ -500,7 +524,7 @@ function updateQuestUI(){
   b.onclick=()=>{
    if(!accepted){questAccepted[q.id]=true;say("クエストを受注した！")}
    else if(done){questClaimed[q.id]=true;goldCoins+=q.coins;gainEXP(q.reward);say("クエスト達成！報酬を獲得！")}
-   updateQuestUI();updateStatus();
+   updateQuestUI();updateStatus();saveGame();
   };
   card.appendChild(b);d.appendChild(card);
  });
@@ -549,7 +573,7 @@ function interactNPC(n){
   say("賢者「冒険者よ。クエストを確認するのだ。」");
   updateQuestUI();openPanel("questPanel");
  }else if(n.kind==="smith"){
-  say("鍛冶師「素材があれば装備を作ってやろう。」");
+  say("鍛冶師「素材とGOLDがあれば装備を強化してやろう。」");
   updateEquipUI();openPanel("equipPanel");renderPreview();
  }else say("案内人「森の奥には古代遺跡へ続く道がある。」");
 }
@@ -567,6 +591,7 @@ function buildZone(type){
  spawnEnemy(type==="dungeon"?"guardian":type==="forest"?"wolf":"slime");
  updateWorldUI();
  say(zones[type].name+"へ到着した！");
+ saveGame();
 }
 function updateWorldUI(){$("area").textContent=zones[currentZone].name}
 
@@ -586,6 +611,7 @@ function gainEXP(v){
   say("LEVEL UP！ Lv."+character.level+" / スキルポイント +1");
  }
  updateStatus();
+ saveGame();
 }
 function defeatEnemy(){
  const d=enemyTypes[enemyType],type=enemyType;
@@ -593,16 +619,18 @@ function defeatEnemy(){
  questKill(type);
  gainEXP(d.exp);
  inventory.push(d.drop);
- if(Math.random()<.7)inventory.push("強化石");
+ if(Math.random()<.85)inventory.push("強化石");
  if(Math.random()<.3)inventory.push("回復薬");
  if(d.boss){
-  inventory.push("古代の宝石");goldCoins+=200;
-  say("BOSS討伐！古代の宝石を入手！");
+  inventory.push("古代の宝石");
+  goldCoins+=200;
+  inventory.push("強化石","強化石","魔力結晶");
+  say("BOSS討伐！古代の宝石と強化石を入手！");
  }else{
   goldCoins+=10;
   say(d.name+"を討伐！ EXP +"+d.exp+" / "+d.drop+"獲得");
  }
- updateInventoryUI();updateQuestUI();updateStatus();
+ updateInventoryUI();updateQuestUI();updateStatus();saveGame();
  setTimeout(()=>{
   if(currentZone==="island")spawnEnemy("slime");
   else if(currentZone==="forest")spawnEnemy("wolf");
@@ -698,19 +726,52 @@ function craft(r){
  }
  updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();updateInventoryUI();
  say(r.name+"を装備した！");
+ saveGame();
 }
+
+// 強化費用はレベルに応じて上昇
+function enhancementCost(slot){
+ const lv=levels[slot]||0;
+ return {
+  gold:30+lv*45,
+  stones:1+Math.floor(lv/3)
+ };
+}
+
 function enhance(slot){
  if(!equipment[slot]){say("強化する装備がありません");return}
- if(levels[slot]>=10){say("この装備は最大強化です");return}
- if(!takeItem("強化石",1)){say("強化石が足りません");return}
+ const lv=levels[slot]||0;
+ if(lv>=10){say("この装備は最大強化です");return}
+ const cost=enhancementCost(slot);
+ if(goldCoins<cost.gold){
+  say("GOLDが足りません！ 必要："+cost.gold+"G");
+  return;
+ }
+ if(countItem("強化石")<cost.stones){
+  say("強化石が足りません！ 必要："+cost.stones+"個");
+  return;
+ }
+ goldCoins-=cost.gold;
+ takeItem("強化石",cost.stones);
  levels[slot]++;
+
  if(slot==="accessory"){
   character.maxHp+=5;
   character.hp=Math.min(character.maxHp,character.hp+5);
  }
- updateEquipAppearance();updateStatus();updateEquipUI();renderPreview();updateInventoryUI();
- say(slotNames[slot]+"を強化した！ +" +levels[slot]);
+ if(slot==="armor"||slot==="helmet"||slot==="gloves"||slot==="boots"){
+  character.maxHp+=2;
+  character.hp=Math.min(character.maxHp,character.hp+2);
+ }
+ updateEquipAppearance();
+ updateStatus();
+ updateEquipUI();
+ renderPreview();
+ updateInventoryUI();
+ saveGame();
+ say(slotNames[slot]+"を強化！ +" +levels[slot]+" / GOLD -"+cost.gold);
 }
+
 function updateEquipUI(){
  const d=$("equipDetails");d.innerHTML="";
  Object.keys(slotNames).forEach(k=>{
@@ -718,17 +779,19 @@ function updateEquipUI(){
   r.innerHTML=`<span>${slotNames[k]}</span><span>${equipment[k]?equipment[k].name+" +"+levels[k]:"未装備"}</span>`;
   d.appendChild(r);
   if(equipment[k]){
+   const cost=enhancementCost(k);
+   const info=document.createElement("div");info.className="card";
+   info.innerHTML=`強化段階：${levels[k]}/10<br>次回強化：GOLD ${cost.gold} / 強化石 ${cost.stones}個`;
    const b=document.createElement("button");
-   b.textContent="強化石で強化";
-   b.disabled=countItem("強化石")<1||levels[k]>=10;
+   b.textContent="鍛冶屋で強化";
+   b.disabled=levels[k]>=10||goldCoins<cost.gold||countItem("強化石")<cost.stones;
    b.onclick=()=>enhance(k);
-   const wrap=document.createElement("div");wrap.className="row";
-   wrap.innerHTML=`<span>強化段階：${levels[k]}/10</span>`;
-   wrap.appendChild(b);d.appendChild(wrap);
+   info.appendChild(b);
+   d.appendChild(info);
   }
  });
  const summary=document.createElement("div");summary.className="card";
- summary.innerHTML=`攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>魔法補正：${magicPower()}<br>所持GOLD：${goldCoins}<br>強化石：${countItem("強化石")}`;
+ summary.innerHTML=`<strong>装備能力</strong><br>攻撃力：${attackPower()}<br>防御力：${defense()}<br>最大HP：${character.maxHp}<br>魔法補正：${magicPower()}<br>所持GOLD：${goldCoins}<br>強化石：${countItem("強化石")}`;
  d.appendChild(summary);
  recipes.forEach(r=>{
   const c=document.createElement("div");c.className="card";
@@ -741,6 +804,7 @@ function updateEquipUI(){
  });
  updateEquipAppearance();
 }
+
 function updateInventoryUI(){
  const d=$("inventoryDetails");d.innerHTML=`所持GOLD：${goldCoins}<br>`;
  const counts={};inventory.forEach(i=>counts[i]=(counts[i]||0)+1);
@@ -756,9 +820,11 @@ function updateInventoryUI(){
   if(!takeItem("回復薬",1))return;
   character.hp=Math.min(character.maxHp,character.hp+60);
   updateStatus();updateInventoryUI();say("HPを60回復！");
+  saveGame();
  };
  d.appendChild(potion);
 }
+
 function updateStatus(){
  $("status").innerHTML=`Lv.${character.level} HP ${character.hp}/${character.maxHp}<div class="bar"><div id="hpbar"></div></div>MP ${Math.floor(character.mp)}/${character.maxMp}<div class="bar"><div id="mpbar"></div></div>EXP ${character.exp}/${character.nextExp}<div class="bar"><div id="expbar"></div></div>`;
  $("hpbar").style.width=character.hp/character.maxHp*100+"%";
@@ -775,11 +841,12 @@ function updateStatus(){
    character.points--;character.stats[k]++;
    if(k==="VIT"){character.maxHp+=10;character.hp+=10}
    if(k==="INT"){character.maxMp+=5;character.mp+=5}
-   updateStatus();
+   updateStatus();saveGame();
   };
   row.appendChild(b);$("statusDetails").appendChild(row);
  });
 }
+
 function updateSkillUI(){
  const d=$("skillDetails");d.innerHTML=`スキルポイント：${character.skillPoints}`;
  Object.keys(spells).forEach(k=>{
@@ -792,6 +859,7 @@ function updateSkillUI(){
    if(character.skillPoints<=0)return;
    character.skillPoints--;s.level++;
    updateSkillUI();updateStatus();say(s.name+"のレベルが上がった！");
+   saveGame();
   };
   c.appendChild(b);d.appendChild(c);
  });
@@ -838,10 +906,139 @@ function renderPreview(){
  previewRenderer.render(previewScene,previewCamera);
 }
 
+// SAVE / LOAD SYSTEM
+let lastSaveTime=0;
+let saveLoaded=false;
+
+function createSaveData(){
+ const equipmentData={};
+ Object.keys(equipment).forEach(slot=>{
+  equipmentData[slot]=equipment[slot]?.id||null;
+ });
+ const spellData={};
+ Object.keys(spells).forEach(k=>spellData[k]=spells[k].level);
+
+ return {
+  version:2,
+  savedAt:Date.now(),
+  character:{
+   level:character.level,exp:character.exp,nextExp:character.nextExp,
+   points:character.points,skillPoints:character.skillPoints,
+   hp:character.hp,maxHp:character.maxHp,
+   mp:character.mp,maxMp:character.maxMp,
+   stats:{...character.stats}
+  },
+  equipment:equipmentData,
+  levels:{...levels},
+  inventory:[...inventory],
+  goldCoins,
+  spells:spellData,
+  questProgress:{...questProgress},
+  questAccepted:{...questAccepted},
+  questClaimed:{...questClaimed},
+  currentZone,
+  playerPosition:{
+   x:player.position.x,y:GROUND_Y,z:player.position.z
+  }
+ };
+}
+
+function saveGame(showMessage=false){
+ try{
+  const data=createSaveData();
+  localStorage.setItem(SAVE_KEY,JSON.stringify(data));
+  lastSaveTime=Date.now();
+  $("saveInfo").textContent="最終セーブ："+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
+  if(showMessage)say("セーブしました！");
+  return true;
+ }catch(e){
+  $("saveInfo").textContent="セーブできませんでした";
+  if(showMessage)say("セーブに失敗しました");
+  return false;
+ }
+}
+
+function loadGame(showMessage=false){
+ try{
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw){
+   if(showMessage)say("セーブデータがありません");
+   return false;
+  }
+  const data=JSON.parse(raw);
+  if(!data||data.version!==2||!data.character)throw new Error("Invalid save");
+
+  Object.assign(character,data.character);
+  Object.assign(character.stats,data.character.stats||{});
+
+  inventory.length=0;
+  if(Array.isArray(data.inventory))inventory.push(...data.inventory);
+
+  goldCoins=Math.max(0,Number(data.goldCoins)||0);
+
+  Object.keys(equipment).forEach(slot=>{
+   const id=data.equipment?.[slot];
+   equipment[slot]=recipes.find(r=>r.id===id)||null;
+  });
+
+  Object.keys(levels).forEach(slot=>{
+   levels[slot]=Math.max(0,Math.min(10,Number(data.levels?.[slot])||0));
+  });
+
+  Object.keys(spells).forEach(k=>{
+   spells[k].level=Math.max(1,Number(data.spells?.[k])||1);
+  });
+
+  Object.keys(questProgress).forEach(k=>{
+   questProgress[k]=Math.max(0,Number(data.questProgress?.[k])||0);
+   questAccepted[k]=!!data.questAccepted?.[k];
+   questClaimed[k]=!!data.questClaimed?.[k];
+  });
+
+  const zone=zones[data.currentZone]?data.currentZone:"island";
+  currentZone=zone;
+  grass.material.color.setHex(zones[zone].color);
+  buildScenery(zone);
+  spawnNPCs();
+
+  const pos=data.playerPosition||{x:0,z:5};
+  player.position.set(
+   Math.max(-WORLD_RADIUS+5,Math.min(WORLD_RADIUS-5,Number(pos.x)||0)),
+   GROUND_Y,
+   Math.max(-WORLD_RADIUS+5,Math.min(WORLD_RADIUS-5,Number(pos.z)||5))
+  );
+
+  spawnEnemy(zone==="dungeon"?"guardian":zone==="forest"?"wolf":"slime");
+  updateWorldUI();
+  updateEquipAppearance();
+  updateStatus();
+  updateEquipUI();
+  updateInventoryUI();
+  updateQuestUI();
+  updateSkillUI();
+  renderPreview();
+
+  saveLoaded=true;
+  lastSaveTime=data.savedAt||Date.now();
+  $("saveInfo").textContent="最終セーブ："+new Date(lastSaveTime).toLocaleTimeString("ja-JP");
+  if(showMessage)say("冒険データをロードしました！");
+  return true;
+ }catch(e){
+  console.error("LOAD ERROR",e);
+  if(showMessage)say("ロードできませんでした。データを確認してください");
+  return false;
+ }
+}
+
 // MENU
 $("menuPlus").addEventListener("click",()=>{
  if($("menuPanel").style.display==="block")closePanels();
  else openPanel("menuPanel");
+});
+
+$("manualSave").addEventListener("click",()=>saveGame(true));
+$("manualLoad").addEventListener("click",()=>{
+ if(loadGame(true))closePanels();
 });
 
 document.querySelectorAll("[data-panel]").forEach(button=>{
@@ -918,6 +1115,7 @@ let dead=false,deathTimer=0;
 function die(){
  if(dead)return;
  dead=true;deathTimer=3;stopJoy();
+ saveGame();
  $("death").style.display="flex";
 }
 function respawn(){
@@ -926,10 +1124,11 @@ function respawn(){
  player.position.set(0,GROUND_Y,5);
  jumpVelocity=0;
  updateStatus();say("復活した！");
+ saveGame();
 }
 
 // CAMERA / LOOP
-let jumpVelocity=0,mpTimer=0;
+let jumpVelocity=0,mpTimer=0,autoSaveTimer=0;
 const clock=new THREE.Clock();
 function updateCamera(){
  const target=player.position.clone().add(new THREE.Vector3(0,2,0));
@@ -943,6 +1142,13 @@ function updateCamera(){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
+
+ autoSaveTimer+=dt;
+ if(autoSaveTimer>=10){
+  autoSaveTimer=0;
+  saveGame(false);
+ }
+
  if(dead){
   deathTimer-=dt;
   if(deathTimer<=0)respawn();
@@ -1032,7 +1238,22 @@ spawnNPCs();
 spawnEnemy("slime");
 updateEnemyUI();
 updateWorldUI();
+
+// 既存データがあれば自動ロード
+if(localStorage.getItem(SAVE_KEY)){
+ loadGame(false);
+ $("saveInfo").textContent="既存の冒険データをロードしました";
+}else{
+ $("saveInfo").textContent="新しい冒険：自動セーブ有効";
+ saveGame(false);
+}
+
 animate();
+
+window.addEventListener("pagehide",()=>saveGame(false));
+document.addEventListener("visibilitychange",()=>{
+ if(document.visibilityState==="hidden")saveGame(false);
+});
 
 window.addEventListener("resize",()=>{
  camera.aspect=innerWidth/innerHeight;
