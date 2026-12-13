@@ -1172,9 +1172,9 @@ function animate(){
   const forward=new THREE.Vector3(-Math.sin(cameraAngle),0,-Math.cos(cameraAngle));
   const right=new THREE.Vector3(Math.cos(cameraAngle),0,-Math.sin(cameraAngle));
   const dir=forward.clone().multiplyScalar(-moveZ).add(right.multiplyScalar(moveX)).normalize();
-  player.position.addScaledVector(dir,(6+character.stats.SPD*.04)*dt);
+  player.position.addScaledVector(dir,movement42()*dt);
   player.rotation.y=Math.atan2(dir.x,dir.z);
-  const t=clock.elapsedTime*10;
+  const t=clock.elapsedTime*10*speedFactor42();
   legs[0].rotation.x=Math.sin(t)*.62;
   legs[1].rotation.x=Math.sin(t+Math.PI)*.62;
   arms[0].rotation.x=Math.sin(t+Math.PI)*.22;
@@ -1203,7 +1203,7 @@ function animate(){
  const n=nearestNPC();
  $("interact").style.display=n?"block":"none";
  updateCamera();
- renderer.render(scene,camera);
+ renderRide42();
  if($("equipPanel").style.display==="block"){
   previewPlayer.rotation.y+=dt*.5;
   renderPreview();
@@ -1545,6 +1545,120 @@ extraPanel('gear26','戦闘紋章 比較','<div id="gearBody26"></div>');
 function gear26(){const body=$('gearBody26');body.replaceChildren();const current=progress6.gear.find(g=>g.id===progress6.equipped);const p=document.createElement('p');p.textContent='現在：'+(current?current.name+' / +'+current.bonus:'未装備');body.appendChild(p);for(const g of [...progress6.gear].sort((a,b)=>b.bonus-a.bonus)){const row=document.createElement('div');row.className='card';row.style.borderColor='#'+colors6[g.tier].toString(16).padStart(6,'0');const diff=g.bonus-(current?.bonus||0);row.textContent=g.name+' 攻撃 +'+g.bonus+'（差 '+(diff>=0?'+':'')+diff+'） ';const b=document.createElement('button');b.textContent=g.id===progress6.equipped?'装備中':'装備';b.disabled=g.id===progress6.equipped||!cloudReady;b.onclick=()=>{if(!cloudReady)return;progress6.equipped=g.id;updateStatus();saveGame();gear26();};row.appendChild(b);body.appendChild(row);}}
 extraMenu('紋章比較',()=>{gear26();openPanel('gear26');});
 $('logo').textContent='PROJECT: DIVINITY · V26';
+
+
+// V27–30: exclusive class skills, independent training, ranged effects and status tactics.
+const class30={
+ warrior:[['強撃',12,3,4,1.8,0xffcc88],['旋風斬',20,6,6,1.4,0xffdd99],['兜割り',24,8,4,2.6,0xffaa55],['鉄壁',16,12,0,0,0xc9d8ee]],
+ mage:[['ファイア',18,3,22,1.6,0xff6633],['サンダー',25,5,22,2,0xffef75],['アイス',20,6,22,1.4,0x7deaff],['メテオ',40,12,22,3,0xff4422]],
+ rogue:[['急所突き',12,3,4,2,0xd9aaff],['双刃乱舞',20,6,5,1.7,0xc69aff],['毒刃',18,8,4,1.4,0x8acb52],['回避術',15,10,0,0,0xc69aff]],
+ ninja:[['手裏剣',12,3,16,1.5,0xc5d1e0],['影斬り',18,5,5,2,0x9977cc],['連続斬り',24,8,6,2.2,0xaaaaee],['身代わり',18,12,0,0,0xcccccc]],
+ archer:[['貫通矢',12,3,24,1.7,0xead69b],['連射',18,5,24,2.1,0xe9ca83],['矢の雨',25,8,24,1.8,0x99dd88],['狙撃',30,10,32,3.2,0xffdf99]],
+ priest:[['聖光',15,3,18,1.6,0xfff2ad],['浄化',22,6,18,1.8,0xfff8dd],['守護',20,12,0,0,0xfff2ad],['ヒール',22,5,0,0,0x5cffae]]
+};
+const keys30=['fire','thunder','ice','heal'];let levels30={},cd30=[0,0,0,0],guard30=0;
+const data30=createSaveData,load30=loadGame;
+createSaveData=function(){return {...data30(),levels30:{...levels30}}};
+loadGame=function(show=false){const ok=load30(show);if(ok){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));levels30=d.levels30||{};cd30=[0,0,0,0];guard30=0;}catch{}}return ok;};
+function level30(i){return Math.max(1,Number(levels30[profile.job+':'+i]||(profile.job==='mage'&&i<3?spells[keys30[i]].level:profile.job==='priest'&&i===3?spells.heal.level:1))||1);}
+function shot30(e,color,arrow){const g=arrow?new THREE.CylinderGeometry(.035,.035,1.1,6):new THREE.SphereGeometry(.18,12,8);const m=mesh(scene,g,new THREE.MeshBasicMaterial({color,transparent:true,opacity:1}),e.root.position.x,e.root.position.y+1,e.root.position.z);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),e.root.position.clone().sub(player.position).normalize());effects.push({m,life:.35});}
+cast=function(k){const i=keys30.indexOf(k);if(i<0||dead||!cloudReady||cd30[i]>0)return;const job=profile.job,sk=class30[job]?.[i];if(!sk)return;const [name,cost,cd,range,mult,color]=sk;if(character.mp<cost)return say('MPが足りません');let target=null,hits=[];if(range){target=selected11&&selected11.hp>0&&distance11(selected11.root.position,player.position)<=range?selected11:nearest11(range);if(!target)return say('敵が遠すぎます');const area=(job==='mage'?[3,4,5,8][i]:job==='archer'?[2,0,7,0][i]:job==='priest'?(i===1?5:0):job==='ninja'&&i===0?0:i===1||i===2&&job==='ninja'?range:0);const center=['mage','archer','priest'].includes(job)||job==='ninja'&&i===0?target.root.position:player.position;hits=area?mobs11.filter(e=>e.hp>0&&distance11(e.root.position,center)<=area):[target];if(!hits.includes(target))hits.push(target);select11(target);const dir=target.root.position.clone().sub(player.position);player.rotation.y=Math.atan2(dir.x,dir.z);}
+character.mp-=cost;cd30[i]=cd;attackTimer=.35;const lv=level30(i);if(!range){if(job==='priest'&&i===3){character.hp=Math.min(character.maxHp,character.hp+healValue()+lv*8);}else{guard30=job==='warrior'||job==='priest'?4:2;dodgeUntil=Math.max(dodgeUntil,performance.now()+guard30*1000);}burst(player.position.clone().add(new THREE.Vector3(0,1,0)),color);}else{const power=['mage','priest'].includes(job)?magicPower()+20:attackPower();const damage=Math.round(power*mult*(1+(lv-1)*.12));for(const e of hits){if(job==='mage'&&i===2)e.freeze=3;if(job==='rogue'&&i===2)e.freeze=1;if(job==='archer'||job==='ninja'&&i===0)shot30(e,color,true);hit11(e,damage,color);}if(!['mage','priest','archer'].includes(job)){const arc=mesh(scene,new THREE.TorusGeometry(2,.08,6,32,Math.PI*1.5),new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85}),player.position.x,player.position.y+1.3,player.position.z);arc.rotation.x=Math.PI/2;effects.push({m:arc,life:.25});}}
+updateStatus();saveGame();say(name+'！'+(range?' '+hits.length+'体':''));};
+updateSkillUI=function(){const d=$('skillDetails');d.textContent=jobs[profile.job][0]+' 専用スキル / SP '+character.skillPoints;class30[profile.job].forEach((sk,i)=>{const c=document.createElement('div');c.className='card';c.textContent=sk[0]+' Lv.'+level30(i)+' / MP '+sk[1]+' / 再使用 '+sk[2]+'秒 ';const b=document.createElement('button');b.textContent='強化';b.disabled=!cloudReady||character.skillPoints<=0||level30(i)>=20;b.onclick=()=>{if(!cloudReady||character.skillPoints<=0||level30(i)>=20)return;levels30[profile.job+':'+i]=level30(i)+1;character.skillPoints--;updateSkillUI();updateStatus();saveGame();};c.appendChild(b);d.appendChild(c);});};
+const tick30=tickV5;tickV5=function(dt){tick30(dt);guard30=Math.max(0,guard30-dt);const sk=class30[profile.job]||class30.warrior;keys30.forEach((k,i)=>{cd30[i]=Math.max(0,cd30[i]-dt);const b=$(k);const label=sk[i][0]+(cd30[i]>0?' '+Math.ceil(cd30[i]):'');if(b.textContent!==label)b.textContent=label;b.disabled=dead||!cloudReady||cd30[i]>0;});};
+// Normal attacks use class-specific range and damage, preserving individual enemy state.
+const melee30=attack;attack=function(){const job=profile.job;if(!['mage','priest','archer'].includes(job))return melee30();if(dead||!cloudReady||attackTimer>0)return;const range=job==='archer'?24:14;const e=selected11&&selected11.hp>0&&distance11(selected11.root.position,player.position)<=range?selected11:nearest11(range);if(!e)return say('敵が遠すぎます');select11(e);const dir=e.root.position.clone().sub(player.position);player.rotation.y=Math.atan2(dir.x,dir.z);attackTimer=.35;const color=job==='archer'?0xffdf99:0x9deaff;shot30(e,color,job==='archer');hit11(e,Math.round(job==='archer'?attackPower():magicPower()+10),color);};
+skills26.ninja[0]='影刃乱舞';
+$('logo').textContent='PROJECT: DIVINITY · V30';
+
+
+// V31–34: class weapons, loot, elemental affinities, pet evolution.
+const weapons34={warrior:'大剣',mage:'魔杖',rogue:'短剣',ninja:'忍刀',archer:'長弓',priest:'聖杖'};
+const elements34=['無','火','水','雷','風','光','闇'];
+const colors34=[0xcbd9e9,0xff6633,0x66baff,0xffdd55,0x77dd99,0xfff0aa,0xb388ff];
+let loot34={items:[],equipped:{}};
+const save34=createSaveData,load34=loadGame;
+createSaveData=function(){return {...save34(),loot34:JSON.parse(JSON.stringify(loot34))};};
+loadGame=function(show=false){const ok=load34(show);if(ok){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));loot34={items:[],equipped:{},...d.loot34};}catch{}}return ok;};
+function equipped34(){return loot34.items.find(x=>x.id===loot34.equipped[profile.job]&&x.job===profile.job);}
+const kill34=questKill;questKill=function(type){kill34(type);const e=enemyTypes[type];if(loot34.items.length>=150||Math.random()>(e.boss?1:.18))return;const r=Math.random(),tier=r<.005?5:r<.025?4:r<.10?3:r<.30?2:r<.65?1:0;const job=profile.job,element=Math.floor(Math.random()*7);loot34.items.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2),job,tier,element,bonus:Math.round(3+e.level*.4+tier*5),name:rarity6[tier]+'の'+weapons34[job]});say('武器獲得：'+loot34.items.at(-1).name);};
+function enemyElement34(e){const pool=pools[currentZone]||[];return Math.max(0,pool.indexOf(e.type)+1)%7;}
+function affinity34(a,b){if(!a||!b)return 1;if((a===1&&b===4)||(a===4&&b===3)||(a===3&&b===2)||(a===2&&b===1)||(a===5&&b===6)||(a===6&&b===5))return 1.25;if(a===b)return .85;return 1;}
+const hit34=hit11;hit11=function(e,d,c){if(!e||e.hp<=0)return;const w=equipped34();const element=profile.job==='mage'?({[0xff6633]:1,[0xffef75]:3,[0x7deaff]:2,[0xff4422]:1}[c]??w?.element??0):profile.job==='priest'?5:w?.element||0;const bonus=w?.bonus||0;hit34(e,Math.max(1,Math.round((d+bonus+(progress6.pet?.evolution||0)*3)*affinity34(element,enemyElement34(e)))),c);};
+const weaponModels34={};
+for(const job of Object.keys(weapons34)){if(job==='warrior')continue;const g=group(arms[1],0,-.55,0);weaponModels34[job]=g;const steel=mat(0xcbd9e9,.8,.25),wood=mat(0x65452d,.1,.7),gem=mat(0x76bfff,.4,.25);if(job==='archer'){const pts=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI;pts.push(new THREE.Vector3(Math.sin(t)*.42,Math.cos(t)*.8,0));}mesh(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.055,8,false),wood);mesh(g,new THREE.CylinderGeometry(.009,.009,1.6,6),steel);}else if(job==='mage'||job==='priest'){mesh(g,new THREE.CylinderGeometry(.045,.07,1.65,10),wood,0,.35,0);mesh(g,new THREE.TorusGeometry(.22,.045,8,20),steel,0,1.2,0);mesh(g,new THREE.OctahedronGeometry(.17),gem,0,1.2,0);}else{const len=job==='rogue'?.55:1.05;mesh(g,new THREE.BoxGeometry(.095,len,.045),steel,0,len/2,0);mesh(g,new THREE.ConeGeometry(.07,.18,4),steel,0,len+.08,0);mesh(g,new THREE.BoxGeometry(.25,.07,.1),wood);mesh(g,new THREE.CylinderGeometry(.045,.045,.28,8),wood,0,-.16,0);}g.visible=false;}
+const petCrown34=mesh(petRoot6,new THREE.TorusGeometry(.28,.045,8,20),mat(0xffd45c,.7,.3),0,1.05,0);petCrown34.rotation.x=Math.PI/2;petCrown34.visible=false;
+const tick34=tickV5;tickV5=function(dt){tick34(dt);const job=profile.job;swordPivot.visible=job==='warrior';for(const [k,g] of Object.entries(weaponModels34))g.visible=k===job;const evo=progress6.pet?.evolution||0;petRoot6.scale.setScalar(1+evo*.25);petCrown34.visible=evo>0;};
+extraPanel('lootPanel34','職業武器・属性・ペット進化','<div id="lootBody34"></div>');
+function showLoot34(){const body=$('lootBody34');body.replaceChildren();const line=t=>{const p=document.createElement('p');p.textContent=t;body.appendChild(p);return p;};const button=(p,t,fn,disabled=false)=>{const b=document.createElement('button');b.textContent=t;b.disabled=disabled;b.onclick=()=>{if(!cloudReady)return;fn();saveGame();showLoot34();};p.appendChild(b);};const w=equipped34();line('装備：'+(w?w.name+' / 攻撃 +'+w.bonus+' / '+elements34[w.element]:'初期武器'));line('属性：火→風→雷→水→火、光と闇は相互有利。有利1.25倍、同属性0.85倍');if(selected11)line('対象の属性：'+elements34[enemyElement34(selected11)]);for(const item of [...loot34.items].sort((a,b)=>b.bonus-a.bonus)){const p=line(item.name+' / +'+item.bonus+' / '+elements34[item.element]+' ');button(p,'装備',()=>{loot34.equipped[profile.job]=item.id;},item.job!==profile.job||w?.id===item.id);button(p,'売却',()=>{loot34.items=loot34.items.filter(x=>x.id!==item.id);goldCoins+=20+item.tier*30;updateStatus();},Object.values(loot34.equipped).includes(item.id));}const pet=progress6.pet;if(pet){const evo=pet.evolution||0;line('ペット：'+pet.name+' Lv.'+pet.level+' / 進化 '+evo+'/2');if(evo<2){const cost=500*(evo+1);button(line('進化条件 Lv.'+(10*(evo+1))+' / '+cost+'G'),'進化',()=>{if(pet.level<10*(evo+1)||goldCoins<cost)return;goldCoins-=cost;pet.evolution=evo+1;updateStatus();},pet.level<10*(evo+1)||goldCoins<cost);}}else line('ペット未捕獲');}
+extraMenu('武器・属性・進化',()=>{showLoot34();openPanel('lootPanel34');});
+$('logo').textContent='PROJECT: DIVINITY · V34';
+
+
+// V35–38: equipment sets, boss relics, class motion, dungeon seals.
+let relic38={kills:0,claimed:0};
+const save38=createSaveData,load38=loadGame;
+createSaveData=function(){return {...save38(),relic38:{...relic38}}};
+loadGame=function(show=false){const ok=load38(show);if(ok){try{relic38={kills:0,claimed:0,...JSON.parse(localStorage.getItem(SAVE_KEY)).relic38};}catch{}}return ok;};
+function set38(){return ['helmet','armor','gloves','boots'].filter(k=>equipment[k]).length;}
+const hit38=hit11;hit11=function(e,d,c){if(!e||e.hp<=0)return;const w=equipped34();hit38(e,Math.round(d*(set38()===4?1.2:set38()>=2?1.08:1)*(w?.relic&&enemyTypes[e.type].boss?1.15:1)),c);};
+const kill38=questKill;questKill=function(type){kill38(type);if(enemyTypes[type]?.boss&&loot34.items.length<150){const e=enemyTypes[type],job=profile.job;loot34.items.push({id:'relic-'+Date.now().toString(36)+Math.random().toString(36).slice(2),job,tier:4,element:Math.floor(Math.random()*6)+1,bonus:Math.round(20+e.level*.6),name:e.name+'の神遺物・'+weapons34[job],relic:true});}if(nest11&&seal38.active)seal38.kills++;};
+const seal38={active:false,kills:0,done:false};
+const enter38=enterNest18;enterNest18=function(){if(nest11)return;enter38();seal38.active=true;seal38.kills=0;seal38.done=false;};
+// Existing callbacks may retain original entry function; detect entry in tick as well.
+let wasNest38=false;const warnings38=new Map();
+function clearWarning38(e,w){scene.remove(w.mesh);w.mesh.geometry.dispose();w.mesh.material.dispose();warnings38.delete(e);}
+const tick38=tickV5;tickV5=function(dt){tick38(dt);if(nest11&&!wasNest38){seal38.active=true;seal38.kills=0;seal38.done=false;}if(!nest11)seal38.active=false;wasNest38=nest11;
+if(seal38.active&&!seal38.done&&seal38.kills>=20){seal38.done=true;relic38.kills++;goldCoins+=300;inventory.push('強化石','強化石','古代の宝石');updateStatus();updateInventoryUI();saveGame();say('洞窟の封印解除！ 300G・素材獲得');}
+for(const [e,w] of warnings38){if(!mobs11.includes(e)||e.hp<=0||dead||!cloudReady){clearWarning38(e,w);continue;}w.time-=dt;w.mesh.material.opacity=.35+.25*Math.sin(w.time*12);if(w.time<=0){if(distance11(player.position,w.mesh.position)<4.5&&performance.now()>dodgeUntil){character.hp=Math.max(0,character.hp-Math.max(1,Math.round(enemyTypes[e.type].damage*1.5)-defense()));updateStatus();if(!character.hp)die();}clearWarning38(e,w);}}
+if(cloudReady&&!dead)for(const e of mobs11){if(e.hp<=0||!enemyTypes[e.type].boss)continue;e.special38=(e.special38??8)-dt;if(e.special38<=0&&distance11(e.root.position,player.position)<12&&!warnings38.has(e)){e.special38=12;const m=mesh(scene,new THREE.CircleGeometry(4.5,40),new THREE.MeshBasicMaterial({color:0xff5533,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false}),player.position.x,GROUND_Y+.17,player.position.z);m.rotation.x=-Math.PI/2;warnings38.set(e,{mesh:m,time:1.8});say('ボスの範囲攻撃！ 赤い円から離れよう');}}
+if(attackTimer>0){const t=Math.sin(Math.max(0,Math.min(1,1-attackTimer/.35))*Math.PI);const job=profile.job;if(job==='archer'){arms[0].rotation.x=-1.1*t;arms[1].rotation.x=-1.3*t;arms[1].rotation.z=-.35*t;}else if(job==='mage'||job==='priest'){arms[1].rotation.x=-2.1*t;arms[0].rotation.x=-.8*t;}else if(job==='rogue'||job==='ninja'){arms[0].rotation.x=-1.3*t;arms[1].rotation.x=-1.7*t;}else arms[1].rotation.x=-1.8*t;}
+};
+extraPanel('dungeon38','装備セット・洞窟攻略','<div id="dungeonBody38"></div>');
+extraMenu('装備セット・洞窟攻略',()=>{const d=$('dungeonBody38');d.textContent='防具装備 '+set38()+'/4：2部位で与ダメージ8%増、4部位で20%増。ボス限定神遺物は対ボス15%増。洞窟封印：'+(nest11?seal38.kills+'/20':'洞窟に入って開始')+'。達成報酬300G・強化石2個・古代の宝石。累計解除 '+relic38.kills+'回。赤い予告円は1.8秒以内に回避。';openPanel('dungeon38');});
+$('logo').textContent='PROJECT: DIVINITY · V38';
+
+
+// V39–42: travel equipment, mount collection, riding visuals and travel records.
+const mounts42={horse:{name:'冒険者の馬',lv:5,cost:500,boost:.5,color:0x855437},wolf:{name:'白銀の狼',lv:20,cost:1800,boost:.75,color:0xc5d6e6},dragon:{name:'神竜',lv:50,cost:6000,boost:1,color:0x396b91}};
+let travel42={owned:[],selected:'horse',distance:0};
+let riding42=false;
+function speedFactor42(){return (1+(equipment.boots?.id==='boots'?.15+.02*Math.min(10,Math.max(0,levels.boots||0)):0))*(1+(riding42?mounts42[travel42.selected]?.boost||0:0));}
+function movement42(){return (6+character.stats.SPD*.04)*speedFactor42();}
+const save42=createSaveData,load42=loadGame;
+createSaveData=function(){return {...save42(),travel42:{...travel42,owned:[...travel42.owned]}};};
+loadGame=function(show=false){const ok=load42(show);if(ok){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)).travel42||{};travel42={owned:Array.isArray(d.owned)?d.owned.filter(k=>Object.hasOwn(mounts42,k)):[],selected:Object.hasOwn(mounts42,d.selected)?d.selected:'horse',distance:Math.max(0,Number(d.distance)||0)};}catch{}riding42=false;}return ok;};
+const rideRoot42=group(scene);rideRoot42.visible=false;
+const rideModels42={};
+for(const [key,data] of Object.entries(mounts42)){
+ const g=group(rideRoot42), coat=mat(data.color,.15,.65), dark=mat(0x302a27), trim=mat(0xd6ae62,.65,.3);const limbs=[];
+ const animal=mesh(g,new THREE.SphereGeometry(.7,20,14),coat,0,1.05,0);animal.scale.set(.75,.75,1.65);
+ const neck=mesh(g,new THREE.CapsuleGeometry(.24,.65,5,12),coat,0,1.55,.7);neck.rotation.x=.45;
+ const head=mesh(g,new THREE.SphereGeometry(.32,16,12),coat,0,1.95,1.02);head.scale.set(.8,.85,1.35);
+ mesh(g,new THREE.BoxGeometry(.38,.28,.55),dark,0,1.78,1.27);
+ for(const x of [-1,1]){const ear=mesh(g,new THREE.ConeGeometry(.12,.35,5),coat,x*.19,2.26,.95);ear.rotation.z=-x*.22;mesh(g,new THREE.SphereGeometry(.055,8,8),dark,x*.23,2,1.15);for(const z of [-.65,.65]){const leg=group(g,x*.39,.9,z);mesh(leg,new THREE.CapsuleGeometry(.12,.58,4,8),coat,0,-.35,0);mesh(leg,new THREE.BoxGeometry(.27,.18,.35),dark,0,-.78,.06);limbs.push(leg);}}
+ const tail=mesh(g,new THREE.ConeGeometry(.19,1.1,10),coat,0,.85,-1.25);tail.rotation.x=-.8;
+ mesh(g,new THREE.BoxGeometry(.85,.16,.65),dark,0,1.58,-.15);mesh(g,new THREE.BoxGeometry(.91,.07,.7),trim,0,1.48,-.15);
+ const wings=[];if(key==='dragon'){for(const x of [-1,1]){const w=group(g,x*.45,1.35,-.2);const shape=new THREE.Shape();shape.moveTo(0,0);shape.lineTo(x*1.9,.65);shape.lineTo(x*1.35,-.65);shape.lineTo(x*.7,-.35);shape.lineTo(0,0);mesh(w,new THREE.ShapeGeometry(shape),new THREE.MeshStandardMaterial({color:0x568db4,side:THREE.DoubleSide,roughness:.65}));w.rotation.x=-.7;wings.push(w);}}
+ rideModels42[key]={g,limbs,wings};g.visible=false;
+}
+function dismount42(){riding42=false;rideRoot42.visible=false;}
+function toggleRide42(){if(!cloudReady||dead)return;if(riding42){dismount42();say('下馬しました');return;}if(nest11)return say('洞窟では乗れません');if(!travel42.owned.includes(travel42.selected))return say('メニューの乗り物で解放してください');if(attackTimer>0||jumpVelocity!==0)return say('地上で戦闘動作を終えてから騎乗してください');riding42=true;say(mounts42[travel42.selected].name+'に騎乗！');}
+const rideButton42=actionV5('ride42','騎乗',toggleRide42);
+const tick42=tickV5;tickV5=function(dt){tick42(dt);if(dead||nest11||!cloudReady||attackTimer>0)dismount42();rideButton42.textContent=riding42?'下馬':'騎乗';rideButton42.disabled=dead||nest11||!cloudReady;rideRoot42.visible=riding42;for(const [key,m] of Object.entries(rideModels42)){m.g.visible=riding42&&key===travel42.selected;if(!m.g.visible)continue;const moving=Math.hypot(moveX,moveZ)>.05;const t=clock.elapsedTime*12;m.limbs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t+(i%2===0?0:Math.PI)+(i>1?Math.PI:0))*.5:0);m.wings.forEach((w,i)=>w.rotation.z=Math.sin(t*.4)*(i?-.25:.25));}if(!dead&&Math.hypot(moveX,moveZ)>.05)travel42.distance+=movement42()*dt;};
+// Render mount and raise rider only for drawing, preserving physics and saved coordinates.
+function renderRide42(){if(!riding42){renderer.render(scene,camera);return;}rideRoot42.position.copy(player.position);rideRoot42.rotation.y=player.rotation.y;const y=player.position.y;player.position.y+=1.65;try{renderer.render(scene,camera);}finally{player.position.y=y;}}
+extraPanel('travelPanel42','乗り物・移動速度','<div id="travelBody42"></div>');
+function showTravel42(){const root=$('travelBody42');root.replaceChildren();const line=t=>{const p=document.createElement('p');p.textContent=t;root.appendChild(p);return p;};line('移動速度 '+movement42().toFixed(2)+' m/s / 補正 '+Math.round(speedFactor42()*100)+'%');line('疾風のブーツ +15%、強化1段階ごとに+2%。累計移動 約'+Math.floor(travel42.distance)+'m');for(const [key,m] of Object.entries(mounts42)){const owned=travel42.owned.includes(key);const p=line(m.name+' / 速度 +'+m.boost*100+'% / Lv.'+m.lv+' / '+m.cost+'G ');const b=document.createElement('button');b.textContent=owned?(travel42.selected===key?'選択中':'選択'):'解放';b.disabled=!cloudReady||(owned?travel42.selected===key:character.level<m.lv||goldCoins<m.cost);b.onclick=()=>{if(!cloudReady)return;if(!travel42.owned.includes(key)){if(character.level<m.lv||goldCoins<m.cost)return;goldCoins-=m.cost;travel42.owned.push(key);}dismount42();travel42.selected=key;updateStatus();saveGame();showTravel42();};p.appendChild(b);}line('騎乗中は戦闘開始時・洞窟入場時に自動下馬。神竜は地上移動専用。');}
+extraMenu('乗り物・移動速度',()=>{showTravel42();openPanel('travelPanel42');});
+$('logo').textContent='PROJECT: DIVINITY · V42';
+
+// V46: authenticated social directory and groups
+extraPanel('social46','冒険者ネットワーク','<p id="social46status"></p><div id="social46body"></div><button id="social46refresh">更新</button>');
+let social46epoch=0;
+async function social46(){const epoch=++social46epoch, root=$('social46body'), status=$('social46status');root.replaceChildren();if(!cloudReady||!session){status.textContent='ログインが必要です';return;}const uid=session.user.id;status.textContent='読み込み中';const call=async(name,args)=>{const {data,error}=await cloud.rpc(name,args);if(error)throw error;return data;};const line=t=>{const p=document.createElement('p');p.textContent=t;root.appendChild(p);return p;};const btn=(p,t,fn)=>{const b=document.createElement('button');b.textContent=t;p.appendChild(b);b.onclick=async()=>{b.disabled=true;try{if(session?.user.id!==uid)throw Error('再ログインしてください');await fn();await social46();}catch(e){status.textContent=e.message;b.disabled=false;}};};const input=(placeholder)=>{const i=document.createElement('input');i.placeholder=placeholder;i.maxLength=32;root.appendChild(i);return i;};try{const data=await call('divinity_social_read',{});if(epoch!==social46epoch||session?.user.id!==uid)return;status.textContent='接続済み';const name=input('冒険者名');name.value=data.me||'';btn(root,'名前登録',()=>call('divinity_social_action',{op:'name',arg:name.value}));line('フレンド（相互承認制）');const target=input('相手の冒険者名');btn(root,'申請',()=>call('divinity_social_action',{op:'friend',arg:target.value}));for(const f of data.friends||[]){const p=line(f.name+' / '+(f.accepted?'承認済み':f.incoming?'受信申請':'申請中'));if(f.incoming&&!f.accepted)btn(p,'承認',()=>call('divinity_social_action',{op:'accept',arg:f.id}));btn(p,'削除',()=>call('divinity_social_action',{op:'remove',arg:f.id}));}for(const kind of ['party','guild']){line(kind==='party'?'パーティー（最大4人）':'ギルド（最大30人）');const g=data.groups?.find(x=>x.kind===kind);if(g){line(g.name+' / '+g.members.join('、'));line('参加コード：'+g.id);btn(root,'脱退',()=>call('divinity_social_action',{op:'leave_'+kind,arg:''}));}else{const n=input('グループ名');btn(root,'作成',()=>call('divinity_social_action',{op:'create_'+kind,arg:n.value}));const code=input('参加コード');code.maxLength=36;btn(root,'参加',()=>call('divinity_social_action',{op:'join_'+kind,arg:code.value}));}}line('協力戦闘・共有報酬・取引は未対応。');}catch(e){status.textContent='接続エラー：'+e.message;}}
+$('social46refresh').onclick=social46;extraMenu('フレンド・パーティー・ギルド',()=>{openPanel('social46');void social46();});$('logo').textContent='PROJECT: DIVINITY · V46';
 
 // START
 buildScenery("island");
