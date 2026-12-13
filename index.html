@@ -146,8 +146,9 @@ button:disabled{opacity:.4}
  <p>復活しています...</p>
 </div>
 
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
+import * as THREE from "three";
 
 const $=id=>document.getElementById(id);
 const GROUND_Y=2.02;
@@ -660,9 +661,9 @@ let attackTimer=0;
 function attack(){
  if(dead)return;
  attackTimer=.35;
- if(enemy.visible&&player.position.distanceTo(enemy.position)<4){
+ if(enemy.visible&&player.position.distanceTo(enemy.position)<(profile.job==="archer"?18:profile.job==="mage"||profile.job==="priest"?12:4)){
   const critical=Math.random()<Math.min(.5,.05+character.stats.LUC*.005);
-  const d=Math.floor(attackPower()*(critical?2:1));
+  const d=Math.floor(attackPower()*(critical?2:1)*(1+combo*.15));
   damageEnemy(d,critical?0xffd34c:0x9deaff);
   damageNumber(d);
  }else say("敵が近くにいない！");
@@ -1142,6 +1143,7 @@ function updateCamera(){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
+ tickV5(dt);
 
  autoSaveTimer+=dt;
  if(autoSaveTimer>=10){
@@ -1208,7 +1210,7 @@ function animate(){
    enemy.rotation.y=Math.atan2(dx,dz);
   }
   enemyCooldown-=dt;
-  if(d<2.2&&enemyCooldown<=0&&frozen<=0){
+  if(d<2.2&&enemyCooldown<=0&&frozen<=0&&performance.now()>dodgeUntil){
    const raw=enemyTypes[enemyType].damage;
    const damage=Math.max(1,raw-defense());
    character.hp=Math.max(0,character.hp-damage);
@@ -1334,6 +1336,26 @@ attack=function(){if(dead||attackTimer>0)return;artAttack();const arc=mesh(scene
 const artCast=cast;
 cast=function(k){const before=character.mp;artCast(k);if(character.mp<before){const colors={fire:0xff7733,thunder:0xffed83,ice:0x77dcff,heal:0x68ffaa};const ring=mesh(scene,new THREE.TorusGeometry(1.1,.045,6,40),new THREE.MeshBasicMaterial({color:colors[k],transparent:true,opacity:.9}),player.position.x,GROUND_Y+.08,player.position.z);ring.rotation.x=Math.PI/2;effects.push({m:ring,life:.45});}};
 $('logo').textContent='PROJECT: DIVINITY · V4';
+
+
+// V5: combat expansion and optional animated GLB models
+let combo=0,lastStrike=0,dodgeUntil=0,lastDodge=-3000;
+const extraEnemies=[];
+const targetRing=mesh(scene,new THREE.TorusGeometry(1.3,.045,6,40),new THREE.MeshBasicMaterial({color:0xffd27a}),0,GROUND_Y+.08,0);targetRing.rotation.x=Math.PI/2;
+function clearExtras(){for(const e of extraEnemies)scene.remove(e.root);extraEnemies.length=0;}
+function makeExtras(){clearExtras();const pool=pools[currentZone];for(let i=0;i<4;i++){const type=pool.filter(k=>k!==enemyType)[i];if(!type)continue;const root=group(scene,player.position.x+Math.cos(i*1.57+.5)*16,GROUND_Y,player.position.z+Math.sin(i*1.57+.5)*16);const old=enemyVisual.clone(true);createEnemyAppearance(type);const visual=enemyVisual.clone(true);root.add(visual);enemyVisual.clear();for(const c of [...old.children])enemyVisual.add(c);enemyVisual.scale.copy(old.scale);enemyVisual.position.copy(old.position);enemyVisual.rotation.copy(old.rotation);extraEnemies.push({root,type,hp:enemyTypes[type].hp,cool:0});}}
+const v5Spawn=spawnEnemy;spawnEnemy=function(type){v5Spawn(type);makeExtras();};
+function switchTarget(){if(dead||!enemy.visible||!extraEnemies.length)return;extraEnemies.sort((a,b)=>a.root.position.distanceTo(player.position)-b.root.position.distanceTo(player.position));for(const p of projectiles)scene.remove(p.m);projectiles.length=0;const e=extraEnemies.shift();const pos=enemy.position.clone(),oldType=enemyType,oldHP=enemyHP;const root=group(scene,pos.x,pos.y,pos.z);root.add(enemyVisual.clone(true));extraEnemies.push({root,type:oldType,hp:oldHP,cool:enemyCooldown});enemy.position.copy(e.root.position);enemyType=e.type;enemyHP=e.hp;enemyMax=enemyTypes[e.type].hp;enemyCooldown=e.cool;frozen=0;scene.remove(e.root);createEnemyAppearance(enemyType);updateEnemyUI();say(enemyTypes[enemyType].name+' にロックオン');}
+function actionV5(id,label,fn){const b=document.createElement('button');b.id=id;b.className='action';b.textContent=label;b.onpointerdown=e=>{e.preventDefault();fn();};$('actions').appendChild(b);return b;}
+actionV5('targetV5','TARGET',switchTarget);
+actionV5('dodgeV5','DODGE',()=>{const now=performance.now();if(dead||now-lastDodge<1800)return;lastDodge=now;dodgeUntil=now+450;const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));player.position.addScaledVector(dir,4);burst(player.position.clone(),0xb8eaff);say('回避！');});
+const v5Attack=attack;attack=function(){if(dead||attackTimer>0)return;const now=performance.now();combo=now-lastStrike<1100?(combo+1)%3:0;lastStrike=now;if(enemy.visible){const d=enemy.position.clone().sub(player.position);player.rotation.y=Math.atan2(d.x,d.z);}v5Attack();if(combo===2)say('3 HIT COMBO');};
+let modelRoot=null,modelMixer=null,modelActions={},activeModelAction=null;const originalParts=[...player.children];
+async function loadAvatarModel(url){try{const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');const gltf=await new GLTFLoader().loadAsync(url);const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('モデルサイズ不正');root.scale.multiplyScalar(2.8/size.y);const b=new THREE.Box3().setFromObject(root);root.position.y=-b.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});if(modelRoot)player.remove(modelRoot);modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;for(const clip of gltf.animations){const n=clip.name.toLowerCase();const k=/attack|slash/.test(n)?'attack':/run|walk/.test(n)?'walk':/jump/.test(n)?'jump':/idle/.test(n)?'idle':null;if(k&&!modelActions[k])modelActions[k]=modelMixer.clipAction(clip);}say('外部モデル読み込み成功');}catch(e){say('モデル読み込み失敗：'+e.message);}}
+extraPanel('modelV5','3D MODEL LAB','<p>商用利用許可のあるGLB/GLTFのHTTPS URLを入力。外部モデルは試験表示で、装備・顔変更は標準モデルのみ対応。</p><input id="modelUrlV5" type="url" placeholder="https://.../model.glb" style="width:100%"><button id="modelLoadV5">読み込む</button><button id="modelResetV5">標準モデルに戻す</button>');extraMenu('3Dモデル',()=>openPanel('modelV5'));
+$('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
+function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;for(const e of extraEnemies){const d=player.position.clone().sub(e.root.position);d.y=0;const len=d.length();e.cool-=dt;if(len<12&&len>2.6){e.root.position.addScaledVector(d.normalize(),dt*1.6);e.root.rotation.y=Math.atan2(d.x,d.z);}if(len<2.8&&e.cool<=0&&performance.now()>dodgeUntil){e.cool=2.4;character.hp=Math.max(0,character.hp-Math.max(1,Math.floor(enemyTypes[e.type].damage*.45)-defense()));updateStatus();if(character.hp<=0){die();break;}}}if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
+$('logo').textContent='PROJECT: DIVINITY · V5';
 
 // START
 buildScenery("island");
