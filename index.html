@@ -1854,6 +1854,50 @@ const difficulty94=document.createElement('select');difficulty94.id='difficulty9
 $('expedition90').querySelector('p').textContent='地下洞窟遠征：制限時間10分。リーダーが難易度を選択して開始。';
 $('logo').textContent='PROJECT: DIVINITY · V94';
 
+// V96: temple scenery, preserving the existing shared cave combat slots.
+const spawn96=spawnEnemy;
+spawnEnemy=function(type){
+ spawn96(type);
+ if(!nest11||!nestDecor11)return;
+ const stone96=mat(0x77758a,.15,.85), gold96=mat(0xb99a61,.65,.35);
+ const glow96=new THREE.MeshBasicMaterial({color:0x79dfff});
+ for(let i=0;i<8;i++){
+  const a=i*Math.PI/4+Math.PI/8,x=Math.cos(a)*16,z=5+Math.sin(a)*16;
+  mesh(nestDecor11,new THREE.BoxGeometry(2,.35,2),stone96,x,GROUND_Y+.18,z);
+  mesh(nestDecor11,new THREE.CylinderGeometry(.65,.8,5,8),stone96,x,GROUND_Y+2.7,z);
+  mesh(nestDecor11,new THREE.BoxGeometry(1.8,.4,1.8),gold96,x,GROUND_Y+5.4,z);
+  mesh(nestDecor11,new THREE.OctahedronGeometry(.55),glow96,x,GROUND_Y+6.1,z);
+ }
+ const seal96=mesh(nestDecor11,new THREE.RingGeometry(3.7,4,48),new THREE.MeshBasicMaterial({color:0xb99a61,side:THREE.DoubleSide}),0,GROUND_Y+.08,5);
+ seal96.rotation.x=-Math.PI/2;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const rune=mesh(nestDecor11,new THREE.BoxGeometry(.35,.04,1),gold96,Math.cos(a)*3.2,GROUND_Y+.09,5+Math.sin(a)*3.2);rune.rotation.y=-a;}
+};
+const enter96=enterNest18;
+enterNest18=function(){if(nest11)return;enter96();if(nest11)$('area').textContent=zones[currentZone].name+' / 古代竜の神殿';};
+$('logo').textContent='PROJECT: DIVINITY · V96';
+
+// V97: enhanced temple dragon visuals, preserving existing server slots and stats.
+const spawn97=spawnEnemy;
+spawnEnemy=function(type){
+ spawn97(type);
+ if(!nest11)return;
+ for(const e of mobs11){
+  const a=dragons14.get(e);if(!a)continue;
+  a.r.scale.setScalar(1.45);
+  const gold=mat(0xd8b45c,.65,.35);
+  const light=new THREE.MeshBasicMaterial({color:0xffa43b});
+  for(let i=0;i<5;i++){
+   const angle=(i-2)*.32;
+   const spike=mesh(a.r,new THREE.ConeGeometry(.11,.48,8),gold,Math.sin(angle)*.65,3.12+Math.cos(angle)*.12,1.15);
+   spike.rotation.z=-angle;
+  }
+  const gem=mesh(a.r,new THREE.OctahedronGeometry(.22),light,0,2.85,1.83);gem.scale.y=1.5;
+  const aura=mesh(e.root,new THREE.RingGeometry(1.7,1.82,48),new THREE.MeshBasicMaterial({color:0xffb84a,side:THREE.DoubleSide,transparent:true,opacity:.65,depthWrite:false}),0,.06,0);
+  aura.rotation.x=-Math.PI/2;
+ }
+};
+$('logo').textContent='PROJECT: DIVINITY · V97';
+
 // START
 buildScenery("island");
 updateStatus();
