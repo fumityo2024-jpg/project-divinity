@@ -1334,7 +1334,7 @@ let modelRoot=null,modelMixer=null,modelActions={},activeModelAction=null;const 
 async function loadAvatarModel(url){try{const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');const gltf=await new GLTFLoader().loadAsync(url);const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('モデルサイズ不正');root.scale.multiplyScalar(2.8/size.y);const b=new THREE.Box3().setFromObject(root);root.position.y=-b.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});if(modelRoot)player.remove(modelRoot);modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;for(const clip of gltf.animations){const n=clip.name.toLowerCase();const k=/attack|slash/.test(n)?'attack':/run|walk/.test(n)?'walk':/jump/.test(n)?'jump':/idle/.test(n)?'idle':null;if(k&&!modelActions[k])modelActions[k]=modelMixer.clipAction(clip);}say('外部モデル読み込み成功');}catch(e){say('モデル読み込み失敗：'+e.message);}}
 extraPanel('modelV5','3D MODEL LAB','<p>商用利用許可のあるGLB/GLTFのHTTPS URLを入力。外部モデルは試験表示で、装備・顔変更は標準モデルのみ対応。</p><input id="modelUrlV5" type="url" placeholder="https://.../model.glb" style="width:100%"><button id="modelLoadV5">読み込む</button><button id="modelResetV5">標準モデルに戻す</button>');extraMenu('3Dモデル',()=>openPanel('modelV5'));
 $('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');if(typeof reset106==='function')reset106();void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
-function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
+function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=riding42?'idle':attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
 $('logo').textContent='PROJECT: DIVINITY · V5';
 
 
@@ -1649,7 +1649,19 @@ function toggleRide42(){if(!cloudReady||dead)return;if(riding42){dismount42();sa
 const rideButton42=actionV5('ride42','騎乗',toggleRide42);
 const tick42=tickV5;tickV5=function(dt){tick42(dt);if(dead||nest11||!cloudReady||attackTimer>0)dismount42();rideButton42.textContent=riding42?'下馬':'騎乗';rideButton42.disabled=dead||nest11||!cloudReady;rideRoot42.visible=riding42;for(const [key,m] of Object.entries(rideModels42)){m.g.visible=riding42&&key===travel42.selected;if(!m.g.visible)continue;const moving=Math.hypot(moveX,moveZ)>.05;const t=clock.elapsedTime*12;m.limbs.forEach((l,i)=>l.rotation.x=moving?Math.sin(t+(i%2===0?0:Math.PI)+(i>1?Math.PI:0))*.5:0);m.wings.forEach((w,i)=>w.rotation.z=Math.sin(t*.4)*(i?-.25:.25));}if(!dead&&Math.hypot(moveX,moveZ)>.05)travel42.distance+=movement42()*dt;};
 // Render mount and raise rider only for drawing, preserving physics and saved coordinates.
-function renderRide42(){if(!riding42){renderer.render(scene,camera);return;}rideRoot42.position.copy(player.position);rideRoot42.rotation.y=player.rotation.y;const y=player.position.y;player.position.y+=1.65;try{renderer.render(scene,camera);}finally{player.position.y=y;}}
+function renderRide42(){
+ const hidden=[];if(modelRoot){for(const o of nativeParts129){if(o.visible){hidden.push(o);o.visible=false;}}}
+ else if(equipment.helmet){for(const o of nativeHair129){if(o.visible){hidden.push(o);o.visible=false;}}}
+ const restore=[];const y=player.position.y;
+ const pose=(o,x,z)=>{restore.push([o,o.quaternion.clone()]);o.rotation.x=x;o.rotation.z=z;};
+ try{if(riding42){rideRoot42.position.copy(player.position);rideRoot42.rotation.y=player.rotation.y;
+ const bob=Math.hypot(moveX,moveZ)>.05?Math.sin(clock.elapsedTime*12)*.035:0;
+ player.position.y+=1.64-.78*player.scale.y+bob;
+ if(modelRoot){for(const side of ['L','R']){const sign=side==='L'?1:-1;const upper=modelRoot.getObjectByName('UpperLeg_'+side),lower=modelRoot.getObjectByName('LowerLeg_'+side),arm=modelRoot.getObjectByName('UpperArm_'+side),fore=modelRoot.getObjectByName('LowerArm_'+side);if(upper)pose(upper,-.95,sign*.52);if(lower)pose(lower,1.35,0);if(arm)pose(arm,-.48,0);if(fore)pose(fore,-.65,0);}}
+ else{legs.forEach((l,i)=>pose(l,-.70,i===0?-.70:.70));arms.forEach(a=>pose(a,-.65,0));}
+ }renderer.render(scene,camera);
+ }finally{player.position.y=y;for(const [o,q] of restore)o.quaternion.copy(q);for(const o of hidden)o.visible=true;}
+}
 extraPanel('travelPanel42','乗り物・移動速度','<div id="travelBody42"></div>');
 function showTravel42(){const root=$('travelBody42');root.replaceChildren();const line=t=>{const p=document.createElement('p');p.textContent=t;root.appendChild(p);return p;};line('移動速度 '+movement42().toFixed(2)+' m/s / 補正 '+Math.round(speedFactor42()*100)+'%');line('疾風のブーツ +15%、強化1段階ごとに+2%。累計移動 約'+Math.floor(travel42.distance)+'m');for(const [key,m] of Object.entries(mounts42)){const owned=travel42.owned.includes(key);const p=line(m.name+' / 速度 +'+m.boost*100+'% / Lv.'+m.lv+' / '+m.cost+'G ');const b=document.createElement('button');b.textContent=owned?(travel42.selected===key?'選択中':'選択'):'解放';b.disabled=!cloudReady||(owned?travel42.selected===key:character.level<m.lv||goldCoins<m.cost);b.onclick=()=>{if(!cloudReady)return;if(!travel42.owned.includes(key)){if(character.level<m.lv||goldCoins<m.cost)return;goldCoins-=m.cost;travel42.owned.push(key);}dismount42();travel42.selected=key;updateStatus();saveGame();showTravel42();};p.appendChild(b);}line('騎乗中は戦闘開始時・洞窟入場時に自動下馬。神竜は地上移動専用。');}
 extraMenu('乗り物・移動速度',()=>{showTravel42();openPanel('travelPanel42');});
@@ -2229,6 +2241,10 @@ const tick126=tickV5;tickV5=function(dt){tick126(dt);normal126.offset.x=(normal1
 sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;renderer.toneMappingExposure=1.05;
 $('logo').textContent='PROJECT: DIVINITY · V128';
 
+// V129: native mesh isolation and mounted render pose
+const nativeParts129=[...player.children];
+const nativeHair129=nativeParts129.filter(o=>o===hair108||o===hair||o===fringe||locks61.includes(o)||(o.isMesh&&o.material===hairMat));
+$('logo').textContent='PROJECT: DIVINITY · V129';
 // START
 buildScenery("island");
 updateStatus();
