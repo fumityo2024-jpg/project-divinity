@@ -309,6 +309,79 @@ body.position.y=1.45;
 body.castShadow=true;
 player.add(body);
 
+// CHARACTER ARMS
+const armArmorMat = new THREE.MeshStandardMaterial({
+  color: 0x263c58,
+  metalness: 0.65,
+  roughness: 0.35
+});
+
+const armJointMat = new THREE.MeshStandardMaterial({
+  color: 0xb9c9d8,
+  metalness: 0.55,
+  roughness: 0.4
+});
+
+function buildArm(sign){
+  const arm = new THREE.Group();
+
+  // Shoulder position
+  arm.position.set(sign * 0.48, 1.35, 0);
+
+  // Upper arm
+  const upper = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.13, 0.16, 0.45, 12),
+    armArmorMat
+  );
+  upper.position.set(sign * 0.04, -0.24, 0);
+  arm.add(upper);
+
+  // Elbow
+  const elbow = new THREE.Mesh(
+    new THREE.SphereGeometry(0.13, 12, 12),
+    armJointMat
+  );
+  elbow.position.set(sign * 0.08, -0.47, 0);
+  arm.add(elbow);
+
+  // Forearm
+  const forearm = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.10, 0.13, 0.42, 12),
+    armArmorMat
+  );
+  forearm.position.set(sign * 0.10, -0.67, 0);
+  arm.add(forearm);
+
+  // Hand
+  const hand = new THREE.Mesh(
+    new THREE.SphereGeometry(0.13, 12, 12),
+    armJointMat
+  );
+  hand.scale.set(0.9, 1.1, 0.8);
+  hand.position.set(sign * 0.13, -0.91, 0.02);
+  arm.add(hand);
+
+  // Shoulder armor
+  const shoulder = new THREE.Mesh(
+    new THREE.SphereGeometry(0.22, 12, 12),
+    goldMat
+  );
+  shoulder.scale.set(1.1, 0.65, 1);
+  shoulder.position.set(0, -0.03, 0);
+  arm.add(shoulder);
+
+  return arm;
+}
+
+const rightArm = buildArm(1);
+const leftArm = buildArm(-1);
+
+rightArm.rotation.z = -0.15;
+leftArm.rotation.z = 0.15;
+
+player.add(rightArm);
+player.add(leftArm);
+
 // Neck
 const neck=new THREE.Mesh(
   new THREE.CylinderGeometry(.16,.18,.25,12),
@@ -1626,18 +1699,39 @@ function animate(){
   slime.position.y=.65+Math.sin(clock.elapsedTime*3)*.12;
   monster.rotation.y+=dt*.3;
 
-if(attacking>0){
-  attacking=Math.max(0,attacking-dt);
 
-  const progress=1-attacking/.42;
-  const swing=Math.sin(progress*Math.PI);
+if(attacking > 0){
+  attacking = Math.max(0, attacking - dt);
 
-  swordPivot.rotation.z=-swing*1.65;
-  swordPivot.rotation.x=swing*.25;
+  const progress = 1 - attacking / 0.42;
+  const swing = Math.sin(progress * Math.PI);
+
+  // Sword swing
+  swordPivot.rotation.z = -swing * 1.65;
+  swordPivot.rotation.x = swing * 0.25;
+
+  // Right arm movement
+  rightArm.rotation.z = -0.15 - swing * 1.25;
+  rightArm.rotation.x = swing * 0.3;
+
+  // Left arm balance
+  leftArm.rotation.z = 0.15 + swing * 0.22;
+
+  // Upper body movement
+  body.rotation.z = -swing * 0.08;
+
 }else{
-  swordPivot.rotation.z=0;
-  swordPivot.rotation.x=0;
+  swordPivot.rotation.z = 0;
+  swordPivot.rotation.x = 0;
+
+  rightArm.rotation.z = -0.15;
+  rightArm.rotation.x = 0;
+
+  leftArm.rotation.z = 0.15;
+
+  body.rotation.z = 0;
 }
+
 
   updateCamera();
 
