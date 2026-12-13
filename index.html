@@ -356,6 +356,25 @@ html, body {
     <div id="expInfo"></div>
     <div id="pointInfo"></div>
     <div id="statList"></div>
+    <div id="equipmentInfo" style="
+  margin-top:12px;
+  padding:10px;
+  background:#ffffff0d;
+  border:1px solid #d5b66c55;
+  border-radius:10px;
+  font-size:12px;
+  line-height:2;
+">
+  <b style="color:#e8c879;">EQUIPMENT</b>
+  <div id="weaponInfo">武器：なし</div>
+  <div id="armorInfo">防具：なし</div>
+  <div id="accessoryInfo">装飾品：なし</div>
+  <div id="defenseInfo">防御力：0</div>
+      <div id="attackInfo">攻撃力：15</div>
+<div id="maxHpInfo">最大HP：100</div>
+</div>
+
+
     <button id="closeStatus">CLOSE</button>
   </div>
 
@@ -538,6 +557,20 @@ head.position.y=2.45;
 head.castShadow=true;
 player.add(head);
 
+// ARMOR VISUAL
+const armorMesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1.08,1.15,.68),
+  new THREE.MeshStandardMaterial({
+    color:0x8b5a35,
+    roughness:0.85
+  })
+);
+
+armorMesh.position.y=1.5;
+armorMesh.visible=false;
+armorMesh.castShadow=true;
+player.add(armorMesh);
+
 const hair=new THREE.Mesh(
   new THREE.SphereGeometry(.4,16,12,0,Math.PI*2,0,Math.PI*.55),
   new THREE.MeshStandardMaterial({color:0x342b32})
@@ -548,12 +581,46 @@ player.add(hair);
 const sword=new THREE.Mesh(
   new THREE.BoxGeometry(.12,1.3,.2),goldMat
 );
+  // 装備による剣の見た目変更
+function updateEquipmentAppearance(){
+
+  if(equipment.weapon){
+    sword.material = new THREE.MeshStandardMaterial({
+      color:0xcbd8e8,
+      metalness:0.9,
+      roughness:0.2
+    });
+
+    sword.scale.set(1.25,1.1,1.25);
+  }else{
+    sword.material = goldMat;
+    sword.scale.set(1,1,1);
+  }
+armorMesh.visible = !!equipment.armor;
+  magicAura.visible = !!equipment.accessory;
+}
 sword.position.set(.62,1.5,0);
 sword.rotation.z=-.35;
 player.add(sword);
 
 player.position.set(0,1.1,3);
 scene.add(player);
+  
+// MAGIC RING EFFECT
+const magicAura = new THREE.Mesh(
+  new THREE.TorusGeometry(0.85,0.045,8,48),
+  new THREE.MeshBasicMaterial({
+    color:0x65dfff,
+    transparent:true,
+    opacity:0.85
+  })
+);
+
+magicAura.rotation.x=Math.PI/2;
+magicAura.position.y=0.15;
+magicAura.visible=false;
+player.add(magicAura);
+
 
 // MONSTER
 const monster=new THREE.Group();
@@ -751,6 +818,23 @@ function updateRPGUI(){
     row.append(name,button);
     list.appendChild(row);
   }
+  document.getElementById("weaponInfo").textContent =
+  "武器："+(equipment.weapon ? equipment.weapon.name : "なし");
+
+document.getElementById("armorInfo").textContent =
+  "防具："+(equipment.armor ? equipment.armor.name : "なし");
+
+document.getElementById("accessoryInfo").textContent =
+  "装飾品："+(equipment.accessory ? equipment.accessory.name : "なし");
+
+document.getElementById("defenseInfo").textContent =
+  "防御力："+defense;
+  
+  document.getElementById("attackInfo").textContent =
+  "攻撃力："+(5+character.stats.POW*2+(equipment.weapon ? equipment.weapon.bonus : 0));
+
+document.getElementById("maxHpInfo").textContent =
+  "最大HP："+character.maxHp;
 }
 
 // STATUS PANEL
@@ -884,6 +968,7 @@ function craftItem(id){
   updateInventoryUI();
   updateRPGUI();
   updateBlacksmithUI();
+  updateEquipmentAppearance();
 }
 
 
@@ -1143,6 +1228,7 @@ function updateCamera(){
 
   camera.lookAt(target);
 }
+
 updateCamera();
 
 // TOUCH CONTROLS
@@ -1281,7 +1367,17 @@ function animate(){
       const deathScreen = document.getElementById("deathScreen");
       if (deathScreen) deathScreen.remove();
     }
-
+if(magicAura.visible){
+  magicAura.rotation.z += dt*1.5;
+  magicAura.material.opacity =
+    0.55 + Math.sin(clock.elapsedTime*4)*0.3;
+}
+    // MAGIC AURA ANIMATION
+if(magicAura.visible){
+  magicAura.rotation.z += dt*1.5;
+  magicAura.material.opacity =
+    0.55 + Math.sin(clock.elapsedTime*4)*0.3;
+}
     updateCamera();
     renderer.render(scene,camera);
     return;
