@@ -77,7 +77,7 @@ button:disabled{opacity:.4}
   <div id="enemyBar"><div id="enemyFill"></div></div>
   <div id="enemyHP"></div>
  </div>
- <div id="message">新たな冒険が始まる。</div>
+ <div id="message" style="display:none"></div>
  <button id="menuPlus">＋</button>
  <div id="joystick"><div id="stick"></div></div>
  <div id="actions">
@@ -161,11 +161,11 @@ window.addEventListener("error",e=>{
 });
 
 function say(t){
- $("message").textContent=t;
- $("toast").textContent=t;
- $("toast").style.opacity=1;
+ const m=$("message"), toast=$("toast");
+ m.textContent=t; m.style.display="block";
+ toast.style.opacity=0;
  clearTimeout(say.timer);
- say.timer=setTimeout(()=>$("toast").style.opacity=0,2200);
+ say.timer=setTimeout(()=>{m.style.display="none";m.textContent="";},2200);
 }
 
 function openPanel(id){
@@ -1659,6 +1659,27 @@ extraPanel('social46','冒険者ネットワーク','<p id="social46status"></p>
 let social46epoch=0;
 async function social46(){const epoch=++social46epoch, root=$('social46body'), status=$('social46status');root.replaceChildren();if(!cloudReady||!session){status.textContent='ログインが必要です';return;}const uid=session.user.id;status.textContent='読み込み中';const call=async(name,args)=>{const {data,error}=await cloud.rpc(name,args);if(error)throw error;return data;};const line=t=>{const p=document.createElement('p');p.textContent=t;root.appendChild(p);return p;};const btn=(p,t,fn)=>{const b=document.createElement('button');b.textContent=t;p.appendChild(b);b.onclick=async()=>{b.disabled=true;try{if(session?.user.id!==uid)throw Error('再ログインしてください');await fn();await social46();}catch(e){status.textContent=e.message;b.disabled=false;}};};const input=(placeholder)=>{const i=document.createElement('input');i.placeholder=placeholder;i.maxLength=32;root.appendChild(i);return i;};try{const data=await call('divinity_social_read',{});if(epoch!==social46epoch||session?.user.id!==uid)return;status.textContent='接続済み';const name=input('冒険者名');name.value=data.me||'';btn(root,'名前登録',()=>call('divinity_social_action',{op:'name',arg:name.value}));line('フレンド（相互承認制）');const target=input('相手の冒険者名');btn(root,'申請',()=>call('divinity_social_action',{op:'friend',arg:target.value}));for(const f of data.friends||[]){const p=line(f.name+' / '+(f.accepted?'承認済み':f.incoming?'受信申請':'申請中'));if(f.incoming&&!f.accepted)btn(p,'承認',()=>call('divinity_social_action',{op:'accept',arg:f.id}));btn(p,'削除',()=>call('divinity_social_action',{op:'remove',arg:f.id}));}for(const kind of ['party','guild']){line(kind==='party'?'パーティー（最大4人）':'ギルド（最大30人）');const g=data.groups?.find(x=>x.kind===kind);if(g){line(g.name+' / '+g.members.join('、'));line('参加コード：'+g.id);btn(root,'脱退',()=>call('divinity_social_action',{op:'leave_'+kind,arg:''}));}else{const n=input('グループ名');btn(root,'作成',()=>call('divinity_social_action',{op:'create_'+kind,arg:n.value}));const code=input('参加コード');code.maxLength=36;btn(root,'参加',()=>call('divinity_social_action',{op:'join_'+kind,arg:code.value}));}}line('協力戦闘・共有報酬・取引は未対応。');}catch(e){status.textContent='接続エラー：'+e.message;}}
 $('social46refresh').onclick=social46;extraMenu('フレンド・パーティー・ギルド',()=>{openPanel('social46');void social46();});$('logo').textContent='PROJECT: DIVINITY · V46';
+
+
+// V48: party status and database-backed party chat
+extraPanel('party48','パーティー通信','<p id="partyStatus48"></p><div id="partyMembers48"></div><div id="partyChat48" style="height:100px;overflow:auto"></div><input id="partyText48" maxlength="120" placeholder="メッセージ"><button id="partySend48">送信</button><button id="partyRefresh48">更新</button>');
+let partyBusy48=false, partyTime48=0, partyUid48=null;
+async function syncParty48(){
+ if(partyBusy48||!cloudReady||!session||!cloud)return;
+ partyBusy48=true;const uid=session.user.id;
+ try{const {data,error}=await cloud.rpc('dv_party_sync',{px:player.position.x,pz:player.position.z,zone_name:String(currentZone),hp_pct:Math.max(0,Math.min(100,Math.round(character.hp/Math.max(1,character.maxHp)*100))),in_cave:!!nest11});
+ if(error)throw error;if(session?.user.id!==uid)return;
+ const root=$('partyMembers48'),chat=$('partyChat48');root.replaceChildren();chat.replaceChildren();partyUid48=uid;
+ $('partyStatus48').textContent=data.group||'パーティー未所属';
+ for(const m of data.members||[]){const p=document.createElement('p');p.textContent=m.name+' / '+(m.online?'HP '+m.hp+'% / '+m.zone+(m.cave?' 洞窟':'')+' / '+Math.round(m.x)+','+Math.round(m.z):'未接続');root.appendChild(p);}
+ for(const m of data.messages||[]){const p=document.createElement('div');p.textContent=m.name+'：'+m.body;chat.appendChild(p);}chat.scrollTop=chat.scrollHeight;
+ }catch(e){if(session?.user.id===uid)$('partyStatus48').textContent='通信エラー：'+e.message;}finally{partyBusy48=false;}
+}
+$('partySend48').onclick=async()=>{const b=$('partySend48'),i=$('partyText48'),msg=i.value.trim();if(!msg||!session||!cloudReady)return;b.disabled=true;try{const {error}=await cloud.rpc('dv_party_message',{message_text:msg});if(error)throw error;i.value='';await syncParty48();}catch(e){$('partyStatus48').textContent=e.message;}finally{b.disabled=false;}};
+$('partyRefresh48').onclick=syncParty48;
+extraMenu('パーティー通信',()=>{openPanel('party48');void syncParty48();});
+const tick48=tickV5;tickV5=function(dt){tick48(dt);if(partyUid48&&partyUid48!==session?.user.id){$('partyMembers48').replaceChildren();$('partyChat48').replaceChildren();$('partyStatus48').textContent='未接続';partyUid48=null;}partyTime48+=dt;if(partyTime48>=5){partyTime48=0;void syncParty48();}};
+$('logo').textContent='PROJECT: DIVINITY · V48';
 
 // START
 buildScenery("island");
