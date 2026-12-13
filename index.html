@@ -2019,20 +2019,20 @@ const tick105=tickV5;tickV5=function(dt){tick105(dt);const outdoors=!nest11&&['i
 $('logo').textContent='PROJECT: DIVINITY · V105';
 
 // V106: animated external character, optional with safe fallback
-const avatar106URL='https://vinish-models.pages.dev/knights/plate-armour-knight.glb';
+const avatar106URL='./plate-armour-knight.glb';
 let avatar106Busy=false, avatar106Mode=false, avatar106Bone=null, avatar106Weapon=null;
 const avatar106OriginalReset=$('modelResetV5').onclick;
 function reset106(){if(avatar106Weapon){avatar106Weapon.removeFromParent();avatar106Weapon=null;}avatar106Bone=null;avatar106Mode=false;avatar106OriginalReset();}
 $('modelResetV5').onclick=reset106;
 async function enable106(){if(profile.job!=='warrior')return say('騎士モデルは戦士専用です');if(avatar106Busy)return;avatar106Busy=true;try{
  const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
- const gltf=await new GLTFLoader().loadAsync(avatar106URL);
+ const response=await fetch(avatar106URL);if(!response.ok)throw Error('HTTP '+response.status+' : '+avatar106URL);const bytes=await response.arrayBuffer();if(new DataView(bytes).getUint32(0,true)!==0x46546c67)throw Error('GLB形式ではありません');const gltf=await new GLTFLoader().parseAsync(bytes,new URL('.',location.href).href);
  const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const h=box.max.y-box.min.y;if(!(h>0))throw Error('invalid model');root.scale.multiplyScalar(2.8/h);root.updateMatrixWorld(true);root.position.y=-new THREE.Box3().setFromObject(root).min.y;root.rotation.y=0;
  let hand=null;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}if(o.isBone&&/(?:right[_. -]?hand|hand[_. -]?(?:r|right))/i.test(o.name))hand=o;});
  reset106();modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;
  for(const clip of gltf.animations){const n=clip.name.toLowerCase();if(n.includes('idle'))modelActions.idle=modelMixer.clipAction(clip);if(n.includes('walk'))modelActions.walk=modelMixer.clipAction(clip);if(n.includes('run'))modelActions.run=modelMixer.clipAction(clip);}
  avatar106Bone=null;avatar106Mode=true;say('外部3Dモデルを導入しました');
- }catch(e){say('モデル取得失敗：標準モデルで遊べます');}finally{avatar106Busy=false;}}
+ }catch(e){console.error(e);say('モデル取得失敗：'+(e.message||String(e)));alert('騎士モデル読み込み失敗：'+(e.message||String(e)));}finally{avatar106Busy=false;}}
 extraPanel('avatar106','高精細騎士モデル','<p>戦士専用の外部騎士モデル。待機・歩行・走行付き。固定衣装・武器。<br>Plate Armour Knight by <a href="https://vinish.dev/free-3d-models/" target="_blank" rel="noopener">vinish.dev</a> / <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>（表示サイズ調整）</p><button id="avatarEnable106">騎士モデルを読み込む</button><button id="avatarDisable106">標準モデルに戻す</button><p>顔・防具の外観変更は標準モデルで確認してください。</p>');
 extraMenu('新3Dキャラクター',()=>openPanel('avatar106'));
 $('avatarEnable106').onclick=()=>void enable106();$('avatarDisable106').onclick=reset106;
@@ -2227,7 +2227,7 @@ const scenery126=buildScenery;buildScenery=function(type){scenery126(type);decor
 const wave126=document.createElement('canvas');wave126.width=wave126.height=128;const wg126=wave126.getContext('2d');const im126=wg126.createImageData(128,128);for(let y=0;y<128;y++)for(let x=0;x<128;x++){const a=x*Math.PI/64,b=y*Math.PI/64,i=(y*128+x)*4;im126.data[i]=128+35*Math.cos(a*3+b*2);im126.data[i+1]=128+35*Math.cos(b*4-a*2);im126.data[i+2]=245;im126.data[i+3]=255;}wg126.putImageData(im126,0,0);const normal126=new THREE.CanvasTexture(wave126);normal126.wrapS=normal126.wrapT=THREE.RepeatWrapping;normal126.repeat.set(160,160);water.material.normalMap=normal126;water.material.normalScale.set(.35,.35);water.material.roughness=.3;water.material.needsUpdate=true;
 const tick126=tickV5;tickV5=function(dt){tick126(dt);normal126.offset.x=(normal126.offset.x+dt*.018)%1;normal126.offset.y=(normal126.offset.y+dt*.009)%1;};
 sun.shadow.normalBias=.035;sun.shadow.bias=-.00015;renderer.toneMappingExposure=1.05;
-$('logo').textContent='PROJECT: DIVINITY · V127';
+$('logo').textContent='PROJECT: DIVINITY · V128';
 
 // START
 buildScenery("island");
