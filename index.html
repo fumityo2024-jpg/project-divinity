@@ -1834,6 +1834,26 @@ async function read84(){if(poll84||!session||!cloudReady||!partyMode74)return;po
 const tick84=tickV5;tickV5=function(dt){tick84(dt);const uid=session?.user.id||'';if(uid!==eventUid84||eventGroup84!==partyMode74){eventUid84=uid;eventGroup84=partyMode74;cursor84=null;anim84.clear();}for(const [n,end] of anim84){const a=partyActors72.get(n);if(end<=performance.now()||!a){anim84.delete(n);continue;}if(a.root.rotation.z===0)a.limbs[3].rotation.x=-1.6*Math.sin((end-performance.now())/450*Math.PI);}timer84+=dt;if(timer84>=.8){timer84=0;void read84();}};
 $('logo').textContent='PROJECT: DIVINITY · V84';
 
+// V85–90: party cave expedition and recruitment
+extraPanel('expedition90','パーティー遠征','<p>現在の島の地下洞窟で協力討伐。制限時間10分、20体討伐で宝箱。</p><div id="expStatus90"></div><button id="expStart90">遠征開始</button><button id="expEnter90">洞窟へ入る</button><button id="expClaim90">宝箱を受け取る</button><button id="expRefresh90">更新</button><hr><p>パーティー募集</p><input id="expNote90" maxlength="60" placeholder="募集コメント"><button id="expPost90">募集掲載</button><button id="expRemove90">募集終了</button><div id="expBoard90"></div>');
+let expBusy90=false,expData90=null;
+async function expedition90(op,arg=''){if(expBusy90||!session||!cloudReady)return;expBusy90=true;const uid=session.user.id;try{const {data,error}=await cloud.rpc('dv_expedition94',{op,arg,difficulty:$('difficulty94').value});if(error)throw error;if(session?.user.id!==uid)return;expData90=data;const r=data.run;$('expStatus90').textContent=r?('遠征 '+r.area+' / '+r.kills+'/'+(r.goal||20)+' / '+(r.kills>=(r.goal||20)?'クリア':r.expired?'時間切れ':'残り '+r.seconds+'秒')):'遠征未開始';$('expClaim90').disabled=!r||r.kills<(r.goal||20)||!r.eligible||r.received;$('expEnter90').disabled=!r||r.expired||r.kills>=(r.goal||20);$('expStart90').disabled=!!r&&!r.expired;if(r?.received)$('expStatus90').textContent+=' / 報酬受取済み';if(data.claimed){const reward94=r?.reward||500;goldCoins+=reward94;inventory.push('古代の宝石','強化石','強化石');gainEXP(reward94);updateInventoryUI();updateStatus();saveGame();say('遠征宝箱：'+reward94+'G / EXP '+reward94);}const b=$('expBoard90');b.replaceChildren();for(const p of data.board||[]){const c=card10(b,p.name+' / '+p.count+'/4 / '+p.note);btn10(c,'参加',()=>expedition90('join',p.id),partyMode74||p.count>=4);}}catch(e){$('expStatus90').textContent=e.message;}finally{expBusy90=false;}}
+$('expStart90').onclick=()=>expedition90('start',String(currentZone)+':1');$('expEnter90').onclick=()=>{if(dead||!partyMode74||!expData90?.run)return say('遠征を開始してください');const r=expData90.run;if(r.area!==String(currentZone)+':1')return say('遠征対象の島へ移動してください');if(!nest11)enterNest18();closePanels();};$('expClaim90').onclick=()=>expedition90('claim');$('expRefresh90').onclick=()=>expedition90('read');$('expPost90').onclick=()=>expedition90('post',$('expNote90').value);$('expRemove90').onclick=()=>expedition90('remove');extraMenu('パーティー遠征・募集',()=>{openPanel('expedition90');void expedition90('read');});
+let expTimer91=0;const tick91=tickV5;tickV5=function(dt){tick91(dt);expTimer91+=dt;if(expTimer91>=3){expTimer91=0;if($('expedition90').style.display==='block')void expedition90('read');}};
+$('logo').textContent='PROJECT: DIVINITY · V91';
+
+
+extraPanel('leader93','パーティー管理','<p id="leaderStatus93"></p><div id="leaderMembers93"></div><button id="leaderRefresh93">更新</button>');
+let leaderBusy93=false;
+async function leader93(op='read',arg=''){if(leaderBusy93)return;if(!session||!cloudReady){$('leaderStatus93').textContent='ログインしてください';return;}leaderBusy93=true;const uid=session.user.id;try{const {data,error}=await cloud.rpc('dv_leader93',{op,arg});if(error)throw error;if(session?.user.id!==uid)return;const root=$('leaderMembers93');root.replaceChildren();$('leaderStatus93').textContent=data.leader?'リーダー：'+data.leader:'パーティー未加入';for(const m of data.members||[]){const c=card10(root,m.name+(m.id===data.leader_id?' ★リーダー':''));if(data.mine&&m.id!==uid){btn10(c,'リーダー交代',()=>{if(confirm(m.name+' にリーダーを譲りますか？'))void leader93('transfer',m.id);});btn10(c,'追放',()=>{if(confirm(m.name+' を追放しますか？'))void leader93('kick',m.id);});}}}catch(e){$('leaderStatus93').textContent=e.message;}finally{leaderBusy93=false;}}
+$('leaderRefresh93').onclick=()=>leader93();extraMenu('パーティー管理',()=>{openPanel('leader93');void leader93();});
+$('logo').textContent='PROJECT: DIVINITY · V93';
+
+// V95: expedition difficulty and leader gate
+const difficulty94=document.createElement('select');difficulty94.id='difficulty94';difficulty94.innerHTML='<option value="normal">NORMAL：20体 / 500G・EXP</option><option value="hard">HARD：30体 / 1000G・EXP</option><option value="expert">EXPERT：40体 / 1500G・EXP</option>';$('expStart90').before(difficulty94);
+$('expedition90').querySelector('p').textContent='地下洞窟遠征：制限時間10分。リーダーが難易度を選択して開始。';
+$('logo').textContent='PROJECT: DIVINITY · V94';
+
 // START
 buildScenery("island");
 updateStatus();
