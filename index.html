@@ -1671,14 +1671,15 @@ async function syncParty48(){
  if(error)throw error;if(session?.user.id!==uid)return;
  const root=$('partyMembers48'),chat=$('partyChat48');root.replaceChildren();chat.replaceChildren();partyUid48=uid;
  $('partyStatus48').textContent=data.group||'パーティー未所属';
- for(const m of data.members||[]){const p=document.createElement('p');p.textContent=m.name+' / '+(m.online?'HP '+m.hp+'% / '+m.zone+(m.cave?' 洞窟':'')+' / '+Math.round(m.x)+','+Math.round(m.z):'未接続');root.appendChild(p);}
+ applyParty72(data,uid);
+ for(const m of data.members||[]){const p=document.createElement('p');p.textContent=m.name+' / '+(m.online?'HP '+m.hp+'% / '+m.zone+(m.cave?' 洞窟':'')+' / '+Math.round(m.x)+','+Math.round(m.z):'未接続');root.appendChild(p);if(m.online&&m.name!==selfParty72(data)){btn10(p,"合流",()=>joinParty72(m));}}
  for(const m of data.messages||[]){const p=document.createElement('div');p.textContent=m.name+'：'+m.body;chat.appendChild(p);}chat.scrollTop=chat.scrollHeight;
  }catch(e){if(session?.user.id===uid)$('partyStatus48').textContent='通信エラー：'+e.message;}finally{partyBusy48=false;}
 }
 $('partySend48').onclick=async()=>{const b=$('partySend48'),i=$('partyText48'),msg=i.value.trim();if(!msg||!session||!cloudReady)return;b.disabled=true;try{const {error}=await cloud.rpc('dv_party_message',{message_text:msg});if(error)throw error;i.value='';await syncParty48();}catch(e){$('partyStatus48').textContent=e.message;}finally{b.disabled=false;}};
 $('partyRefresh48').onclick=syncParty48;
 extraMenu('パーティー通信',()=>{openPanel('party48');void syncParty48();});
-const tick48=tickV5;tickV5=function(dt){tick48(dt);if(partyUid48&&partyUid48!==session?.user.id){$('partyMembers48').replaceChildren();$('partyChat48').replaceChildren();$('partyStatus48').textContent='未接続';partyUid48=null;}partyTime48+=dt;if(partyTime48>=5){partyTime48=0;void syncParty48();}};
+const tick48=tickV5;tickV5=function(dt){tick48(dt);if(partyUid48&&partyUid48!==session?.user.id){$('partyMembers48').replaceChildren();$('partyChat48').replaceChildren();$('partyStatus48').textContent='未接続';partyUid48=null;}partyTime48+=dt;if(partyTime48>=2){partyTime48=0;void syncParty48();}};
 $('logo').textContent='PROJECT: DIVINITY · V48';
 
 // V52: isolated server-backed party raid
@@ -1744,6 +1745,46 @@ const locks61=[];for(const s of [-1,1]){const l=mesh(player,new THREE.CapsuleGeo
 const look61=applyLook;applyLook=function(){look61();head.scale.y=profile.face==='2'?1.23:1.1;for(const l of locks61)l.visible=profile.style==='2'&&!equipment.helmet;};
 const equip61=updateEquipAppearance;updateEquipAppearance=function(){equip61();for(const l of locks61)l.visible=profile.style==='2'&&!equipment.helmet;};
 apply61();applyLook();$('logo').textContent='PROJECT: DIVINITY · V61';
+
+// V62–71: local life skills, resource nodes, production and housing.
+const lifeKinds71=['釣り','採掘','採集','料理','加工','生産'];
+const materials71=['川魚','鉄鉱石','薬草','焼き魚','鉄の延べ棒','木材'];
+const fresh71=()=>({xp:{},bag:{},seen:[],house:false,furniture:[],claimed:0,buff:0,total:0});
+let life71=fresh71(),cool71=0;
+const save71=createSaveData,load71=loadGame;
+createSaveData=function(){return {...save71(),life71:JSON.parse(JSON.stringify(life71))};};
+loadGame=function(show=false){const ok=load71(show);life71=fresh71();if(ok){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)).life71||{};for(const k of lifeKinds71)life71.xp[k]=Math.max(0,Math.min(1000000,Number(d.xp?.[k])||0));for(const k of materials71)life71.bag[k]=Math.max(0,Math.min(9999,Math.floor(Number(d.bag?.[k])||0)));life71.seen=materials71.filter(k=>d.seen?.includes(k));life71.house=d.house===true;life71.furniture=['ベッド','机','ランタン'].filter(k=>d.furniture?.includes(k));life71.total=Math.max(0,Number(d.total)||0);life71.claimed=Math.min(Math.floor(life71.total/10),Math.max(0,Number(d.claimed)||0));life71.buff=Math.min(Date.now()+300000,Number(d.buff)||0);}catch{}}return ok;};
+const rank71=k=>1+Math.floor(Math.sqrt((life71.xp[k]||0)/20));
+const count71=k=>life71.bag[k]||0;
+function add71(k,n){life71.bag[k]=Math.min(9999,count71(k)+n);if(!life71.seen.includes(k))life71.seen.push(k);}
+function done71(k){life71.xp[k]=(life71.xp[k]||0)+10;life71.total++;updateStatus();updateInventoryUI();saveGame();}
+const nodes71=[];const nodeRoot71=group(scene);
+for(const [kind,item,x,z,color] of [['釣り','川魚',-12,12,0x48bce5],['採掘','鉄鉱石',15,12,0x9aa7b5],['採集','薬草',-15,-12,0x56ba62],['採集','木材',15,-12,0x96653a]]){const g=group(nodeRoot71,x,GROUND_Y,z);if(kind==='釣り'){mesh(g,new THREE.CylinderGeometry(2,2,.08,32),mat(color),0,.05,0);mesh(g,new THREE.TorusGeometry(1.3,.04,8,24),mat(0xc3faff),0,.12,0).rotation.x=Math.PI/2;}else if(item==='薬草'){for(let i=0;i<5;i++)mesh(g,new THREE.ConeGeometry(.16,.65,6),mat(color),Math.sin(i*2)*.4,.32,Math.cos(i*2)*.4);}else mesh(g,new THREE.DodecahedronGeometry(.65),mat(color),0,.5,0);nodes71.push({kind,item,g,ready:0});}
+const near71=()=>nodes71.find(n=>distance11(n.g.position,player.position)<3.5);
+const gather71=actionV5('gather71','採集',()=>{const n=near71();if(!cloudReady||dead||nest11||!n||Date.now()<n.ready||Date.now()<cool71)return;cool71=Date.now()+1200;n.ready=Date.now()+8000;add71(n.item,rank71(n.kind)>=5?2:1);done71(n.kind);say(n.item+' 獲得！');});gather71.style.display='none';
+const atk71=attackPower;attackPower=function(){return Math.round(atk71()*(Date.now()<life71.buff?1.1:1));};
+const house71=group(scene,24,GROUND_Y,0);mesh(house71,new THREE.BoxGeometry(4,2.8,4),mat(0xc5a27b),0,1.4,0);mesh(house71,new THREE.ConeGeometry(3.2,1.8,4),mat(0x84483b),0,3.5,0).rotation.y=Math.PI/4;mesh(house71,new THREE.BoxGeometry(.85,1.8,.12),mat(0x573d2b),0,.9,2.04);
+const furn71={};for(const [name,x,z,c] of [['ベッド',-2,3,0x6d86b9],['机',0,3,0x8c613b],['ランタン',2,3,0xffcc66]]){const g=group(house71,x,0,z);mesh(g,new THREE.BoxGeometry(name==='ベッド'?1.6:.65,.45,name==='ベッド'?.85:.65),mat(c),0,.35,0);furn71[name]=g;}
+extraPanel('life71','生活・生産・マイホーム','<div id="lifeBody71"></div>');
+function show71(){const root=$('lifeBody71');root.replaceChildren();card10(root,'所持金 '+goldCoins+'G / 生活行動 '+life71.total+'回');card10(root,'資源地点：原点から南北東西約12〜15m。近づくと採集ボタンが出ます。');for(const k of lifeKinds71)card10(root,k+' Lv.'+rank71(k)+' / XP '+(life71.xp[k]||0));card10(root,'素材袋：'+materials71.map(k=>k+' ×'+count71(k)).join(' / '));
+function buy(name,cost,fn){btn10(root,name+' '+cost+'G',()=>{if(!cloudReady||goldCoins<cost)return;goldCoins-=cost;fn();updateStatus();updateInventoryUI();saveGame();show71();},!cloudReady||goldCoins<cost);}
+function recipe(label,kind,req,fn){btn10(root,label,()=>{if(!cloudReady||!req.every(([k,n])=>count71(k)>=n))return;for(const [k,n] of req)life71.bag[k]-=n;fn();done71(kind);show71();},!cloudReady||!req.every(([k,n])=>count71(k)>=n));}
+card10(root,'生活商店');buy('薬草',15,()=>add71('薬草',1));buy('木材',20,()=>add71('木材',1));card10(root,'料理・加工・生産');recipe('焼き魚（川魚2）','料理',[['川魚',2]],()=>add71('焼き魚',1));btn10(root,'焼き魚を食べる：5分間攻撃力+10%',()=>{if(!cloudReady||!count71('焼き魚'))return;life71.bag['焼き魚']--;life71.buff=Date.now()+300000;saveGame();show71();},!cloudReady||!count71('焼き魚'));recipe('鉄の延べ棒（鉄鉱石3）','加工',[['鉄鉱石',3]],()=>add71('鉄の延べ棒',1));recipe('強化石（延べ棒2・木材1）','生産',[['鉄の延べ棒',2],['木材',1]],()=>inventory.push('強化石'));recipe('回復薬（薬草2）','生産',[['薬草',2]],()=>inventory.push('回復薬'));card10(root,'マイホーム：'+(life71.house?'所有済み（原点東24m）':'未購入'));if(!life71.house)buy('家を購入',1500,()=>life71.house=true);else for(const name of Object.keys(furn71))if(!life71.furniture.includes(name))buy(name,150,()=>life71.furniture.push(name));else card10(root,name+' 配置済み');card10(root,'素材図鑑 '+life71.seen.length+'/'+materials71.length);btn10(root,'生活クエスト報酬（10行動ごとに200G）',()=>{if(!cloudReady||life71.claimed>=Math.floor(life71.total/10))return;life71.claimed++;goldCoins+=200;updateStatus();saveGame();show71();},!cloudReady||life71.claimed>=Math.floor(life71.total/10));}
+extraMenu('生活・生産・マイホーム',()=>{openPanel('life71');show71();});
+const tick71=tickV5;tickV5=function(dt){tick71(dt);nodeRoot71.visible=!nest11;for(const n of nodes71)n.g.visible=Date.now()>=n.ready;const n=near71();gather71.style.display=cloudReady&&!dead&&!nest11&&n&&Date.now()>=n.ready?'':'none';if(n)gather71.textContent=n.kind;house71.visible=life71.house&&!nest11&&currentZone==='island';for(const k of Object.keys(furn71))furn71[k].visible=life71.furniture.includes(k);};
+$('logo').textContent='PROJECT: DIVINITY · V71';
+
+
+// V72: render authenticated party snapshots in the same area.
+const partyActors72=new Map();let partySelf72='',partySelfUid72='',partyNameCheck72=0,partyNameBusy72=false;
+function selfParty72(){return partySelf72;}
+function removeParty72(name){const a=partyActors72.get(name);if(!a)return;scene.remove(a.root);a.root.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});partyActors72.delete(name);}
+function makeParty72(name){const root=group(scene),body=group(root);const cloth=mat(0x327ca5),skin72=mat(0xe8bc99);mesh(body,new THREE.CapsuleGeometry(.32,.65,4,8),cloth,0,1.18,0);mesh(body,new THREE.SphereGeometry(.28,12,8),skin72,0,1.98,0);mesh(body,new THREE.SphereGeometry(.29,12,8),mat(0x302b35),0,2.12,0);const limbs=[];for(const x of [-.19,.19]){const leg=group(body,x,.85,0);mesh(leg,new THREE.CapsuleGeometry(.11,.45,4,6),mat(0x243345),0,-.32,0);limbs.push(leg);}for(const x of [-.39,.39]){const arm=group(body,x,1.55,0);mesh(arm,new THREE.CapsuleGeometry(.09,.38,4,6),mat(0x327ca5),0,-.24,0);limbs.push(arm);}const c=document.createElement('canvas');c.width=512;c.height=96;const ctx=c.getContext('2d');ctx.fillStyle='#102536dd';ctx.fillRect(0,0,512,96);ctx.fillStyle='#8df6ff';ctx.font='bold 32px sans-serif';ctx.textAlign='center';ctx.fillText(name,256,59,490);const label=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));label.position.y=2.7;label.scale.set(3.2,.6,1);root.add(label);return {root,limbs,target:new THREE.Vector3(),last:0,zone:'',cave:false};}
+function applyParty72(data,uid){if(partySelfUid72!==uid||!partySelf72){for(const n of partyActors72.keys())removeParty72(n);return;}const seen=new Set();for(const m of data.members||[]){if(!m.online||m.name===partySelf72||!zones[m.zone]||!Number.isFinite(m.x)||!Number.isFinite(m.z))continue;seen.add(m.name);let a=partyActors72.get(m.name);if(!a){a=makeParty72(m.name);partyActors72.set(m.name,a);a.root.position.set(m.x,GROUND_Y,m.z);}if(a.zone!==m.zone||a.cave!==!!m.cave)a.root.position.set(m.x,GROUND_Y,m.z);a.target.set(m.x,GROUND_Y,m.z);a.zone=m.zone;a.cave=!!m.cave;a.last=performance.now();}for(const n of partyActors72.keys())if(!seen.has(n))removeParty72(n);}
+async function refreshPartyName72(){if(partyNameBusy72||!session||!cloudReady)return;partyNameBusy72=true;const uid=session.user.id;try{const {data,error}=await cloud.rpc('divinity_social_read');if(!error&&session?.user.id===uid){partySelfUid72=uid;partySelf72=data.me||'';}}finally{partyNameBusy72=false;}}
+function joinParty72(m){if(!cloudReady||dead||!m.online||!zones[m.zone])return;const r=regions.find(x=>x[0]===m.zone);if(!r||character.level<r[2])return say('移動先のレベル条件を満たしていません');if(nest11)exitNest18();if(currentZone!==m.zone)buildZone(m.zone);if(m.cave)enterNest18();if(!m.cave&&Math.hypot(m.x,m.z)<=WORLD_RADIUS)player.position.set(m.x,GROUND_Y,m.z+1);closePanels();saveGame();say('仲間のエリアに合流しました');void syncParty48();}
+const tick72=tickV5;tickV5=function(dt){tick72(dt);if(!cloudReady||!session||partySelfUid72!==session.user.id){for(const n of partyActors72.keys())removeParty72(n);partySelf72='';}partyNameCheck72+=dt;if(partyNameCheck72>=3){partyNameCheck72=0;void refreshPartyName72();}for(const [n,a] of partyActors72){if(performance.now()-a.last>8000){removeParty72(n);continue;}a.root.visible=a.zone===currentZone&&a.cave===!!nest11;const dx=a.target.x-a.root.position.x,dz=a.target.z-a.root.position.z;const moving=Math.hypot(dx,dz)>.12;if(moving)a.root.rotation.y=Math.atan2(dx,dz);a.root.position.lerp(a.target,Math.min(1,dt*3));a.limbs.forEach((l,i)=>l.rotation.x=moving?Math.sin(performance.now()/140+i*Math.PI)*.55:0);}};
+$('logo').textContent='PROJECT: DIVINITY · V72';
 
 // START
 buildScenery("island");
