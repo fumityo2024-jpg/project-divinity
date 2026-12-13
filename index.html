@@ -2083,6 +2083,8 @@ for(const side of [-1,1]){
 }
 const nose108=mesh(face108,new THREE.SphereGeometry(.045,16,12),skin,0,-.055,.304);nose108.scale.set(.7,1.25,.8);
 const lipMesh108=mesh(face108,new THREE.SphereGeometry(.052,16,8),lip108,0,-.135,.278);lipMesh108.scale.set(1,.19,.35);
+const brows112=face108.children.filter(o=>o.geometry?.type==='CapsuleGeometry');
+const eyes112=face108.children.filter(o=>o.material===white108||o.material===eyeMat||o.material===pupil108);
 const strands108=[];
 for(let i=0;i<9;i++){const angle=(i-4)*.17;const h=mesh(hair108,new THREE.CapsuleGeometry(.047,.23,5,10),hairMat,Math.sin(angle)*.36,.13+Math.cos(angle)*.035,.24);h.rotation.z=-angle-.35;strands108.push(h);}
 const tail108=mesh(hair108,new THREE.CapsuleGeometry(.09,.48,6,12),hairMat,0,-.17,-.32);tail108.rotation.x=.25;
@@ -2101,7 +2103,21 @@ const stage111=document.createElement('div');stage111.style.cssText='display:fle
 stage111.innerHTML='<div style="display:flex;gap:5px;flex-wrap:wrap"><button id="face111">顔アップ</button><button id="full111">全身</button><button id="left111">◀</button><button id="right111">▶</button></div><div id="zoom111note" style="font-size:11px">左右にドラッグして回転</div>';
 creation111.insertBefore(stage111,creation111.children[1]);
 let zoom111=true,angle111=0,drag111=null,dirty111=true,active111=false,style111='';
-const fields111={job:'jobSelect',hair:'hairPick',skin:'skinPick',eyes:'eyePick',face:'facePick',style:'stylePick'};
+// V112 appearance controls
+const defaults112={height:'1',build:'1',brow:'0',eyeShape:'0'};
+Object.assign(profile,defaults112);
+const controls112=document.createElement('div');
+controls112.innerHTML='<p>身長 <select id="height112"><option value="0.92">小柄</option><option value="1">標準</option><option value="1.08">長身</option></select> 体型 <select id="build112"><option value="0.9">細身</option><option value="1">標準</option><option value="1.1">がっしり</option></select></p><p>眉 <select id="brow112"><option value="0">自然</option><option value="1">シャープ</option><option value="2">平行</option></select> 目 <select id="eyeShape112"><option value="0">標準</option><option value="1">切れ長</option><option value="2">丸目</option></select></p>';
+$('createConfirm').before(controls112);
+const ids112={height:'height112',build:'build112',brow:'brow112',eyeShape:'eyeShape112'};
+const oldLook112=applyLook;
+const eyeBase112=eyes112.map(o=>o.scale.clone());
+applyLook=function(){oldLook112();const h=Number(profile.height),b=Number(profile.build);player.scale.set([.9,1,1.1].includes(b)?b:1,[.92,1,1.08].includes(h)?h:1,1);brows112.forEach((o,i)=>{const side=i===0?-1:1;o.rotation.z=Math.PI/2+side*(profile.brow==='1'?.35:profile.brow==='2'?0:.12);});eyes112.forEach((o,i)=>{o.scale.copy(eyeBase112[i]);o.scale.y*=profile.eyeShape==='1'?.72:profile.eyeShape==='2'?1.25:1;});};
+const oldShow112=showCreation;showCreation=function(){for(const [k,id] of Object.entries(ids112))$(id).value=profile[k]||defaults112[k];oldShow112();};
+// Existing menu retains the original function reference; synchronize on panel open as well.
+const oldOpen112=openPanel;openPanel=function(id){if(id==='creation')for(const [k,el] of Object.entries(ids112))$(el).value=profile[k]||defaults112[k];return oldOpen112(id);};
+const confirm112=$('createConfirm').onclick;$('createConfirm').onclick=function(){for(const [k,id] of Object.entries(ids112))profile[k]=$(id).value;confirm112();};
+const fields111={job:'jobSelect',hair:'hairPick',skin:'skinPick',eyes:'eyePick',face:'facePick',style:'stylePick',height:'height112',build:'build112',brow:'brow112',eyeShape:'eyeShape112'};
 function draw111(){
  if(!active111||!dirty111)return;dirty111=false;
  if(modelRoot){$('zoom111note').textContent='外部モデルの顔変更は未対応。標準モデルで試着してください。';return;}
@@ -2112,7 +2128,7 @@ function draw111(){
  applyLook();refresh107();hair108.visible=true;fringe.visible=!['3','4'].includes(profile.style);strands108.forEach(h=>h.visible=['3','4'].includes(profile.style));tail108.visible=profile.style==='4';
  const copy=player.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,angle111,0);
  previewScene.remove(previewPlayer);previewScene.add(copy);
- try{const w=preview111.clientWidth,h=preview111.clientHeight;if(w&&h){previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.position.set(0,zoom111?2.48:1.65,zoom111?1.65:6);previewCamera.lookAt(0,zoom111?2.48:1.4,0);previewCamera.updateProjectionMatrix();previewRenderer.render(previewScene,previewCamera);}}finally{previewScene.remove(copy);previewScene.add(previewPlayer);}
+ try{const w=preview111.clientWidth,h=preview111.clientHeight;if(w&&h){previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;const sy=player.scale.y;previewCamera.position.set(0,(zoom111?2.48:1.65)*sy,zoom111?1.65:6.5);previewCamera.lookAt(0,(zoom111?2.48:1.4)*sy,0);previewCamera.updateProjectionMatrix();previewRenderer.render(previewScene,previewCamera);}}finally{previewScene.remove(copy);previewScene.add(previewPlayer);}
  }finally{Object.assign(profile,old);applyLook();refresh107();head.scale.copy(scale);[fringe,hair108,tail108,...strands108].forEach((h,i)=>h.visible=vis[i]);previewCamera.position.copy(pos);previewCamera.quaternion.copy(quat);previewCamera.aspect=aspect;previewCamera.updateProjectionMatrix();}
 }
 function frame111(){requestAnimationFrame(frame111);const on=creation111.style.display==='block';if(on!==active111){active111=on;if(on){style111=preview111.style.cssText;stage111.prepend(preview111);preview111.style.cssText='width:100%;height:clamp(100px,34vh,240px);display:block;touch-action:none';zoom111=true;angle111=0;dirty111=true;}else{home111.insertBefore(preview111,next111);preview111.style.cssText=style111;}}if(on)draw111();}
@@ -2120,7 +2136,48 @@ for(const id of Object.values(fields111))for(const event of ['input','change'])$
 $('face111').onclick=()=>{zoom111=true;dirty111=true;};$('full111').onclick=()=>{zoom111=false;dirty111=true;};$('left111').onclick=()=>{angle111-=.35;dirty111=true;};$('right111').onclick=()=>{angle111+=.35;dirty111=true;};
 preview111.addEventListener('pointerdown',e=>{if(active111){drag111=e.clientX;preview111.setPointerCapture(e.pointerId);}});preview111.addEventListener('pointermove',e=>{if(active111&&drag111!==null){angle111+=(e.clientX-drag111)*.015;drag111=e.clientX;dirty111=true;}});for(const ev of ['pointerup','pointercancel','lostpointercapture'])preview111.addEventListener(ev,()=>drag111=null);
 window.addEventListener('resize',()=>dirty111=true);requestAnimationFrame(frame111);
-$('logo').textContent='PROJECT: DIVINITY · V111';
+$('logo').textContent='PROJECT: DIVINITY · V112';
+
+// V115: weapon ornaments and collectible companions
+const gold115=mat(0xd6b36a,.8,.25),steel115=mat(0xb9d3e9,.85,.22);
+for(const [job,g] of Object.entries({warrior:swordPivot,...weaponModels34})){
+ const jewel=new THREE.MeshStandardMaterial({color:({warrior:0x55bbff,mage:0x9966ff,rogue:0x55ddaa,ninja:0xff4455,archer:0x99dd55,priest:0xffdd88})[job],emissive:0x334466,emissiveIntensity:.5,metalness:.4,roughness:.2});
+ if(job==='mage'||job==='priest'){for(let i=0;i<3;i++){const r=mesh(g,new THREE.TorusGeometry(.25+i*.055,.018,6,24),gold115,0,1.2,0);r.rotation.y=i*Math.PI/3;}mesh(g,new THREE.OctahedronGeometry(.19),jewel,0,1.2,0);}
+ else if(job==='archer'){for(const y of [-.55,.55]){mesh(g,new THREE.SphereGeometry(.09,10,8),gold115,.3,y,0);}mesh(g,new THREE.OctahedronGeometry(.11),jewel,.42,0,0);}
+ else {const y=job==='warrior'?-.2:0;for(const side of [-1,1]){const q=mesh(g,new THREE.ConeGeometry(.065,.23,5),gold115,side*.16,y+.07,0);q.rotation.z=-side*.8;}mesh(g,new THREE.OctahedronGeometry(.075),jewel,0,y,.09);}
+}
+const petKinds115={dragon:['幼竜','SR',0x587ac8],wolf:['フェンリル','R',0x879bad],spirit:['光の精霊','R',0xffd979],slime:['スライム','N',0x55c9aa]};
+const petOldParts115=petRoot6.children.filter(o=>o!==petCrown34);const petModels115={};
+for(const [k,info] of Object.entries(petKinds115)){
+ const g=group(petRoot6),m=mat(info[2],.15,.45),eye=basic(0x152238);petModels115[k]=g;g.visible=false;
+ if(k==='slime'){const b=mesh(g,new THREE.SphereGeometry(.4,20,14),m,0,.35,0);b.scale.y=.8;}
+ else if(k==='spirit'){mesh(g,new THREE.OctahedronGeometry(.32),m,0,.55,0);const r=mesh(g,new THREE.TorusGeometry(.43,.025,8,24),gold115,0,.55,0);r.rotation.x=1;}
+ else {const b=mesh(g,new THREE.SphereGeometry(.34,16,12),m,0,.4,-.12);b.scale.set(.8,.85,1.45);mesh(g,new THREE.SphereGeometry(.24,16,12),m,0,.64,.28);for(const side of [-1,1]){const ear=mesh(g,new THREE.ConeGeometry(.1,.28,7),m,side*.15,.92,.25);ear.rotation.z=-side*.25;for(const z of [-.3,.16])mesh(g,new THREE.CapsuleGeometry(.075,.22,4,8),m,side*.19,.19,z);if(k==='dragon'){const wing=mesh(g,new THREE.ConeGeometry(.32,.62,3),m,side*.43,.65,-.18);wing.rotation.z=-side*1.05;}}const tail=mesh(g,new THREE.ConeGeometry(.11,.55,8),m,0,.42,-.58);tail.rotation.x=-1.1;}
+ for(const side of [-1,1])mesh(g,new THREE.SphereGeometry(.035,8,6),eye,side*.11,k==='slime'?.4:k==='spirit'?.55:.68,k==='slime'?.35:k==='spirit'?.26:.48);
+}
+function collection115(){if(!Array.isArray(progress6.pets115))progress6.pets115=[];return progress6.pets115;}
+const kill115=questKill;questKill=function(type){kill115(type);if(!progress6.pet)return;const list=collection115();if(Math.random()<(enemyTypes[type]?.boss ? .15 : .035)){const r=Math.random(),k=r<.1?'dragon':r<.35?'wolf':r<.6?'spirit':'slime';if(progress6.pet.kind115!==k&&!list.some(p=>p.kind115===k)){list.push({kind115:k,name:petKinds115[k][0],level:1,exp:0,evolution:0});say(petKinds115[k][0]+' が仲間になった！');}}};
+extraPanel('pets115','ペット図鑑・召喚','<div id="petsBody115"></div>');
+function showPets115(){const d=$('petsBody115');d.replaceChildren();const list=collection115(),p=progress6.pet;card10(d,p?'召喚中：'+p.name+' Lv.'+p.level:'ペット未所持');for(const [k,info] of Object.entries(petKinds115)){const found=list.find(x=>x.kind115===k);const c=card10(d,info[0]+' / '+info[1]+' / '+(p?.kind115===k?'召喚中':found?'Lv.'+found.level:'未発見'));if(found)btn10(c,'召喚',()=>{if(!cloudReady||dead)return;const i=list.indexOf(found);if(i<0)return;list.splice(i,1);if(progress6.pet)list.push(progress6.pet);progress6.pet=found;petTarget104=null;saveGame();updateStatus();showPets115();});}for(const old of list.filter(x=>!x.kind115)){const c=card10(d,old.name+' Lv.'+old.level);btn10(c,'召喚',()=>{if(!cloudReady||dead)return;const i=list.indexOf(old);if(i<0)return;list.splice(i,1);if(progress6.pet)list.push(progress6.pet);progress6.pet=old;petTarget104=null;saveGame();updateStatus();showPets115();});}}
+extraMenu('ペット図鑑・召喚',()=>{showPets115();openPanel('pets115');});
+const tick115=tickV5;tickV5=function(dt){tick115(dt);const k=progress6.pet?.kind115;for(const o of petOldParts115)o.visible=!petModels115[k];for(const [id,g] of Object.entries(petModels115)){g.visible=id===k;if(g.visible){g.rotation.y=Math.sin(clock.elapsedTime*2)*.15;g.position.y=Math.sin(clock.elapsedTime*4)*.06;}}};
+$('logo').textContent='PROJECT: DIVINITY · V115';
+
+// V116-120: companion nursery, skills, equipment and phoenix
+petKinds115.phoenix=['フェニックス','SSR',0xff7733];
+const phoenix120=group(petRoot6),fire120=mat(0xff7733,.2,.4),feather120=mat(0xffd35a,.3,.4);petModels115.phoenix=phoenix120;
+mesh(phoenix120,new THREE.SphereGeometry(.25,16,12),fire120,0,.65,0);mesh(phoenix120,new THREE.SphereGeometry(.15,12,10),feather120,0,.89,.15);const wings120=[];
+for(const s of [-1,1]){const w=group(phoenix120,s*.18,.7,0);wings120.push(w);for(let i=0;i<5;i++){const f=mesh(w,new THREE.ConeGeometry(.09,.55-i*.045,8),i%2?fire120:feather120,s*(.15+i*.095),0,-i*.06);f.rotation.z=-s*1.2;}mesh(phoenix120,new THREE.SphereGeometry(.025,8,6),basic(0x211522),s*.09,.92,.26);}
+for(let i=-2;i<=2;i++){const f=mesh(phoenix120,new THREE.ConeGeometry(.07,.65,8),feather120,i*.09,.45,-.4);f.rotation.x=-1.1;f.rotation.z=i*.15;}
+const aura120=mesh(petRoot6,new THREE.TorusGeometry(.48,.025,8,32),basic(0xffcc66),0,.12,0);aura120.rotation.x=Math.PI/2;
+const skills120={dragon:['竜炎',0xff7733],wolf:['氷牙',0x88ccff],spirit:['聖光',0xffee88],slime:['水弾',0x55ddbb],phoenix:['不死鳥の炎',0xff4422]};
+let skillWait120=0;
+const tick120=tickV5;tickV5=function(dt){tick120(dt);const p=progress6.pet,e=petTarget104,k=p?.kind115;skillWait120=Math.max(0,skillWait120-dt);aura120.visible=!!p&&(p.evolution||0)>=2;wings120.forEach((w,i)=>w.rotation.z=Math.sin(clock.elapsedTime*7)*(i?1:-1)*.35);if(!p||!skills120[k]||!petAssist104||dead||!cloudReady||skillWait120>0||!e||!mobs11.includes(e)||e.hp<=0||performance.now()>petUntil104||distance11(e.root.position,player.position)>6)return;if(partyMode74&&(!ready74||busy74||pending74.size||strikeQueue104.length))return;skillWait120=12;const [name,color]=skills120[k];say(p.name+'：'+name);petAttacking104=true;try{const targets=(k==='dragon'||k==='phoenix')?mobs11.filter(m=>m.hp>0&&distance11(m.root.position,e.root.position)<3):[e];for(const m of targets){burst(m.root.position.clone(),color);hit11(m,Math.round(12+p.level*3+(p.evolution||0)*8+(p.charm120?10:0)),color);}}finally{petAttacking104=false;}};
+const kill120=questKill;questKill=function(type){kill120(type);if(Math.random()<(enemyTypes[type]?.boss ? .12 : .025)){progress6.eggs120=(progress6.eggs120||0)+1;say('ペットの卵を獲得！');}};
+extraPanel('nursery120','ペット育成・孵化','<div id="nurseryBody120"></div>');
+function nursery120(){const d=$('nurseryBody120');d.replaceChildren();const p=progress6.pet;const egg=card10(d,'ペットの卵：'+(progress6.eggs120||0));btn10(egg,'孵化（100G）',()=>{if(!cloudReady||dead||!progress6.eggs120||goldCoins<100)return;progress6.eggs120--;goldCoins-=100;const r=Math.random(),k=r<.03?'phoenix':r<.15?'dragon':r<.4?'wolf':r<.65?'spirit':'slime';const old=[progress6.pet,...collection115()].find(x=>x?.kind115===k);if(old){old.exp=(old.exp||0)+30;while(old.exp>=old.level*30){old.exp-=old.level*30;old.level++;}say('重複：ペットEXP +30');}else{const q={kind115:k,name:petKinds115[k][0],level:1,exp:0,evolution:0};if(!progress6.pet)progress6.pet=q;else collection115().push(q);say(q.name+' が孵化！');}saveGame();updateStatus();nursery120();},!progress6.eggs120||goldCoins<100);if(!p)return;const c=card10(d,p.name+' Lv.'+p.level+' / 専用技：'+(skills120[p.kind115]?.[0]||'なし'));btn10(c,p.charm120?'護符装備済み':'戦闘護符を装備（300G）',()=>{if(!cloudReady||dead||p.charm120||goldCoins<300)return;goldCoins-=300;p.charm120=true;saveGame();updateStatus();nursery120();},!!p.charm120||goldCoins<300);const evo=p.evolution||0;btn10(c,'進化 '+evo+'/2',()=>{const cost=500*(evo+1);if(!cloudReady||dead||evo>=2||p.level<10*(evo+1)||goldCoins<cost)return;goldCoins-=cost;p.evolution=evo+1;saveGame();updateStatus();nursery120();},evo>=2||p.level<10*(evo+1)||goldCoins<500*(evo+1));}
+extraMenu('ペット育成・孵化',()=>{nursery120();openPanel('nursery120');});
+$('logo').textContent='PROJECT: DIVINITY · V120';
 
 // START
 buildScenery("island");
