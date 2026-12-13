@@ -1898,6 +1898,39 @@ spawnEnemy=function(type){
 };
 $('logo').textContent='PROJECT: DIVINITY · V97';
 
+// V98: temple dragon breath telegraph (local combat, solo only).
+const breath98=new Map();
+function clearBreath98(e,w){scene.remove(w.m);w.m.geometry.dispose();w.m.material.dispose();breath98.delete(e);}
+const tick98=tickV5;tickV5=function(dt){
+ tick98(dt);
+ for(const [e,w] of breath98){
+  if(!nest11||partyMode74||dead||!cloudReady||!mobs11.includes(e)||e.hp<=0){clearBreath98(e,w);continue;}
+  w.left-=dt;w.m.material.opacity=.32+.25*Math.sin(w.left*14);
+  if(w.left<=0){
+   const dx=player.position.x-w.x,dz=player.position.z-w.z;
+   const forward=dx*w.dx+dz*w.dz,side=Math.abs(dx*w.dz-dz*w.dx);
+   if(forward>=0&&forward<=10&&side<=forward*.48&&performance.now()>dodgeUntil){
+    character.hp=Math.max(0,character.hp-Math.max(1,Math.round(enemyTypes[e.type].damage*1.8)-defense()));updateStatus();if(!character.hp)die();
+   }
+   burst(new THREE.Vector3(w.x+w.dx*5,GROUND_Y+1,w.z+w.dz*5),0xff7733);
+   clearBreath98(e,w);
+  }
+ }
+ if(!nest11||partyMode74||dead||!cloudReady)return;
+ for(const e of mobs11){
+  if(e.hp<=0||!dragons14.has(e)||!enemyTypes[e.type].boss||breath98.has(e))continue;
+  e.breathWait98=(e.breathWait98??10)-dt;
+  const x=e.root.position.x,z=e.root.position.z,dx=player.position.x-x,dz=player.position.z-z,len=Math.hypot(dx,dz);
+  if(e.breathWait98>0||len>12||len<.1)continue;
+  e.breathWait98=15;
+  const ux=dx/len,uz=dz/len;
+  const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute([x,GROUND_Y+.19,z,x+ux*10-uz*4.8,GROUND_Y+.19,z+uz*10+ux*4.8,x+ux*10+uz*4.8,GROUND_Y+.19,z+uz*10-ux*4.8],3));
+  const m=new THREE.Mesh(geom,new THREE.MeshBasicMaterial({color:0xff4422,transparent:true,opacity:.45,side:THREE.DoubleSide,depthWrite:false}));scene.add(m);
+  breath98.set(e,{m,left:2.2,x,z,dx:ux,dz:uz});say('神竜のブレス！ 赤い扇形から離れよう');
+ }
+};
+$('logo').textContent='PROJECT: DIVINITY · V98';
+
 // START
 buildScenery("island");
 updateStatus();
