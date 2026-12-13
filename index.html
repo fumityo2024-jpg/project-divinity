@@ -1333,7 +1333,7 @@ const v5Attack=attack;attack=function(){if(dead||attackTimer>0)return;const now=
 let modelRoot=null,modelMixer=null,modelActions={},activeModelAction=null;const originalParts=[...player.children];
 async function loadAvatarModel(url){try{const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');const gltf=await new GLTFLoader().loadAsync(url);const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('モデルサイズ不正');root.scale.multiplyScalar(2.8/size.y);const b=new THREE.Box3().setFromObject(root);root.position.y=-b.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});if(modelRoot)player.remove(modelRoot);modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;for(const clip of gltf.animations){const n=clip.name.toLowerCase();const k=/attack|slash/.test(n)?'attack':/run|walk/.test(n)?'walk':/jump/.test(n)?'jump':/idle/.test(n)?'idle':null;if(k&&!modelActions[k])modelActions[k]=modelMixer.clipAction(clip);}say('外部モデル読み込み成功');}catch(e){say('モデル読み込み失敗：'+e.message);}}
 extraPanel('modelV5','3D MODEL LAB','<p>商用利用許可のあるGLB/GLTFのHTTPS URLを入力。外部モデルは試験表示で、装備・顔変更は標準モデルのみ対応。</p><input id="modelUrlV5" type="url" placeholder="https://.../model.glb" style="width:100%"><button id="modelLoadV5">読み込む</button><button id="modelResetV5">標準モデルに戻す</button>');extraMenu('3Dモデル',()=>openPanel('modelV5'));
-$('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
+$('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');if(typeof reset106==='function')reset106();void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
 function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
 $('logo').textContent='PROJECT: DIVINITY · V5';
 
@@ -1809,7 +1809,24 @@ const pending74=new Set();
 function scopeKey74(){return String(currentZone)+':'+Number(nest11);}
 function apply74(rows,refs){for(const r of rows||[]){const e=refs[r.slot];if(!e||!mobs11.includes(e))continue;e.hp=r.hp;e.round74=r.round;e.root.visible=r.hp>0;if(Number.isFinite(r.x)&&Number.isFinite(r.z)){e.target80=new THREE.Vector3(r.x,GROUND_Y,r.z);if(e.roundVisual80!==r.round){e.root.position.copy(e.target80);e.roundVisual80=r.round;}}if(!r.hp)e.respawn=999;else e.respawn=0;}select11(selected11&&selected11.hp>0?selected11:nearest11());}
 async function sync74(){if(busy74||pending74.size||!partyMode74||!session||!cloudReady)return;busy74=true;const refs=mobs11.slice(),scope=scopeKey74(),uid=session.user.id;try{const {data,error}=await cloud.rpc('dv_mobs80',{area:scope,limits:refs.map(e=>enemyTypes[e.type].hp),slot_no:-1,damage:0,round_no:0});if(error)throw error;if(session?.user.id!==uid||scope!==scopeKey74()||refs[0]!==mobs11[0])return;if(!data.party){partyMode74=false;ready74=false;return;}rewardParty75(data.rewards,refs);apply74(data.rows,refs);ready74=true;}catch(e){ready74=false;console.warn('COOP',e);}finally{busy74=false;}}
-async function strike74(e,d,color){if(!ready74||dead||!session)return;const refs=mobs11.slice(),slot=refs.indexOf(e),scope=scopeKey74(),uid=session.user.id;if(slot<0||pending74.size||busy74)return;pending74.add(e);try{const {data,error}=await cloud.rpc('dv_mobs80',{area:scope,limits:refs.map(m=>enemyTypes[m.type].hp),slot_no:slot,damage:Math.max(1,Math.round(d)),round_no:e.round74||0});if(error)throw error;if(session?.user.id!==uid||scope!==scopeKey74()||refs[0]!==mobs11[0])return;if(data.hit){burst(e.root.position.clone().add(new THREE.Vector3(0,1.3,0)),color);damageNumber(d);}rewardParty75(data.rewards,refs);apply74(data.rows,refs);}catch(err){say('協力戦闘通信エラー');}finally{pending74.delete(e);}}
+async function sendStrike104(e,d,color,expectedRound){if(!ready74||dead||!session)return;const refs=mobs11.slice(),slot=refs.indexOf(e),scope=scopeKey74(),uid=session.user.id;if(slot<0||pending74.size||busy74||e.round74!==expectedRound)return;pending74.add(e);try{const {data,error}=await cloud.rpc('dv_mobs80',{area:scope,limits:refs.map(m=>enemyTypes[m.type].hp),slot_no:slot,damage:Math.max(1,Math.round(d)),round_no:expectedRound});if(error)throw error;if(session?.user.id!==uid||scope!==scopeKey74()||refs[0]!==mobs11[0])return;if(data.hit){burst(e.root.position.clone().add(new THREE.Vector3(0,1.3,0)),color);damageNumber(d);}rewardParty75(data.rewards,refs);apply74(data.rows,refs);}catch(err){say('協力戦闘通信エラー');}finally{pending74.delete(e);}}
+const strikeQueue104=[];
+let draining104=false;
+function strike74(e,d,color){
+ if(!ready74||dead||!session||!cloudReady||strikeQueue104.length>=48)return;
+ strikeQueue104.push({e,d,color,round:e.round74,uid:session.user.id,scope:scopeKey74(),at:performance.now()});
+ void drain104();
+}
+async function drain104(){
+ if(draining104||busy74||pending74.size)return;
+ draining104=true;
+ try{while(strikeQueue104.length&&!busy74){
+  const q=strikeQueue104.shift();
+  if(dead||!cloudReady||!partyMode74||!ready74||session?.user.id!==q.uid||scopeKey74()!==q.scope||!mobs11.includes(q.e)||q.e.hp<=0||q.e.round74!==q.round||performance.now()-q.at>8000)continue;
+  await sendStrike104(q.e,q.d,q.color,q.round);
+ }}finally{draining104=false;}
+}
+
 const tick74=tickV5;tickV5=function(dt){const key=scopeKey74(),uid=session?.user.id||'';if(key!==scope74||uid!==uid74){scope74=key;uid74=uid;ready74=false;if(!uid)partyMode74=false;}tick74(dt);timer74+=dt;if(timer74>=.65&&!pending74.size){timer74=0;void sync74();}};
 function rewardParty75(rows,refs){for(const r of rows||[]){const e=refs[r.slot];if(!e)continue;const d=enemyTypes[e.type];questKill(e.type);inventory.push(d.drop);if(Math.random()<.85)inventory.push('強化石');if(Math.random()<.3)inventory.push('回復薬');goldCoins+=d.boss?200:10;if(d.boss)inventory.push('古代の宝石','強化石','魔力結晶');gainEXP(d.exp);updateInventoryUI();updateQuestUI();updateStatus();say('協力討伐！ '+d.name+' EXP +'+d.exp);saveGame();}}
 $('logo').textContent='PROJECT: DIVINITY · V75';
@@ -1973,6 +1990,57 @@ const challenge100=actionV5('challenge100','挑発',()=>{
 });
 const tick100=tickV5;tickV5=function(dt){tick100(dt);challenge100.style.display=profile.job==='warrior'&&!partyMode74?'':'none';challenge100.disabled=dead||performance.now()<challengeUntil100;};
 $('logo').textContent='PROJECT: DIVINITY · V100';
+
+// V101–104: queued cooperative area hits and pet combat assistance.
+let petAssist104=true,petCooldown104=0,petTarget104=null,petUntil104=0,petOwner104='',petAttacking104=false;
+const hit104=hit11;
+hit11=function(e,d,c){
+ if(e&&e.hp>0&&!dead&&!reward74&&!petAttacking104){petTarget104=e;petUntil104=performance.now()+6000;}
+ return hit104(e,d,c);
+};
+const save104=createSaveData;createSaveData=function(){return {...save104(),petAssist104};};
+const load104=loadGame;loadGame=function(show=false){const ok=load104(show);petTarget104=null;petUntil104=0;petCooldown104=0;strikeQueue104.length=0;petAssist104=true;if(ok){try{petAssist104=JSON.parse(localStorage.getItem(SAVE_KEY)).petAssist104!==false;}catch{}}return ok;};
+extraPanel('petCombat104','ペット戦闘','<p id="petInfo104"></p><button id="petToggle104">援護切替</button><p>主人が攻撃した敵を援護します。攻撃間隔3秒、射程6m。</p>');
+function showPet104(){const p=progress6.pet;$('petInfo104').textContent=p?p.name+' / Lv.'+p.level+' / 進化 '+(p.evolution||0)+' / 援護 '+(petAssist104?'ON':'OFF'):'ペット未所持：敵の討伐で獲得できます';$('petToggle104').disabled=!p;$('petToggle104').textContent=petAssist104?'援護をOFFにする':'援護をONにする';}
+extraMenu('ペット戦闘',()=>{showPet104();openPanel('petCombat104');});
+$('petToggle104').onclick=()=>{if(!cloudReady||dead||!progress6.pet)return;petAssist104=!petAssist104;saveGame();showPet104();};
+const tick104=tickV5;tickV5=function(dt){tick104(dt);void drain104();const uid=session?.user.id||'';if(uid!==petOwner104){petOwner104=uid;petTarget104=null;petUntil104=0;strikeQueue104.length=0;}petCooldown104=Math.max(0,petCooldown104-dt);const e=petTarget104,p=progress6.pet;if(!p||!petAssist104||dead||!cloudReady||!e||!mobs11.includes(e)||e.hp<=0||performance.now()>petUntil104||distance11(e.root.position,player.position)>6||petCooldown104>0||(partyMode74&&(!ready74||busy74||pending74.size||strikeQueue104.length)))return;petCooldown104=3;const damage=Math.max(1,Math.round(5+(Number(p.level)||1)*2+(Number(p.evolution)||0)*5+attackPower()*.12));burst(petRoot6.position.clone().add(new THREE.Vector3(0,.5,0)),0x77ddff);petAttacking104=true;try{hit11(e,damage,0x77ddff);}finally{petAttacking104=false;}};
+$('logo').textContent='PROJECT: DIVINITY · V104';
+
+// V105: procedural environment graphics
+const sky105=new THREE.Mesh(new THREE.SphereGeometry(700,32,20),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{top:{value:new THREE.Color(0x367cb9)},bottom:{value:new THREE.Color(0xd9edf4)}},vertexShader:`varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 vP;uniform vec3 top;uniform vec3 bottom;void main(){float h=clamp(normalize(vP).y,0.,1.);gl_FragColor=vec4(mix(bottom,top,pow(h,.65)),1.); #include <colorspace_fragment>
+}`.replace('; #include',';\n#include')}));
+sky105.frustumCulled=false;scene.add(sky105);
+const landscape105=group(scene);
+const mountainGeo105=new THREE.ConeGeometry(1,1,7,3);const mountainMat105=mat(0x647d8b,0,.98);
+for(let i=0;i<28;i++){const a=i*2.399963,r=340+(i%5)*15,h=35+(i*37%95);const m=mesh(landscape105,mountainGeo105,mountainMat105,Math.cos(a)*r,h*.42-3,Math.sin(a)*r);m.scale.set(28+i%7*5,h,30+i%4*8);m.castShadow=false;m.receiveShadow=false;}
+const petTail105=mesh(petRoot6,new THREE.CapsuleGeometry(.075,.38,4,8),mat(0x72b9ef),0,.42,-.35);petTail105.rotation.x=-.85;
+const tick105=tickV5;tickV5=function(dt){tick105(dt);const outdoors=!nest11&&['island','forest'].includes(currentZone);sky105.visible=outdoors;landscape105.visible=outdoors;sky105.position.copy(camera.position);petTail105.rotation.z=Math.sin(performance.now()*.006)*.3;};
+$('logo').textContent='PROJECT: DIVINITY · V105';
+
+// V106: animated external character, optional with safe fallback
+const avatar106URL='https://threejs.org/examples/models/gltf/Soldier.glb';
+let avatar106Busy=false, avatar106Mode=false, avatar106Bone=null, avatar106Weapon=null;
+const avatar106OriginalReset=$('modelResetV5').onclick;
+function reset106(){if(avatar106Weapon){avatar106Weapon.removeFromParent();avatar106Weapon=null;}avatar106Bone=null;avatar106Mode=false;avatar106OriginalReset();}
+$('modelResetV5').onclick=reset106;
+async function enable106(){if(avatar106Busy)return;avatar106Busy=true;try{
+ const {GLTFLoader}=await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');
+ const gltf=await new GLTFLoader().loadAsync(avatar106URL);
+ const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const h=box.max.y-box.min.y;if(!(h>0))throw Error('invalid model');root.scale.multiplyScalar(2.8/h);root.updateMatrixWorld(true);root.position.y=-new THREE.Box3().setFromObject(root).min.y;root.rotation.y=Math.PI;
+ let hand=null;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}if(o.isBone&&/right.?hand/i.test(o.name))hand=o;});
+ reset106();modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;
+ for(const clip of gltf.animations){const n=clip.name.toLowerCase();if(n.includes('idle'))modelActions.idle=modelMixer.clipAction(clip);if(n.includes('walk'))modelActions.walk=modelMixer.clipAction(clip);if(n.includes('run'))modelActions.run=modelMixer.clipAction(clip);}
+ avatar106Bone=hand;avatar106Mode=true;say('外部3Dモデルを導入しました');
+ }catch(e){say('モデル取得失敗：標準モデルで遊べます');}finally{avatar106Busy=false;}}
+extraPanel('avatar106','3Dキャラクター試験導入','<p>関節付き外部モデル：待機・歩行・走行。試験用Soldierモデル（現代風）。</p><button id="avatarEnable106">外部モデルを試す</button><button id="avatarDisable106">標準モデルに戻す</button><p>顔・防具の外観変更は標準モデルで確認してください。</p>');
+extraMenu('新3Dキャラクター',()=>openPanel('avatar106'));
+$('avatarEnable106').onclick=()=>void enable106();$('avatarDisable106').onclick=reset106;
+let avatar106Job='';const tick106=tickV5;tickV5=function(dt){tick106(dt);if(!avatar106Mode||!modelRoot)return;
+ if(avatar106Bone&&(!avatar106Weapon||avatar106Job!==profile.job)){if(avatar106Weapon)avatar106Weapon.removeFromParent();avatar106Job=profile.job;const source=profile.job==='warrior'?swordPivot:weaponModels34[profile.job];if(source){avatar106Weapon=source.clone(true);avatar106Weapon.visible=true;avatar106Weapon.position.set(0,0,0);avatar106Weapon.rotation.set(0,0,0);avatar106Weapon.scale.setScalar(.65/modelRoot.scale.x);avatar106Bone.add(avatar106Weapon);}}
+ if(avatar106Weapon){avatar106Weapon.rotation.x=attackTimer>0?Math.sin(Math.max(0,1-attackTimer/.35)*Math.PI)*1.4:0;}
+};
+$('logo').textContent='PROJECT: DIVINITY · V106';
 
 // START
 buildScenery("island");
