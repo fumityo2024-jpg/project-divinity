@@ -9,13 +9,15 @@
 
 <style>
 *{box-sizing:border-box}
-body{
+html,body{
   margin:0;overflow:hidden;background:#101c2c;color:white;
-  font-family:sans-serif;touch-action:none
+  font-family:sans-serif;touch-action:manipulation;
+  overscroll-behavior:none;
 }
-#game{position:fixed;inset:0}
+#game{position:fixed;inset:0;touch-action:none}
 #game canvas{display:block;width:100%;height:100%}
 #ui{position:fixed;inset:0;pointer-events:none}
+button{cursor:pointer;touch-action:manipulation}
 #logo{
   position:absolute;top:16px;left:16px;font-size:18px;
   font-weight:bold;letter-spacing:2px;text-shadow:0 2px 8px #000
@@ -24,23 +26,16 @@ body{
   position:absolute;top:48px;left:16px;font-size:12px;
   text-shadow:0 2px 5px #000
 }
-#hp{
-  width:150px;height:8px;background:#333;border-radius:8px;
-  margin-top:7px;overflow:hidden
-}
-#hpbar{
-  height:100%;width:100%;
-  background:linear-gradient(90deg,#e94b62,#ff9c9c)
-}
+#hp{width:150px;height:8px;background:#333;border-radius:8px;margin-top:7px;overflow:hidden}
+#hpbar{height:100%;width:100%;background:linear-gradient(90deg,#e94b62,#ff9c9c)}
 #level{
   position:absolute;top:16px;right:16px;background:#17283acc;
-  padding:9px 13px;border:1px solid #a9d5ed66;
-  border-radius:12px;font-size:12px
+  padding:9px 13px;border:1px solid #a9d5ed66;border-radius:12px;font-size:12px
 }
 #joystick{
   position:absolute;bottom:35px;left:25px;width:125px;height:125px;
-  border-radius:50%;background:#ffffff25;
-  border:2px solid #ffffff65;pointer-events:auto;touch-action:none
+  border-radius:50%;background:#ffffff25;border:2px solid #ffffff65;
+  pointer-events:auto;touch-action:none
 }
 #stick{
   position:absolute;width:52px;height:52px;left:34px;top:34px;
@@ -65,25 +60,39 @@ body{
   font-size:12px;white-space:nowrap
 }
 #hint{
-  position:absolute;bottom:178px;left:50%;
-  transform:translateX(-50%);font-size:11px;color:#fff;
-  text-shadow:0 2px 5px #000;white-space:nowrap
+  position:absolute;bottom:178px;left:50%;transform:translateX(-50%);
+  font-size:11px;color:#fff;text-shadow:0 2px 5px #000;white-space:nowrap
 }
-#statusBtn{
-  position:absolute;top:95px;left:16px;pointer-events:auto;
+#statusBtn,#inventoryBtn,#blacksmithBtn{
+  position:absolute;left:16px;pointer-events:auto;
   background:#182e48dd;color:white;border:1px solid #d4b36a;
   padding:9px 14px;border-radius:10px
 }
-#statusPanel{
-  display:none;position:absolute;top:50%;left:50%;
-  transform:translate(-50%,-50%);
-  width:min(300px,78vw);max-height:78vh;overflow-y:auto;
-  background:#12243bf2;border:1px solid #d5b66c;
-  border-radius:16px;padding:12px;pointer-events:auto;
-  box-shadow:0 8px 35px #0009
+#statusBtn{top:95px}
+#inventoryBtn{top:145px}
+#blacksmithBtn{
+  top:195px;background:#382b20ee;color:#f5d58a;font-weight:bold
 }
-#statusPanel h2{
-  text-align:center;color:#e8c879;margin:0 0 8px;font-size:16px
+#equipmentBtn{
+  position:absolute;top:115px;right:10px;z-index:20;
+  padding:10px 14px;background:linear-gradient(135deg,#344b72,#17243d);
+  color:#fff;border:1px solid #8bbcff;border-radius:8px;font-weight:bold;
+  pointer-events:auto
+}
+#statusPanel,#inventoryPanel,#blacksmithPanel,#equipmentPanel{
+  display:none;position:fixed;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  max-height:80vh;overflow-y:auto;
+  pointer-events:auto;z-index:100;
+  border-radius:16px;padding:14px;
+  box-shadow:0 8px 35px #0009;
+}
+#statusPanel{
+  width:min(300px,85vw);background:#12243bf2;
+  border:1px solid #d5b66c
+}
+#statusPanel h2,#inventoryPanel h2,#blacksmithPanel h2{
+  text-align:center;color:#e8c879;margin:0 0 12px;font-size:17px
 }
 .statRow{
   display:flex;justify-content:space-between;align-items:center;
@@ -93,9 +102,9 @@ body{
   background:#b18a46;color:white;border:0;border-radius:7px;
   padding:4px 10px;font-weight:bold
 }
-#closeStatus{
-  width:100%;margin-top:8px;background:#70512e;color:white;
-  padding:8px;border:0;border-radius:8px
+#closeStatus,#closeInventory,#closeBlacksmith{
+  width:100%;margin-top:10px;background:#70512e;color:white;
+  padding:9px;border:0;border-radius:8px
 }
 #monsterHPUI{
   position:absolute;top:18%;left:50%;transform:translateX(-50%);
@@ -107,9 +116,7 @@ body{
   width:100%;height:9px;background:#292929;
   border:1px solid #ddd;border-radius:10px;overflow:hidden
 }
-#monsterHPFill{
-  width:100%;height:100%;background:#e84242;transition:width .2s
-}
+#monsterHPFill{width:100%;height:100%;background:#e84242;transition:width .2s}
 #monsterHPText{margin-top:3px;font-size:10px}
 .damagePopup{
   position:absolute;color:#ff5555;font-size:24px;font-weight:900;
@@ -128,6 +135,68 @@ body{
   background:#182e48ee;color:white;border:1px solid #d4b36a;
   border-radius:8px;padding:7px 12px;font-size:12px;font-weight:bold
 }
+#inventoryPanel{
+  width:min(340px,85vw);background:#12243bf5;border:1px solid #d5b66c
+}
+.inventoryItem{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:11px 8px;margin-bottom:7px;background:#ffffff0d;
+  border:1px solid #ffffff22;border-radius:9px;font-size:12px
+}
+.inventoryItem.COMMON{color:#eee}
+.inventoryItem.RARE{color:#62c5ff}
+.inventoryItem.EPIC{color:#d99aff}
+#inventoryEmpty{text-align:center;color:#aaa;padding:25px 5px;font-size:12px}
+#blacksmithPanel{
+  width:min(360px,88vw);background:#12243bf5;border:1px solid #d5b66c
+}
+.recipe{
+  background:#ffffff0d;border:1px solid #ffffff25;
+  border-radius:10px;padding:11px;margin-bottom:10px
+}
+.recipeName{color:#f5d58a;font-weight:bold;font-size:14px}
+.recipeInfo{color:#ccc;font-size:11px;margin:7px 0}
+.recipe button{
+  width:100%;padding:9px;border:0;border-radius:7px;
+  background:#96713a;color:white;font-weight:bold
+}
+.recipe button:disabled{opacity:.4}
+#equipmentPanel{
+  width:85%;max-width:380px;background:linear-gradient(145deg,#182944,#080f20);
+  border:2px solid #8bbcff;color:white;
+  box-shadow:0 0 30px #398cff66
+}
+#equipmentPanel h2{text-align:center;color:#a9d5ff;letter-spacing:3px}
+#equipmentPreview{
+  height:180px;margin:12px 0;border:1px solid #668fc5;
+  border-radius:12px;background:radial-gradient(circle,#304d75,#101a30);
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;overflow:hidden
+}
+.previewLabel{color:#a9d5ff;font-size:11px;letter-spacing:3px}
+#previewCharacter{width:100%;height:145px;margin-top:5px}
+#equipmentCanvas{width:100%;height:100%;display:block}
+.equipmentSlot{
+  display:flex;justify-content:space-between;padding:14px;
+  margin:10px 0;background:#263a58;border:1px solid #526d91;
+  border-radius:8px;transition:all .25s ease;overflow:hidden
+}
+.equipmentSlot span{color:#ffe49a}
+.rarity-COMMON{color:#fff!important}
+.rarity-RARE{color:#55baff!important;text-shadow:0 0 8px #55baff}
+.rarity-EPIC{color:#d58aff!important;text-shadow:0 0 10px #b44dff}
+.rarity-LEGENDARY{color:#ffd700!important;text-shadow:0 0 12px #ff9900}
+.equipmentSlot:has(.rarity-RARE){border-color:#55baff;box-shadow:0 0 10px #55baff55}
+.equipmentSlot:has(.rarity-EPIC){border-color:#d58aff;box-shadow:0 0 14px #b44dff77}
+.equipmentSlot:has(.rarity-LEGENDARY){border-color:#ffd700;box-shadow:0 0 16px #ff990088}
+#equipmentStats{
+  margin:15px 0;padding:12px;background:#101b30;
+  border-radius:8px;line-height:1.8;font-size:13px
+}
+#closeEquipment{
+  width:100%;padding:12px;background:#344b72;color:white;
+  border:1px solid #8bbcff;border-radius:8px;font-weight:bold
+}
 #errorScreen{
   display:none;position:fixed;inset:0;z-index:99999;
   overflow:auto;background:#170b0b;color:white;padding:22px;
@@ -144,308 +213,6 @@ body{
 @media screen and (orientation:landscape){
   #hint{display:none!important}
 }
-  
-/* スマホの誤操作による画面拡大を防止 */
-html, body {
-  touch-action: manipulation;
-  overscroll-behavior: none;
-}
-
-#game {
-  touch-action: none;
-}
-
-/* ===== INVENTORY WINDOW ===== */
-#inventoryBtn{
-  position:absolute;
-  top:145px;
-  left:16px;
-  pointer-events:auto;
-  background:#182e48dd;
-  color:white;
-  border:1px solid #d4b36a;
-  padding:9px 14px;
-  border-radius:10px;
-}
-
-#inventoryPanel{
-  display:none;
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:min(340px,85vw);
-  max-height:78vh;
-  overflow-y:auto;
-  background:#12243bf5;
-  border:1px solid #d5b66c;
-  border-radius:16px;
-  padding:14px;
-  pointer-events:auto;
-  box-shadow:0 8px 35px #0009;
-  z-index:100;
-}
-
-#inventoryPanel h2{
-  text-align:center;
-  color:#e8c879;
-  font-size:17px;
-  margin:0 0 12px;
-}
-
-.inventoryItem{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:11px 8px;
-  margin-bottom:7px;
-  background:#ffffff0d;
-  border:1px solid #ffffff22;
-  border-radius:9px;
-  font-size:12px;
-}
-
-.inventoryItem.COMMON{color:#eeeeee}
-.inventoryItem.RARE{color:#62c5ff}
-.inventoryItem.EPIC{color:#d99aff}
-
-#inventoryEmpty{
-  text-align:center;
-  color:#aaa;
-  padding:25px 5px;
-  font-size:12px;
-}
-
-#closeInventory{
-  width:100%;
-  margin-top:10px;
-  background:#70512e;
-  color:white;
-  padding:9px;
-  border:0;
-  border-radius:8px;
-}
-
-/* ===== BLACKSMITH ===== */
-
-#blacksmithBtn{
-  position:absolute;
-  top:195px;
-  left:16px;
-  pointer-events:auto;
-  background:#382b20ee;
-  color:#f5d58a;
-  border:1px solid #d5b66c;
-  padding:9px 14px;
-  border-radius:10px;
-  font-weight:bold;
-}
-
-#blacksmithPanel{
-  display:none;
-  position:absolute;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:min(360px,88vw);
-  max-height:80vh;
-  overflow-y:auto;
-  background:#12243bf5;
-  border:1px solid #d5b66c;
-  border-radius:16px;
-  padding:15px;
-  pointer-events:auto;
-  z-index:110;
-  box-shadow:0 8px 35px #0009;
-}
-
-#blacksmithPanel h2{
-  text-align:center;
-  color:#e8c879;
-  font-size:18px;
-  margin:0 0 14px;
-}
-
-.recipe{
-  background:#ffffff0d;
-  border:1px solid #ffffff25;
-  border-radius:10px;
-  padding:11px;
-  margin-bottom:10px;
-}
-
-.recipeName{
-  color:#f5d58a;
-  font-weight:bold;
-  font-size:14px;
-}
-
-.recipeInfo{
-  color:#ccc;
-  font-size:11px;
-  margin:7px 0;
-}
-
-.recipe button{
-  width:100%;
-  padding:9px;
-  border:0;
-  border-radius:7px;
-  background:#96713a;
-  color:white;
-  font-weight:bold;
-}
-
-#closeBlacksmith{
-  width:100%;
-  padding:9px;
-  border:0;
-  border-radius:8px;
-  background:#70512e;
-  color:white;
-  margin-top:5px;
-}
-#equipmentBtn{
-  position:fixed;
-  top:115px;
-  right:10px;
-  z-index:20;
-  padding:10px 14px;
-  background:linear-gradient(135deg,#344b72,#17243d);
-  color:#fff;
-  border:1px solid #8bbcff;
-  border-radius:8px;
-  font-weight:bold;
-}
-
-#equipmentPanel{
-  display:none;
-  position:fixed;
-  top:50%;
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:85%;
-  max-width:380px;
-  padding:22px;
-  background:linear-gradient(145deg,#182944,#080f20);
-  border:2px solid #8bbcff;
-  border-radius:15px;
-  color:white;
-  z-index:100;
-  box-shadow:0 0 30px #398cff66;
-}
-
-#equipmentPanel h2{
-  text-align:center;
-  color:#a9d5ff;
-  letter-spacing:3px;
-}
-
-.equipmentSlot{
-  display:flex;
-  justify-content:space-between;
-  padding:14px;
-  margin:10px 0;
-  background:#263a58;
-  border:1px solid #526d91;
-  border-radius:8px;
-}
-
-.equipmentSlot span{
-  color:#ffe49a;
-}
-
-#equipmentStats{
-  margin:15px 0;
-  padding:12px;
-  background:#101b30;
-  border-radius:8px;
-  line-height:1.8;
-}
-
-#closeEquipment{
-  width:100%;
-  padding:12px;
-  background:#344b72;
-  color:white;
-  border:1px solid #8bbcff;
-  border-radius:8px;
-  font-weight:bold;
-}
- .rarity-COMMON{
-  color:#ffffff !important;
-}
-
-.rarity-RARE{
-  color:#55baff !important;
-  text-shadow:0 0 8px #55baff;
-}
-
-.rarity-EPIC{
-  color:#d58aff !important;
-  text-shadow:0 0 10px #b44dff;
-}
-
-.rarity-LEGENDARY{
-  color:#ffd700 !important;
-  text-shadow:0 0 12px #ff9900;
-} 
-  .equipmentSlot{
-  transition:all .25s ease;
-  position:relative;
-  overflow:hidden;
-}
-
-.equipmentSlot:has(.rarity-RARE){
-  border-color:#55baff;
-  box-shadow:0 0 10px #55baff55;
-}
-
-.equipmentSlot:has(.rarity-EPIC){
-  border-color:#d58aff;
-  box-shadow:0 0 14px #b44dff77;
-}
-
-.equipmentSlot:has(.rarity-LEGENDARY){
-  border-color:#ffd700;
-  box-shadow:0 0 16px #ff990088;
-}
-  #equipmentPreview{
-  height:180px;
-  margin:12px 0;
-  border:1px solid #668fc5;
-  border-radius:12px;
-  background:radial-gradient(circle,#304d75,#101a30);
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
-}
-
-.previewLabel{
-  color:#a9d5ff;
-  font-size:11px;
-  letter-spacing:3px;
-}
-
-#previewCharacter{
-  color:#ffe49a;
-  font-size:18px;
-  font-weight:bold;
-  margin-top:35px;
-}
- #previewCharacter{
-  width:100%;
-  height:145px;
-  margin-top:5px;
-}
-
-#equipmentCanvas{
-  width:100%;
-  height:100%;
-  display:block;
-} 
 </style>
 </head>
 
@@ -473,49 +240,43 @@ html, body {
   <div id="level">始まりの島</div>
 
   <button id="statusBtn">STATUS</button>
+  <button id="inventoryBtn">INVENTORY</button>
+  <button id="blacksmithBtn">BLACKSMITH</button>
+  <button id="equipmentBtn">EQUIPMENT</button>
 
-<button id="inventoryBtn">INVENTORY</button>
-<button id="equipmentBtn">EQUIPMENT</button>
+  <div id="equipmentPanel">
+    <h2>EQUIPMENT</h2>
+    <div id="equipmentPreview">
+      <div class="previewLabel">CHARACTER PREVIEW</div>
+      <div id="previewCharacter">
+        <canvas id="equipmentCanvas"></canvas>
+      </div>
+    </div>
 
-<div id="equipmentPanel">
-  <h2>EQUIPMENT</h2>
-<div id="equipmentPreview">
-  <div class="previewLabel">CHARACTER PREVIEW</div><div id="previewCharacter">
-  <canvas id="equipmentCanvas"></canvas>
-</div>
-</div>
-  <div class="equipmentSlot">
-    ⚔️ 武器
-    <span id="equipWeapon">なし</span>
+    <div class="equipmentSlot">
+      ⚔️ 武器 <span id="equipWeapon">なし</span>
+    </div>
+    <div class="equipmentSlot">
+      🛡️ 防具 <span id="equipArmor">なし</span>
+    </div>
+    <div class="equipmentSlot">
+      💍 装飾品 <span id="equipAccessory">なし</span>
+    </div>
+    <div id="equipmentStats"></div>
+    <button id="closeEquipment">CLOSE</button>
   </div>
 
-  <div class="equipmentSlot">
-    🛡️ 防具
-    <span id="equipArmor">なし</span>
+  <div id="blacksmithPanel">
+    <h2>BLACKSMITH</h2>
+    <div id="recipeList"></div>
+    <button id="closeBlacksmith">CLOSE</button>
   </div>
 
-  <div class="equipmentSlot">
-    💍 装飾品
-    <span id="equipAccessory">なし</span>
+  <div id="inventoryPanel">
+    <h2>ITEM INVENTORY</h2>
+    <div id="inventoryList"></div>
+    <button id="closeInventory">CLOSE</button>
   </div>
-
-  <div id="equipmentStats"></div>
-
-  <button id="closeEquipment">CLOSE</button>
-</div>
-<button id="blacksmithBtn">BLACKSMITH</button>
-
-<div id="blacksmithPanel">
-  <h2>BLACKSMITH</h2>
-  <div id="recipeList"></div>
-  <button id="closeBlacksmith">CLOSE</button>
-</div>
-
-<div id="inventoryPanel">
-  <h2>ITEM INVENTORY</h2>
-  <div id="inventoryList"></div>
-  <button id="closeInventory">CLOSE</button>
-</div>
 
   <div id="statusPanel">
     <h2>CHARACTER STATUS</h2>
@@ -524,24 +285,18 @@ html, body {
     <div id="pointInfo"></div>
     <div id="statList"></div>
     <div id="equipmentInfo" style="
-  margin-top:12px;
-  padding:10px;
-  background:#ffffff0d;
-  border:1px solid #d5b66c55;
-  border-radius:10px;
-  font-size:12px;
-  line-height:2;
-">
-  <b style="color:#e8c879;">EQUIPMENT</b>
-  <div id="weaponInfo">武器：なし</div>
-  <div id="armorInfo">防具：なし</div>
-  <div id="accessoryInfo">装飾品：なし</div>
-  <div id="defenseInfo">防御力：0</div>
+      margin-top:12px;padding:10px;background:#ffffff0d;
+      border:1px solid #d5b66c55;border-radius:10px;
+      font-size:12px;line-height:2;
+    ">
+      <b style="color:#e8c879;">EQUIPMENT</b>
+      <div id="weaponInfo">武器：なし</div>
+      <div id="armorInfo">防具：なし</div>
+      <div id="accessoryInfo">装飾品：なし</div>
+      <div id="defenseInfo">防御力：0</div>
       <div id="attackInfo">攻撃力：15</div>
-<div id="maxHpInfo">最大HP：100</div>
-</div>
-
-
+      <div id="maxHpInfo">最大HP：100</div>
+    </div>
     <button id="closeStatus">CLOSE</button>
   </div>
 
@@ -556,7 +311,6 @@ html, body {
 
 <div id="errorScreen"></div>
 
-<!-- エラー表示 -->
 <script>
 window.addEventListener("error",function(event){
   const box=document.getElementById("errorScreen");
@@ -572,9 +326,7 @@ window.addEventListener("error",function(event){
 window.addEventListener("unhandledrejection",function(event){
   const box=document.getElementById("errorScreen");
   box.style.display="block";
-  box.textContent=
-    "PROMISE ERROR\n\n"+
-    String(event.reason);
+  box.textContent="PROMISE ERROR\n\n"+String(event.reason);
 });
 </script>
 
@@ -582,13 +334,14 @@ window.addEventListener("unhandledrejection",function(event){
 import * as THREE from
 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
-// SCENE
+// ===== MAIN SCENE =====
+
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8dc9e8);
 scene.fog=new THREE.Fog(0x9acbe0,35,110);
 
 const camera=new THREE.PerspectiveCamera(
-  65,innerWidth/innerHeight,0.1,300
+  65,innerWidth/innerHeight,.1,300
 );
 
 const renderer=new THREE.WebGLRenderer({
@@ -623,7 +376,7 @@ scene.add(sunBall);
 const water=new THREE.Mesh(
   new THREE.PlaneGeometry(250,250),
   new THREE.MeshStandardMaterial({
-    color:0x268eb5,roughness:0.25,metalness:0.25
+    color:0x268eb5,roughness:.25,metalness:.25
   })
 );
 water.rotation.x=-Math.PI/2;
@@ -655,7 +408,7 @@ const path=new THREE.Mesh(
 );
 path.rotation.x=-Math.PI/2;
 path.position.set(0,1.04,0);
-path.scale.set(1,0.7,1);
+path.scale.set(1,.7,1);
 scene.add(path);
 
 // TREES
@@ -701,7 +454,8 @@ for(let i=0;i<20;i++){
   scene.add(rock);
 }
 
-// PLAYER
+// ===== PLAYER =====
+
 const player=new THREE.Group();
 
 const bodyMat=new THREE.MeshStandardMaterial({color:0x355a9c});
@@ -725,14 +479,12 @@ head.castShadow=true;
 player.add(head);
 
 // ARMOR VISUAL
-const armorMesh = new THREE.Mesh(
+const armorMesh=new THREE.Mesh(
   new THREE.BoxGeometry(1.08,1.15,.68),
   new THREE.MeshStandardMaterial({
-    color:0x8b5a35,
-    roughness:0.85
+    color:0x8b5a35,roughness:.85
   })
 );
-
 armorMesh.position.y=1.5;
 armorMesh.visible=false;
 armorMesh.castShadow=true;
@@ -748,169 +500,27 @@ player.add(hair);
 const sword=new THREE.Mesh(
   new THREE.BoxGeometry(.12,1.3,.2),goldMat
 );
-  // 装備による剣の見た目変更
-function updateEquipmentAppearance(){
-
-  if(equipment.weapon){
-    sword.material = new THREE.MeshStandardMaterial({
-      color:0xcbd8e8,
-      metalness:0.9,
-      roughness:0.2
-    });
-
-    sword.scale.set(1.25,1.1,1.25);
-  }else{
-    sword.material = goldMat;
-    sword.scale.set(1,1,1);
-  }
-armorMesh.visible = !!equipment.armor;
-  magicAura.visible = !!equipment.accessory;
-if(previewPlayer){
-
-  const originalMeshes = [];
-  const previewMeshes = [];
-
-  player.traverse((object)=>{
-    if(object.isMesh){
-      originalMeshes.push(object);
-    }
-  });
-
-  previewPlayer.traverse((object)=>{
-    if(object.isMesh){
-      previewMeshes.push(object);
-    }
-  });
-
-  originalMeshes.forEach((original,index)=>{
-    const preview = previewMeshes[index];
-
-    if(preview){
-      preview.visible = original.visible;
-
-      if(original.material){
-        preview.material = original.material.clone();
-      }
-    }
-  });
-}
-  // EQUIPMENT 3D PREVIEW
-const equipmentScene = new THREE.Scene();
-
-equipmentScene.background = new THREE.Color(0x182944);
-
-const equipmentCamera = new THREE.PerspectiveCamera(
-  35, 1, 0.1, 100
-);
-equipmentCamera.position.set(0, 1.5, 5);
-equipmentCamera.lookAt(0, 1, 0);
-
-const equipmentRenderer = new THREE.WebGLRenderer({
-  canvas: document.getElementById("equipmentCanvas"),
-  antialias: true,
-  alpha: true
-});
-
-equipmentRenderer.setPixelRatio(
-  Math.min(window.devicePixelRatio, 2)
-);
-
-equipmentScene.add(
-  new THREE.HemisphereLight(0xffffff, 0x334466, 2)
-);
-
-const previewLight = new THREE.DirectionalLight(0xffffff, 2);
-previewLight.position.set(3, 5, 5);
-equipmentScene.add(previewLight);
- // PREVIEW PLAYER MODEL
-const previewPlayer = player.clone(true);
-
-previewPlayer.position.set(0,0,0);
-previewPlayer.rotation.y = Math.PI;
-previewPlayer.scale.set(0.8,0.8,0.8);
-
-equipmentScene.add(previewPlayer);
-
-// PREVIEW RENDER
-function renderEquipmentPreview(){
-
-  const canvas = document.getElementById("equipmentCanvas");
-
-  equipmentRenderer.setSize(
-    canvas.clientWidth,
-    canvas.clientHeight,
-    false
-  );
-previewPlayer.rotation.y += 0.01;
-  equipmentRenderer.render(
-    equipmentScene,
-    equipmentCamera
-  );
-} 
-function updateEquipmentUI(){
-
-  function setEquipmentText(id,item){
-    const element=document.getElementById(id);
-
-    if(item){
-      const rarity=item.rarity||"COMMON";
-      element.textContent=item.name+" ["+rarity+"]";
-      element.className="rarity-"+rarity;
-    }else{
-      element.textContent="なし";
-      element.className="";
-    }
-    renderEquipmentPreview();
-  }
-
-  setEquipmentText("equipWeapon",equipment.weapon);
-  setEquipmentText("equipArmor",equipment.armor);
-  setEquipmentText("equipAccessory",equipment.accessory);
-
-  document.getElementById("equipmentStats").innerHTML =
-  "<b>CHARACTER STATUS</b><br>" +
-  "⚔️ 攻撃力：" +
-  (5 + character.stats.POW * 2 +
-  (equipment.weapon ? equipment.weapon.bonus : 0)) +
-  "<br>🛡️ 防御力：" + defense +
-  "<br>❤️ 最大HP：" + character.maxHp +
-  "<br>✨ POW：" + character.stats.POW +
-  "<br>🔮 INT：" + character.stats.INT +
-  "<br>⚡ SPD：" + character.stats.SPD +
-  "<br>🍀 LUC：" + character.stats.LUC;
-}
-document.getElementById("equipmentBtn").addEventListener("click",()=>{
-  updateEquipmentUI();
-  document.getElementById("equipmentPanel").style.display="block";
-});
-
-document.getElementById("closeEquipment").addEventListener("click",()=>{
-  document.getElementById("equipmentPanel").style.display="none";
-}); 
 sword.position.set(.62,1.5,0);
 sword.rotation.z=-.35;
 player.add(sword);
 
 player.position.set(0,1.1,3);
 scene.add(player);
-  
+
 // MAGIC RING EFFECT
-const magicAura = new THREE.Mesh(
-  new THREE.TorusGeometry(0.85,0.045,8,48),
+const magicAura=new THREE.Mesh(
+  new THREE.TorusGeometry(.85,.045,8,48),
   new THREE.MeshBasicMaterial({
-    color:0x65dfff,
-    transparent:true,
-    opacity:0.85
+    color:0x65dfff,transparent:true,opacity:.85
   })
 );
-
 magicAura.rotation.x=Math.PI/2;
-magicAura.position.y=0.15;
+magicAura.position.y=.15;
 magicAura.visible=false;
 player.add(magicAura);
 
+// ===== MONSTER =====
 
-// MONSTER
 const monster=new THREE.Group();
 
 const slimeMat=new THREE.MeshStandardMaterial({
@@ -926,7 +536,6 @@ monster.add(slime);
 
 // GOBLIN
 const goblinGroup=new THREE.Group();
-
 const goblinMat=new THREE.MeshStandardMaterial({
   color:0x8dbb45,roughness:.8
 });
@@ -956,7 +565,6 @@ rightEar.position.set(.55,1.9,0);
 rightEar.rotation.z=-Math.PI/2;
 goblinGroup.add(rightEar);
 
-// GOBLIN EYES
 const goblinEyeMat=new THREE.MeshBasicMaterial({color:0xff3333});
 
 for(const x of [-.18,.18]){
@@ -984,7 +592,8 @@ for(const x of [-.25,.25]){
 monster.position.set(5,1.1,-4);
 scene.add(monster);
 
-// RPG CHARACTER
+// ===== RPG CHARACTER =====
+
 const character={
   level:1,
   exp:0,
@@ -1004,9 +613,320 @@ const monsterTypes={
 };
 
 let currentMonsterType="slime";
-let respawnTimer=null;
+let monsterRespawnTimer=null;
+let deathTimer=0;
+let isDead=false;
 
-// MONSTER UI
+const itemDrops={
+  slime:[
+    {name:"スライムゼリー",rate:70,rarity:"COMMON"},
+    {name:"魔力の結晶",rate:20,rarity:"RARE"},
+    {name:"蒼い核",rate:5,rarity:"EPIC"}
+  ],
+  goblin:[
+    {name:"ゴブリンの牙",rate:70,rarity:"COMMON"},
+    {name:"古びた短剣",rate:20,rarity:"RARE"},
+    {name:"戦士の宝石",rate:5,rarity:"EPIC"}
+  ]
+};
+
+let inventory=[];
+
+const equipment={
+  weapon:null,
+  armor:null,
+  accessory:null
+};
+
+const recipes=[
+  {
+    id:"sword",name:"アイアンソード",type:"weapon",
+    material:"スライムゼリー",amount:3,bonus:10,rarity:"RARE"
+  },
+  {
+    id:"armor",name:"レザーアーマー",type:"armor",
+    material:"ゴブリンの牙",amount:3,bonus:5,rarity:"COMMON"
+  },
+  {
+    id:"ring",name:"マジックリング",type:"accessory",
+    material:"魔力の結晶",amount:2,bonus:30,rarity:"EPIC"
+  }
+];
+
+let defense=0;
+let bonusMaxHP=0;
+
+// ===== EQUIPMENT 3D PREVIEW =====
+
+const equipmentScene=new THREE.Scene();
+equipmentScene.background=new THREE.Color(0x182944);
+
+const equipmentCamera=new THREE.PerspectiveCamera(35,1,.1,100);
+equipmentCamera.position.set(0,1.5,5);
+equipmentCamera.lookAt(0,1,0);
+
+const equipmentRenderer=new THREE.WebGLRenderer({
+  canvas:document.getElementById("equipmentCanvas"),
+  antialias:true,
+  alpha:true
+});
+equipmentRenderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+equipmentScene.add(
+  new THREE.HemisphereLight(0xffffff,0x334466,2)
+);
+
+const previewLight=new THREE.DirectionalLight(0xffffff,2);
+previewLight.position.set(3,5,5);
+equipmentScene.add(previewLight);
+
+const previewPlayer=player.clone(true);
+previewPlayer.position.set(0,0,0);
+previewPlayer.rotation.y=Math.PI;
+previewPlayer.scale.set(.8,.8,.8);
+equipmentScene.add(previewPlayer);
+
+// ===== EQUIPMENT FUNCTIONS =====
+
+function updateEquipmentAppearance(){
+
+  if(equipment.weapon){
+    sword.material=new THREE.MeshStandardMaterial({
+      color:0xcbd8e8,
+      metalness:.9,
+      roughness:.2
+    });
+    sword.scale.set(1.25,1.1,1.25);
+  }else{
+    sword.material=goldMat;
+    sword.scale.set(1,1,1);
+  }
+
+  armorMesh.visible=!!equipment.armor;
+  magicAura.visible=!!equipment.accessory;
+
+  const originalMeshes=[];
+  const previewMeshes=[];
+
+  player.traverse(object=>{
+    if(object.isMesh)originalMeshes.push(object);
+  });
+
+  previewPlayer.traverse(object=>{
+    if(object.isMesh)previewMeshes.push(object);
+  });
+
+  originalMeshes.forEach((original,index)=>{
+    const preview=previewMeshes[index];
+    if(!preview)return;
+
+    preview.visible=original.visible;
+    preview.position.copy(original.position);
+    preview.rotation.copy(original.rotation);
+    preview.scale.copy(original.scale);
+
+    if(original.material){
+      preview.material=original.material.clone();
+    }
+  });
+}
+
+function renderEquipmentPreview(){
+
+  const canvas=document.getElementById("equipmentCanvas");
+  const width=canvas.clientWidth;
+  const height=canvas.clientHeight;
+
+  if(!width||!height)return;
+
+  equipmentRenderer.setSize(width,height,false);
+
+  equipmentCamera.aspect=width/height;
+  equipmentCamera.updateProjectionMatrix();
+
+  previewPlayer.rotation.y+=.01;
+
+  equipmentRenderer.render(equipmentScene,equipmentCamera);
+}
+
+function updateEquipmentUI(){
+
+  function setEquipmentText(id,item){
+    const element=document.getElementById(id);
+
+    if(item){
+      const rarity=item.rarity||"COMMON";
+      element.textContent=item.name+" ["+rarity+"]";
+      element.className="rarity-"+rarity;
+    }else{
+      element.textContent="なし";
+      element.className="";
+    }
+  }
+
+  setEquipmentText("equipWeapon",equipment.weapon);
+  setEquipmentText("equipArmor",equipment.armor);
+  setEquipmentText("equipAccessory",equipment.accessory);
+
+  document.getElementById("equipmentStats").innerHTML=
+    "<b>CHARACTER STATUS</b><br>"+
+    "⚔️ 攻撃力："+(
+      5+character.stats.POW*2+
+      (equipment.weapon?equipment.weapon.bonus:0)
+    )+
+    "<br>🛡️ 防御力："+defense+
+    "<br>❤️ 最大HP："+character.maxHp+
+    "<br>✨ POW："+character.stats.POW+
+    "<br>🔮 INT："+character.stats.INT+
+    "<br>⚡ SPD："+character.stats.SPD+
+    "<br>🍀 LUC："+character.stats.LUC;
+
+  renderEquipmentPreview();
+}
+
+document.getElementById("equipmentBtn").addEventListener("click",()=>{
+  updateEquipmentUI();
+  document.getElementById("equipmentPanel").style.display="block";
+});
+
+document.getElementById("closeEquipment").addEventListener("click",()=>{
+  document.getElementById("equipmentPanel").style.display="none";
+});
+
+// ===== ITEM / CRAFTING =====
+
+function getItemCount(name){
+  return inventory.filter(item=>item.name===name).length;
+}
+
+function updateInventoryUI(){
+  const list=document.getElementById("inventoryList");
+  if(!list)return;
+
+  list.innerHTML="";
+
+  if(inventory.length===0){
+    list.innerHTML='<div id="inventoryEmpty">まだアイテムを持っていません</div>';
+    return;
+  }
+
+  const counts={};
+
+  inventory.forEach(item=>{
+    const key=item.name+"_"+item.rarity;
+
+    if(!counts[key]){
+      counts[key]={name:item.name,rarity:item.rarity,count:0};
+    }
+    counts[key].count++;
+  });
+
+  Object.values(counts).forEach(item=>{
+    const row=document.createElement("div");
+    row.className="inventoryItem "+item.rarity;
+    row.innerHTML=
+      "<span>"+item.name+"</span><span>× "+item.count+"</span>";
+    list.appendChild(row);
+  });
+}
+
+function updateBlacksmithUI(){
+  const list=document.getElementById("recipeList");
+  if(!list)return;
+
+  list.innerHTML="";
+
+  recipes.forEach(recipe=>{
+    const owned=getItemCount(recipe.material);
+    const equipped=equipment[recipe.type]?.id===recipe.id;
+
+    const row=document.createElement("div");
+    row.className="recipe";
+
+    row.innerHTML=`
+      <div class="recipeName">${recipe.name}</div>
+      <div class="recipeInfo">
+        必要素材：${recipe.material} × ${recipe.amount}<br>
+        所持数：${owned}<br>
+        効果：${
+          recipe.type==="weapon"?"攻撃力 +":
+          recipe.type==="armor"?"防御力 +":"最大HP +"
+        }${recipe.bonus}
+      </div>
+      <button ${owned<recipe.amount||equipped?"disabled":""}>
+        ${equipped?"装備中":owned<recipe.amount?"素材不足":"作成する"}
+      </button>
+    `;
+
+    row.querySelector("button").addEventListener("click",()=>{
+      craftItem(recipe.id);
+    });
+
+    list.appendChild(row);
+  });
+}
+
+function craftItem(id){
+
+  const recipe=recipes.find(item=>item.id===id);
+  if(!recipe)return;
+
+  if(getItemCount(recipe.material)<recipe.amount){
+    document.getElementById("message").textContent="素材が足りません！";
+    return;
+  }
+
+  for(let i=0;i<recipe.amount;i++){
+    const index=inventory.findIndex(item=>item.name===recipe.material);
+    inventory.splice(index,1);
+  }
+
+  if(recipe.type==="weapon"){
+    equipment.weapon=recipe;
+  }
+
+  if(recipe.type==="armor"){
+    equipment.armor=recipe;
+    defense=recipe.bonus;
+  }
+
+  if(recipe.type==="accessory"){
+    equipment.accessory=recipe;
+    bonusMaxHP=recipe.bonus;
+    character.maxHp+=recipe.bonus;
+    character.hp+=recipe.bonus;
+  }
+
+  document.getElementById("message").textContent=
+    recipe.name+"を作成・装備しました！";
+
+  updateInventoryUI();
+  updateRPGUI();
+  updateBlacksmithUI();
+  updateEquipmentAppearance();
+  updateEquipmentUI();
+}
+
+document.getElementById("blacksmithBtn").addEventListener("click",()=>{
+  updateBlacksmithUI();
+  document.getElementById("blacksmithPanel").style.display="block";
+});
+
+document.getElementById("closeBlacksmith").addEventListener("click",()=>{
+  document.getElementById("blacksmithPanel").style.display="none";
+});
+
+document.getElementById("inventoryBtn").addEventListener("click",()=>{
+  updateInventoryUI();
+  document.getElementById("inventoryPanel").style.display="block";
+});
+
+document.getElementById("closeInventory").addEventListener("click",()=>{
+  document.getElementById("inventoryPanel").style.display="none";
+});
+
+// ===== MONSTER SYSTEM =====
+
 function updateMonsterHPUI(){
   const fill=document.getElementById("monsterHPFill");
   const text=document.getElementById("monsterHPText");
@@ -1018,8 +938,7 @@ function updateMonsterHPUI(){
   }
 
   ui.style.display="block";
-  const percent=Math.max(0,monsterHP/monsterMaxHP*100);
-  fill.style.width=percent+"%";
+  fill.style.width=Math.max(0,monsterHP/monsterMaxHP*100)+"%";
   text.textContent=monsterHP+" / "+monsterMaxHP;
 
   document.getElementById("monsterName").textContent=
@@ -1027,13 +946,12 @@ function updateMonsterHPUI(){
     " Lv."+monsterTypes[currentMonsterType].level;
 }
 
-// CHANGE MONSTER
 function changeMonsterType(type){
   if(!monsterTypes[type])return;
 
-  if(respawnTimer){
-    clearTimeout(respawnTimer);
-    respawnTimer=null;
+  if(monsterRespawnTimer){
+    clearTimeout(monsterRespawnTimer);
+    monsterRespawnTimer=null;
   }
 
   currentMonsterType=type;
@@ -1058,8 +976,10 @@ document.getElementById("goblinBtn").onclick=()=>{
   changeMonsterType("goblin");
 };
 
-// CHARACTER UI
+// ===== CHARACTER UI =====
+
 function updateRPGUI(){
+
   document.getElementById("status").innerHTML=
     `冒険者 Lv.${character.level}
     <div id="hp"><div id="hpbar"></div></div>
@@ -1068,8 +988,7 @@ function updateRPGUI(){
   document.getElementById("hpbar").style.width=
     (character.hp/character.maxHp*100)+"%";
 
-  document.getElementById("levelInfo").textContent=
-    "LEVEL : "+character.level;
+  document.getElementById("levelInfo").textContent="LEVEL : "+character.level;
   document.getElementById("expInfo").textContent=
     "EXP : "+character.exp+" / "+character.nextExp;
   document.getElementById("pointInfo").textContent=
@@ -1101,28 +1020,27 @@ function updateRPGUI(){
       }
 
       updateRPGUI();
+      updateEquipmentUI();
     };
 
     row.append(name,button);
     list.appendChild(row);
   }
-  document.getElementById("weaponInfo").textContent =
-  "武器："+(equipment.weapon ? equipment.weapon.name : "なし");
 
-document.getElementById("armorInfo").textContent =
-  "防具："+(equipment.armor ? equipment.armor.name : "なし");
-
-document.getElementById("accessoryInfo").textContent =
-  "装飾品："+(equipment.accessory ? equipment.accessory.name : "なし");
-
-document.getElementById("defenseInfo").textContent =
-  "防御力："+defense;
-  
-  document.getElementById("attackInfo").textContent =
-  "攻撃力："+(5+character.stats.POW*2+(equipment.weapon ? equipment.weapon.bonus : 0));
-
-document.getElementById("maxHpInfo").textContent =
-  "最大HP："+character.maxHp;
+  document.getElementById("weaponInfo").textContent=
+    "武器："+(equipment.weapon?equipment.weapon.name:"なし");
+  document.getElementById("armorInfo").textContent=
+    "防具："+(equipment.armor?equipment.armor.name:"なし");
+  document.getElementById("accessoryInfo").textContent=
+    "装飾品："+(equipment.accessory?equipment.accessory.name:"なし");
+  document.getElementById("defenseInfo").textContent="防御力："+defense;
+  document.getElementById("attackInfo").textContent=
+    "攻撃力："+(
+      5+character.stats.POW*2+
+      (equipment.weapon?equipment.weapon.bonus:0)
+    );
+  document.getElementById("maxHpInfo").textContent=
+    "最大HP："+character.maxHp;
 }
 
 // STATUS PANEL
@@ -1133,7 +1051,8 @@ document.getElementById("closeStatus").onclick=()=>{
   document.getElementById("statusPanel").style.display="none";
 };
 
-// EXPERIENCE
+// ===== EXPERIENCE =====
+
 function gainEXP(amount){
   character.exp+=amount;
 
@@ -1154,189 +1073,22 @@ function gainEXP(amount){
   }
 
   updateRPGUI();
-}
-
-// ===== ITEM DROP SYSTEM =====
-const itemDrops = {
-  slime: [
-    {name:"スライムゼリー", rate:70, rarity:"COMMON"},
-    {name:"魔力の結晶", rate:20, rarity:"RARE"},
-    {name:"蒼い核", rate:5, rarity:"EPIC"}
-  ],
-  goblin: [
-    {name:"ゴブリンの牙", rate:70, rarity:"COMMON"},
-    {name:"古びた短剣", rate:20, rarity:"RARE"},
-    {name:"戦士の宝石", rate:5, rarity:"EPIC"}
-  ]
-};
-
-let inventory = [];
-
-// ===== EQUIPMENT SYSTEM =====
-
-const equipment = {
-  weapon: null,
-  armor: null,
-  accessory: null
-};
-
-const recipes = [
-  {
-    id:"sword",
-    name:"アイアンソード",
-    type:"weapon",
-    material:"スライムゼリー",
-    amount:3,
-    bonus:10,
-    rarity:"RARE"
-  },
-  {
-    id:"armor",
-    name:"レザーアーマー",
-    type:"armor",
-    material:"ゴブリンの牙",
-    amount:3,
-    bonus:5,
-    rarity:"COMMON"
-  },
-  {
-    id:"ring",
-    name:"マジックリング",
-    type:"accessory",
-    material:"魔力の結晶",
-    amount:2,
-    bonus:30,
-    rarity:"EPIC"
-  }
-];
-let defense = 0;
-let bonusMaxHP = 0;
-
-function getItemCount(name){
-  return inventory.filter(item=>item.name===name).length;
-}
-
-
-function craftItem(id){
-
-  const recipe = recipes.find(item=>item.id===id);
-
-  if(!recipe)return;
-
-  if(getItemCount(recipe.material)<recipe.amount){
-    document.getElementById("message").textContent =
-      "素材が足りません！";
-    return;
-  }
-
-  for(let i=0;i<recipe.amount;i++){
-    const index = inventory.findIndex(
-      item=>item.name===recipe.material
-    );
-    inventory.splice(index,1);
-  }
-
-  if(recipe.type==="weapon"){
-    equipment.weapon=recipe;
-  }
-
-  if(recipe.type==="armor"){
-    equipment.armor=recipe;
-    defense=recipe.bonus;
-  }
-
-  if(recipe.type==="accessory"){
-    equipment.accessory=recipe;
-    bonusMaxHP=recipe.bonus;
-    character.maxHp += recipe.bonus;
-    character.hp += recipe.bonus;
-  }
-
-  document.getElementById("message").textContent =
-    recipe.name+"を作成・装備しました！";
-
-  updateInventoryUI();
-  updateRPGUI();
-  updateBlacksmithUI();
-  updateEquipmentAppearance();
   updateEquipmentUI();
 }
 
-
-// ===== BLACKSMITH UI =====
-
-function updateBlacksmithUI(){
-
-  const list = document.getElementById("recipeList");
-  if(!list)return;
-
-  list.innerHTML = "";
-
-  recipes.forEach(recipe=>{
-
-    const owned = getItemCount(recipe.material);
-    const equipped = equipment[recipe.type]?.id===recipe.id;
-
-    const row = document.createElement("div");
-    row.className = "recipe";
-
-    row.innerHTML = `
-      <div class="recipeName">${recipe.name}</div>
-      <div class="recipeInfo">
-        必要素材：${recipe.material} × ${recipe.amount}<br>
-        所持数：${owned}<br>
-        効果：${
-          recipe.type==="weapon" ? "攻撃力 +" :
-          recipe.type==="armor" ? "防御力 +" : "最大HP +"
-        }${recipe.bonus}
-      </div>
-      <button ${owned<recipe.amount || equipped ? "disabled" : ""}>
-        ${equipped ? "装備中" : owned<recipe.amount ? "素材不足" : "作成する"}
-      </button>
-    `;
-
-    row.querySelector("button").addEventListener("click",()=>{
-      craftItem(recipe.id);
-    });
-
-    list.appendChild(row);
-  });
-}
-
-
-// 鍛冶屋を開く
-document.getElementById("blacksmithBtn").addEventListener("click",()=>{
-
-  updateBlacksmithUI();
-
-  document.getElementById("blacksmithPanel").style.display="block";
-
-});
-
-
-// 鍛冶屋を閉じる
-document.getElementById("closeBlacksmith").addEventListener("click",()=>{
-
-  document.getElementById("blacksmithPanel").style.display="none";
-
-});
-
+// ===== ITEM DROP =====
 
 function dropMonsterItem(type){
-  const drops = itemDrops[type];
-  const roll = Math.random()*100;
-
-  let total = 0;
+  const drops=itemDrops[type];
+  const roll=Math.random()*100;
+  let total=0;
 
   for(const item of drops){
-    total += item.rate;
+    total+=item.rate;
 
-    if(roll < total){
-      inventory.push({
-        name:item.name,
-        rarity:item.rarity
-      });
-updateInventoryUI();
+    if(roll<total){
+      inventory.push({name:item.name,rarity:item.rarity});
+      updateInventoryUI();
       return item;
     }
   }
@@ -1344,114 +1096,53 @@ updateInventoryUI();
   return null;
 }
 
-// ===== INVENTORY UI =====
-
-function updateInventoryUI(){
-  const list = document.getElementById("inventoryList");
-
-  if(!list)return;
-
-  list.innerHTML = "";
-
-  if(inventory.length === 0){
-    list.innerHTML =
-      '<div id="inventoryEmpty">まだアイテムを持っていません</div>';
-    return;
-  }
-
-  const counts = {};
-
-  inventory.forEach(item=>{
-    const key = item.name+"_"+item.rarity;
-
-    if(!counts[key]){
-      counts[key] = {
-        name:item.name,
-        rarity:item.rarity,
-        count:0
-      };
-    }
-
-    counts[key].count++;
-  });
-
-  Object.values(counts).forEach(item=>{
-    const row = document.createElement("div");
-
-    row.className = "inventoryItem "+item.rarity;
-
-    row.innerHTML = `
-      <span>${item.name}</span>
-      <span>× ${item.count}</span>
-    `;
-
-    list.appendChild(row);
-  });
-}
-
-// OPEN / CLOSE
-document.getElementById("inventoryBtn").addEventListener("click",()=>{
-  updateInventoryUI();
-  document.getElementById("inventoryPanel").style.display="block";
-});
-
-document.getElementById("closeInventory").addEventListener("click",()=>{
-  document.getElementById("inventoryPanel").style.display="none";
-});
-
-// DEFEAT MONSTER
+// ===== MONSTER DEFEAT =====
 
 function defeatMonster(){
-  const defeatedType = currentMonsterType;
-  const info = monsterTypes[defeatedType];
+  const defeatedType=currentMonsterType;
+  const info=monsterTypes[defeatedType];
 
-  monster.visible = false;
+  monster.visible=false;
   updateMonsterHPUI();
   gainEXP(info.exp);
 
-  // アイテムドロップ
-  const droppedItem = dropMonsterItem(defeatedType);
+  const droppedItem=dropMonsterItem(defeatedType);
 
-  let message = info.name+"討伐！ EXP +"+info.exp;
+  let message=info.name+"討伐！ EXP +"+info.exp;
 
   if(droppedItem){
-    message += " / "+droppedItem.name+"を獲得！";
+    message+=" / "+droppedItem.name+"を獲得！";
   }else{
-    message += " / アイテムなし";
+    message+=" / アイテムなし";
   }
 
-  document.getElementById("message").textContent = message;
+  document.getElementById("message").textContent=message;
 
-  respawnTimer = setTimeout(()=>{
-    respawnTimer = null;
+  monsterRespawnTimer=setTimeout(()=>{
+    monsterRespawnTimer=null;
 
-    if(currentMonsterType !== defeatedType)return;
+    if(currentMonsterType!==defeatedType)return;
 
-    monsterHP = monsterMaxHP;
-
+    monsterHP=monsterMaxHP;
     monster.position.set(
       Math.random()*12-6,
       1.1,
       Math.random()*-12-3
     );
-
-    monster.visible = true;
+    monster.visible=true;
     updateMonsterHPUI();
 
-    document.getElementById("message").textContent =
+    document.getElementById("message").textContent=
       info.name+"が復活した！";
-
   },3000);
 }
 
+// ===== DAMAGE POPUP =====
 
-// DAMAGE POPUP
 function showDamagePopup(damage,isCritical=false){
   const popup=document.createElement("div");
   popup.className="damagePopup";
-  popup.textContent=isCritical
-    ?"CRITICAL!! -"+damage
-    :"-"+damage;
+  popup.textContent=isCritical?"CRITICAL!! -"+damage:"-"+damage;
 
   if(isCritical){
     popup.style.color="#ffd700";
@@ -1463,22 +1154,20 @@ function showDamagePopup(damage,isCritical=false){
   pos.project(camera);
 
   const rect=renderer.domElement.getBoundingClientRect();
-  const x=(pos.x*.5+.5)*rect.width;
-  const y=(-pos.y*.5+.5)*rect.height;
-
-  popup.style.left=x+"px";
-  popup.style.top=y+"px";
+  popup.style.left=((pos.x*.5+.5)*rect.width)+"px";
+  popup.style.top=((-pos.y*.5+.5)*rect.height)+"px";
 
   document.getElementById("game").appendChild(popup);
-
   setTimeout(()=>popup.remove(),1000);
 }
 
-// ATTACK DAMAGE
+// ===== ATTACK DAMAGE =====
+
 function damageMonster(){
   if(!monster.visible)return;
 
-  const baseDamage=5+character.stats.POW*2;
+  const weaponBonus=equipment.weapon?equipment.weapon.bonus:0;
+  const baseDamage=5+character.stats.POW*2+weaponBonus;
   const criticalRate=Math.min(50,5+character.stats.LUC*.5);
   const isCritical=Math.random()*100<criticalRate;
   const damage=isCritical?baseDamage*2:baseDamage;
@@ -1498,8 +1187,12 @@ function damageMonster(){
 // INITIAL UI
 updateRPGUI();
 updateMonsterHPUI();
+updateEquipmentUI();
+updateInventoryUI();
+updateBlacksmithUI();
 
-// CAMERA
+// ===== CAMERA =====
+
 let cameraAngle=0;
 let cameraPitch=.35;
 let cameraDistance=8;
@@ -1522,7 +1215,8 @@ function updateCamera(){
 
 updateCamera();
 
-// TOUCH CONTROLS
+// ===== TOUCH CONTROLS =====
+
 const joystick=document.getElementById("joystick");
 const stick=document.getElementById("stick");
 
@@ -1589,17 +1283,21 @@ function stopCamera(e){
 renderer.domElement.addEventListener("pointerup",stopCamera);
 renderer.domElement.addEventListener("pointercancel",stopCamera);
 
-// JUMP
+// ===== JUMP =====
+
 let jumpVelocity=0;
 
 document.getElementById("jump").addEventListener("pointerdown",()=>{
-  if(player.position.y<=1.11)jumpVelocity=7;
+  if(!isDead&&player.position.y<=1.11)jumpVelocity=7;
 });
 
-// ATTACK BUTTON
+// ===== ATTACK BUTTON =====
+
 let attacking=0;
 
 document.getElementById("attack").addEventListener("pointerdown",()=>{
+  if(isDead)return;
+
   attacking=.35;
 
   const d=player.position.distanceTo(monster.position);
@@ -1613,176 +1311,160 @@ document.getElementById("attack").addEventListener("pointerdown",()=>{
 
     damageMonster();
   }else{
-    document.getElementById("message").textContent=
-      "敵が近くにいない！";
+    document.getElementById("message").textContent="敵が近くにいない！";
   }
 });
 
-// GAME LOOP
+// ===== GAME LOOP =====
+
 const clock=new THREE.Clock();
 
-
-let isDead = false;
-respawnTimer = 0;
-
-// 最初の出現位置
-const respawnPosition = new THREE.Vector3(
-  player.position.x,
-  1.1,
-  player.position.z
+const respawnPosition=new THREE.Vector3(
+  player.position.x,1.1,player.position.z
 );
 
 function animate(){
   requestAnimationFrame(animate);
 
-  const dt = Math.min(clock.getDelta(), .05);
+  const dt=Math.min(clock.getDelta(),.05);
 
-  // ===== DEATH / RESPAWN =====
-  if (isDead) {
-    respawnTimer -= dt;
+  // MAGIC AURA ANIMATION
+  if(magicAura.visible){
+    magicAura.rotation.z+=dt*1.5;
+    magicAura.material.opacity=
+      .55+Math.sin(clock.elapsedTime*4)*.3;
+  }
 
-    if (respawnTimer <= 0) {
-      isDead = false;
+  // EQUIPMENT PREVIEW ANIMATION
+  if(document.getElementById("equipmentPanel").style.display==="block"){
+    renderEquipmentPreview();
+  }
 
-      character.hp = character.maxHp;
+  // DEATH / RESPAWN
+  if(isDead){
+    deathTimer-=dt;
+
+    if(deathTimer<=0){
+      isDead=false;
+      character.hp=character.maxHp;
 
       player.position.copy(respawnPosition);
-      player.position.y = 1.1;
+      player.position.y=1.1;
 
-      jumpVelocity = 0;
-      moveX = 0;
-      moveZ = 0;
+      jumpVelocity=0;
+      moveX=0;
+      moveZ=0;
 
       updateRPGUI();
 
-      const deathScreen = document.getElementById("deathScreen");
-      if (deathScreen) deathScreen.remove();
+      const deathScreen=document.getElementById("deathScreen");
+      if(deathScreen)deathScreen.remove();
     }
-if(magicAura.visible){
-  magicAura.rotation.z += dt*1.5;
-  magicAura.material.opacity =
-    0.55 + Math.sin(clock.elapsedTime*4)*0.3;
-}
-    // MAGIC AURA ANIMATION
-if(magicAura.visible){
-  magicAura.rotation.z += dt*1.5;
-  magicAura.material.opacity =
-    0.55 + Math.sin(clock.elapsedTime*4)*0.3;
-}
+
     updateCamera();
     renderer.render(scene,camera);
     return;
   }
 
   // MOVEMENT
-  const inputLength = Math.hypot(moveX,moveZ);
+  const inputLength=Math.hypot(moveX,moveZ);
 
-  if(inputLength > .05){
-    const forward = new THREE.Vector3(
+  if(inputLength>.05){
+    const forward=new THREE.Vector3(
       -Math.sin(cameraAngle),0,-Math.cos(cameraAngle)
     );
-    const right = new THREE.Vector3(
+    const right=new THREE.Vector3(
       Math.cos(cameraAngle),0,-Math.sin(cameraAngle)
     );
 
-    const direction = forward.clone().multiplyScalar(-moveZ)
+    const direction=forward.clone().multiplyScalar(-moveZ)
       .add(right.multiplyScalar(moveX)).normalize();
 
     player.position.addScaledVector(direction,6*dt);
-    player.rotation.y = Math.atan2(direction.x,direction.z);
+    player.rotation.y=Math.atan2(direction.x,direction.z);
   }
 
   // ISLAND BOUNDARY
-  const dist = Math.hypot(player.position.x,player.position.z);
+  const dist=Math.hypot(player.position.x,player.position.z);
 
-  if(dist > 26){
-    player.position.x *= 26/dist;
-    player.position.z *= 26/dist;
+  if(dist>26){
+    player.position.x*=26/dist;
+    player.position.z*=26/dist;
   }
 
   // JUMP PHYSICS
-  jumpVelocity -= 18*dt;
-  player.position.y += jumpVelocity*dt;
+  jumpVelocity-=18*dt;
+  player.position.y+=jumpVelocity*dt;
 
-  if(player.position.y < 1.1){
-    player.position.y = 1.1;
-    jumpVelocity = 0;
+  if(player.position.y<1.1){
+    player.position.y=1.1;
+    jumpVelocity=0;
   }
 
   // MONSTER ANIMATION
-  slime.position.y = .65+Math.sin(clock.elapsedTime*3)*.12;
-  monster.rotation.y += dt*.3;
+  slime.position.y=.65+Math.sin(clock.elapsedTime*3)*.12;
+  monster.rotation.y+=dt*.3;
 
   // ATTACK ANIMATION
-  if(attacking > 0){
-    attacking -= dt;
-    sword.rotation.x = -1;
+  if(attacking>0){
+    attacking-=dt;
+    sword.rotation.x=-1;
   }else{
-    sword.rotation.x = 0;
+    sword.rotation.x=0;
   }
 
   updateCamera();
 
   // MONSTER AI
   if(monster.visible){
-    const dx = player.position.x-monster.position.x;
-    const dz = player.position.z-monster.position.z;
-    const distance = Math.sqrt(dx*dx+dz*dz);
+    const dx=player.position.x-monster.position.x;
+    const dz=player.position.z-monster.position.z;
+    const distance=Math.sqrt(dx*dx+dz*dz);
 
-    if(distance < 12 && distance > 1.8){
-      const speed = 2.2;
-
-      monster.position.x += dx/distance*speed*dt;
-      monster.position.z += dz/distance*speed*dt;
-
-      monster.rotation.y = Math.atan2(dx,dz);
+    if(distance<12&&distance>1.8){
+      const speed=2.2;
+      monster.position.x+=dx/distance*speed*dt;
+      monster.position.z+=dz/distance*speed*dt;
+      monster.rotation.y=Math.atan2(dx,dz);
     }
 
     // MONSTER ATTACK
-    if(distance <= 1.8 && character.hp > 0){
-      monster.userData.attackCooldown =
-        (monster.userData.attackCooldown || 0)-dt;
+    if(distance<=1.8&&character.hp>0){
+      monster.userData.attackCooldown=
+        (monster.userData.attackCooldown||0)-dt;
 
-      if(monster.userData.attackCooldown <= 0){
-        character.hp = Math.max(0,character.hp-8);
+      if(monster.userData.attackCooldown<=0){
+        const incomingDamage=Math.max(1,8-defense);
+        character.hp=Math.max(0,character.hp-incomingDamage);
         updateRPGUI();
 
-        monster.userData.attackCooldown = 1.5;
+        monster.userData.attackCooldown=1.5;
 
         // DEATH
-        if(character.hp <= 0){
-          isDead = true;
-          respawnTimer = 3;
+        if(character.hp<=0){
+          isDead=true;
+          deathTimer=3;
 
-          moveX = 0;
-          moveZ = 0;
-          jumpVelocity = 0;
+          moveX=0;
+          moveZ=0;
+          jumpVelocity=0;
 
-          const screen = document.createElement("div");
-          screen.id = "deathScreen";
-
-          screen.style.cssText = `
-            position:fixed;
-            inset:0;
-            background:rgba(0,0,0,.85);
-            color:white;
-            display:flex;
-            flex-direction:column;
-            justify-content:center;
-            align-items:center;
-            z-index:9999;
-            font-family:sans-serif;
+          const screen=document.createElement("div");
+          screen.id="deathScreen";
+          screen.style.cssText=`
+            position:fixed;inset:0;background:rgba(0,0,0,.85);
+            color:white;display:flex;flex-direction:column;
+            justify-content:center;align-items:center;
+            z-index:9999;font-family:sans-serif;
           `;
-
-          screen.innerHTML = `
-            <div style="font-size:42px;font-weight:bold;color:#ff5555;">
+          screen.innerHTML=`
+            <div style="font-size:42px;font-weight:bold;color:#ff5555">
               YOU DIED
             </div>
-            <div style="font-size:18px;margin-top:15px;">
+            <div style="font-size:18px;margin-top:15px">
               3秒後に復活します...
             </div>
           `;
-
           document.body.appendChild(screen);
         }
       }
@@ -1794,42 +1476,41 @@ if(magicAura.visible){
 
 animate();
 
+// ===== RESIZE =====
 
-// RESIZE
 window.addEventListener("resize",()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
+
+  if(document.getElementById("equipmentPanel").style.display==="block"){
+    renderEquipmentPreview();
+  }
 });
+
 </script>
- 
 
 <script>
-let lastTapTime = 0;
+// SAFARI DOUBLE TAP ZOOM PREVENTION
+let lastTapTime=0;
 
-document.addEventListener("touchstart", function(e) {
-  if (e.touches.length > 1) {
-    e.preventDefault();
-  }
-}, { passive: false });
+document.addEventListener("touchstart",function(e){
+  if(e.touches.length>1)e.preventDefault();
+},{passive:false});
 
-document.addEventListener("touchend", function(e) {
-  const now = Date.now();
+document.addEventListener("touchend",function(e){
+  const now=Date.now();
+  if(now-lastTapTime<400)e.preventDefault();
+  lastTapTime=now;
+},{passive:false});
 
-  if (now - lastTapTime < 400) {
-    e.preventDefault();
-  }
-
-  lastTapTime = now;
-}, { passive: false });
-
-document.addEventListener("gesturestart", function(e) {
+document.addEventListener("gesturestart",function(e){
   e.preventDefault();
-}, { passive: false });
+},{passive:false});
 
-document.addEventListener("dblclick", function(e) {
+document.addEventListener("dblclick",function(e){
   e.preventDefault();
-}, { passive: false });
+},{passive:false});
 </script>
 
 </body>
