@@ -305,7 +305,147 @@ html, body {
   color:white;
   margin-top:5px;
 }
+#equipmentBtn{
+  position:fixed;
+  top:115px;
+  right:10px;
+  z-index:20;
+  padding:10px 14px;
+  background:linear-gradient(135deg,#344b72,#17243d);
+  color:#fff;
+  border:1px solid #8bbcff;
+  border-radius:8px;
+  font-weight:bold;
+}
 
+#equipmentPanel{
+  display:none;
+  position:fixed;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:85%;
+  max-width:380px;
+  padding:22px;
+  background:linear-gradient(145deg,#182944,#080f20);
+  border:2px solid #8bbcff;
+  border-radius:15px;
+  color:white;
+  z-index:100;
+  box-shadow:0 0 30px #398cff66;
+}
+
+#equipmentPanel h2{
+  text-align:center;
+  color:#a9d5ff;
+  letter-spacing:3px;
+}
+
+.equipmentSlot{
+  display:flex;
+  justify-content:space-between;
+  padding:14px;
+  margin:10px 0;
+  background:#263a58;
+  border:1px solid #526d91;
+  border-radius:8px;
+}
+
+.equipmentSlot span{
+  color:#ffe49a;
+}
+
+#equipmentStats{
+  margin:15px 0;
+  padding:12px;
+  background:#101b30;
+  border-radius:8px;
+  line-height:1.8;
+}
+
+#closeEquipment{
+  width:100%;
+  padding:12px;
+  background:#344b72;
+  color:white;
+  border:1px solid #8bbcff;
+  border-radius:8px;
+  font-weight:bold;
+}
+ .rarity-COMMON{
+  color:#ffffff !important;
+}
+
+.rarity-RARE{
+  color:#55baff !important;
+  text-shadow:0 0 8px #55baff;
+}
+
+.rarity-EPIC{
+  color:#d58aff !important;
+  text-shadow:0 0 10px #b44dff;
+}
+
+.rarity-LEGENDARY{
+  color:#ffd700 !important;
+  text-shadow:0 0 12px #ff9900;
+} 
+  .equipmentSlot{
+  transition:all .25s ease;
+  position:relative;
+  overflow:hidden;
+}
+
+.equipmentSlot:has(.rarity-RARE){
+  border-color:#55baff;
+  box-shadow:0 0 10px #55baff55;
+}
+
+.equipmentSlot:has(.rarity-EPIC){
+  border-color:#d58aff;
+  box-shadow:0 0 14px #b44dff77;
+}
+
+.equipmentSlot:has(.rarity-LEGENDARY){
+  border-color:#ffd700;
+  box-shadow:0 0 16px #ff990088;
+}
+  #equipmentPreview{
+  height:180px;
+  margin:12px 0;
+  border:1px solid #668fc5;
+  border-radius:12px;
+  background:radial-gradient(circle,#304d75,#101a30);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+
+.previewLabel{
+  color:#a9d5ff;
+  font-size:11px;
+  letter-spacing:3px;
+}
+
+#previewCharacter{
+  color:#ffe49a;
+  font-size:18px;
+  font-weight:bold;
+  margin-top:35px;
+}
+ #previewCharacter{
+  width:100%;
+  height:145px;
+  margin-top:5px;
+}
+
+#equipmentCanvas{
+  width:100%;
+  height:100%;
+  display:block;
+} 
 </style>
 </head>
 
@@ -335,7 +475,34 @@ html, body {
   <button id="statusBtn">STATUS</button>
 
 <button id="inventoryBtn">INVENTORY</button>
+<button id="equipmentBtn">EQUIPMENT</button>
 
+<div id="equipmentPanel">
+  <h2>EQUIPMENT</h2>
+<div id="equipmentPreview">
+  <div class="previewLabel">CHARACTER PREVIEW</div><div id="previewCharacter">
+  <canvas id="equipmentCanvas"></canvas>
+</div>
+</div>
+  <div class="equipmentSlot">
+    ⚔️ 武器
+    <span id="equipWeapon">なし</span>
+  </div>
+
+  <div class="equipmentSlot">
+    🛡️ 防具
+    <span id="equipArmor">なし</span>
+  </div>
+
+  <div class="equipmentSlot">
+    💍 装飾品
+    <span id="equipAccessory">なし</span>
+  </div>
+
+  <div id="equipmentStats"></div>
+
+  <button id="closeEquipment">CLOSE</button>
+</div>
 <button id="blacksmithBtn">BLACKSMITH</button>
 
 <div id="blacksmithPanel">
@@ -598,7 +765,128 @@ function updateEquipmentAppearance(){
   }
 armorMesh.visible = !!equipment.armor;
   magicAura.visible = !!equipment.accessory;
+if(previewPlayer){
+
+  const originalMeshes = [];
+  const previewMeshes = [];
+
+  player.traverse((object)=>{
+    if(object.isMesh){
+      originalMeshes.push(object);
+    }
+  });
+
+  previewPlayer.traverse((object)=>{
+    if(object.isMesh){
+      previewMeshes.push(object);
+    }
+  });
+
+  originalMeshes.forEach((original,index)=>{
+    const preview = previewMeshes[index];
+
+    if(preview){
+      preview.visible = original.visible;
+
+      if(original.material){
+        preview.material = original.material.clone();
+      }
+    }
+  });
 }
+  // EQUIPMENT 3D PREVIEW
+const equipmentScene = new THREE.Scene();
+
+equipmentScene.background = new THREE.Color(0x182944);
+
+const equipmentCamera = new THREE.PerspectiveCamera(
+  35, 1, 0.1, 100
+);
+equipmentCamera.position.set(0, 1.5, 5);
+equipmentCamera.lookAt(0, 1, 0);
+
+const equipmentRenderer = new THREE.WebGLRenderer({
+  canvas: document.getElementById("equipmentCanvas"),
+  antialias: true,
+  alpha: true
+});
+
+equipmentRenderer.setPixelRatio(
+  Math.min(window.devicePixelRatio, 2)
+);
+
+equipmentScene.add(
+  new THREE.HemisphereLight(0xffffff, 0x334466, 2)
+);
+
+const previewLight = new THREE.DirectionalLight(0xffffff, 2);
+previewLight.position.set(3, 5, 5);
+equipmentScene.add(previewLight);
+ // PREVIEW PLAYER MODEL
+const previewPlayer = player.clone(true);
+
+previewPlayer.position.set(0,0,0);
+previewPlayer.rotation.y = Math.PI;
+previewPlayer.scale.set(0.8,0.8,0.8);
+
+equipmentScene.add(previewPlayer);
+
+// PREVIEW RENDER
+function renderEquipmentPreview(){
+
+  const canvas = document.getElementById("equipmentCanvas");
+
+  equipmentRenderer.setSize(
+    canvas.clientWidth,
+    canvas.clientHeight,
+    false
+  );
+previewPlayer.rotation.y += 0.01;
+  equipmentRenderer.render(
+    equipmentScene,
+    equipmentCamera
+  );
+} 
+function updateEquipmentUI(){
+
+  function setEquipmentText(id,item){
+    const element=document.getElementById(id);
+
+    if(item){
+      const rarity=item.rarity||"COMMON";
+      element.textContent=item.name+" ["+rarity+"]";
+      element.className="rarity-"+rarity;
+    }else{
+      element.textContent="なし";
+      element.className="";
+    }
+    renderEquipmentPreview();
+  }
+
+  setEquipmentText("equipWeapon",equipment.weapon);
+  setEquipmentText("equipArmor",equipment.armor);
+  setEquipmentText("equipAccessory",equipment.accessory);
+
+  document.getElementById("equipmentStats").innerHTML =
+  "<b>CHARACTER STATUS</b><br>" +
+  "⚔️ 攻撃力：" +
+  (5 + character.stats.POW * 2 +
+  (equipment.weapon ? equipment.weapon.bonus : 0)) +
+  "<br>🛡️ 防御力：" + defense +
+  "<br>❤️ 最大HP：" + character.maxHp +
+  "<br>✨ POW：" + character.stats.POW +
+  "<br>🔮 INT：" + character.stats.INT +
+  "<br>⚡ SPD：" + character.stats.SPD +
+  "<br>🍀 LUC：" + character.stats.LUC;
+}
+document.getElementById("equipmentBtn").addEventListener("click",()=>{
+  updateEquipmentUI();
+  document.getElementById("equipmentPanel").style.display="block";
+});
+
+document.getElementById("closeEquipment").addEventListener("click",()=>{
+  document.getElementById("equipmentPanel").style.display="none";
+}); 
 sword.position.set(.62,1.5,0);
 sword.rotation.z=-.35;
 player.add(sword);
@@ -899,7 +1187,8 @@ const recipes = [
     type:"weapon",
     material:"スライムゼリー",
     amount:3,
-    bonus:10
+    bonus:10,
+    rarity:"RARE"
   },
   {
     id:"armor",
@@ -907,7 +1196,8 @@ const recipes = [
     type:"armor",
     material:"ゴブリンの牙",
     amount:3,
-    bonus:5
+    bonus:5,
+    rarity:"COMMON"
   },
   {
     id:"ring",
@@ -915,10 +1205,10 @@ const recipes = [
     type:"accessory",
     material:"魔力の結晶",
     amount:2,
-    bonus:30
+    bonus:30,
+    rarity:"EPIC"
   }
 ];
-
 let defense = 0;
 let bonusMaxHP = 0;
 
@@ -969,6 +1259,7 @@ function craftItem(id){
   updateRPGUI();
   updateBlacksmithUI();
   updateEquipmentAppearance();
+  updateEquipmentUI();
 }
 
 
