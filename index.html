@@ -1824,6 +1824,16 @@ async function deathSync80(){if(!session||!cloudReady||!partyMode74||rescueBusy8
 const tick80=tickV5;tickV5=function(dt){if(partyMode74)for(const e of mobs11){if(e.hp>0&&e.target80){const dx=e.target80.x-e.root.position.x,dz=e.target80.z-e.root.position.z;if(Math.hypot(dx,dz)>.08)e.root.rotation.y=Math.atan2(dx,dz);e.root.position.lerp(e.target80,Math.min(1,dt*4));}}tick80(dt);rescueClock80+=dt;if(rescueClock80>=.8){rescueClock80=0;void deathSync80();}};
 $('logo').textContent='PROJECT: DIVINITY · V80';
 
+// V81–84: authenticated party combat events and priest healing.
+let cursor84=null, poll84=false, timer84=0, eventUid84='', eventGroup84=false;
+const anim84=new Map();
+async function send84(kind,color,amount=0){if(!partyMode74||!session||!cloudReady)return;try{const {error}=await cloud.rpc('dv_event84',{kind_arg:kind,color_arg:color,amount_arg:amount});if(error)console.warn('party event',error);}catch(e){console.warn(e);}}
+const attack84=attack;attack=function(){const before=attackTimer;attack84();if(before<=0&&attackTimer>0&&!dead&&selected11)void send84('attack',0xffdf99);};
+const cast84=cast;cast=function(k){const before=character.mp,i=keys30.indexOf(k);cast84(k);if(character.mp<before&&i>=0){const sk=class30[profile.job][i];const heal=profile.job==='priest'&&i===3;void send84(heal?'heal':'skill',sk[5],heal?Math.min(30,Math.max(1,Math.round((healValue()+level30(i)*8)/character.maxHp*100))):0);}};
+async function read84(){if(poll84||!session||!cloudReady||!partyMode74)return;poll84=true;const uid=session.user.id;try{const {data,error}=await cloud.rpc('dv_read84',{after_id:cursor84});if(error)throw error;if(session?.user.id!==uid||!partyMode74)return;cursor84=data.cursor;for(const e of data.events||[]){if(e.zone!==currentZone||!!e.cave!==!!nest11)continue;const a=partyActors72.get(e.name);if(a&&a.root.visible){anim84.set(e.name,performance.now()+450);const ring=mesh(scene,new THREE.TorusGeometry(e.kind==='heal'?2:1.2,.06,6,24),new THREE.MeshBasicMaterial({color:e.color,transparent:true,opacity:.85}),a.root.position.x,GROUND_Y+.8,a.root.position.z);ring.rotation.x=Math.PI/2;effects.push({m:ring,life:.45});}if(e.kind==='heal'&&!dead&&Math.hypot(player.position.x-e.x,player.position.z-e.z)<=8){const old=character.hp;character.hp=Math.min(character.maxHp,character.hp+Math.ceil(character.maxHp*e.amount/100));if(character.hp>old){updateStatus();saveGame();say(e.name+' の回復魔法！');burst(player.position.clone().add(new THREE.Vector3(0,1,0)),0x68ffaa);}}}}catch(e){console.warn('party event',e);}finally{poll84=false;}}
+const tick84=tickV5;tickV5=function(dt){tick84(dt);const uid=session?.user.id||'';if(uid!==eventUid84||eventGroup84!==partyMode74){eventUid84=uid;eventGroup84=partyMode74;cursor84=null;anim84.clear();}for(const [n,end] of anim84){const a=partyActors72.get(n);if(end<=performance.now()||!a){anim84.delete(n);continue;}if(a.root.rotation.z===0)a.limbs[3].rotation.x=-1.6*Math.sin((end-performance.now())/450*Math.PI);}timer84+=dt;if(timer84>=.8){timer84=0;void read84();}};
+$('logo').textContent='PROJECT: DIVINITY · V84';
+
 // START
 buildScenery("island");
 updateStatus();
