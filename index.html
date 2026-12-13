@@ -489,31 +489,7 @@ for(const x of [-.52,.52]){
   player.add(shoulder);
 }
 
-// Arms
-for(const x of [-.62,.62]){
-  const arm=new THREE.Mesh(
-    new THREE.CapsuleGeometry(.14,.65,4,8),
-    clothMat
-  );
-  arm.position.set(x,1.45,0);
-  arm.rotation.z=x<0?-.12:.12;
-  player.add(arm);
 
-  const glove=new THREE.Mesh(
-    new THREE.SphereGeometry(.17,12,10),
-    leatherMat
-  );
-  glove.position.set(x*1.08,1.05,.03);
-  player.add(glove);
-
-  const wrist=new THREE.Mesh(
-    new THREE.TorusGeometry(.15,.045,8,16),
-    goldMat
-  );
-  wrist.position.set(x,1.2,0);
-  wrist.rotation.x=Math.PI/2;
-  player.add(wrist);
-}
 
 // Waist belt
 const belt=new THREE.Mesh(
