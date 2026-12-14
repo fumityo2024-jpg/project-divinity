@@ -1143,6 +1143,7 @@ function updateCamera(){
 function animate(){
  requestAnimationFrame(animate);
  const dt=Math.min(clock.getDelta(),.05);
+ if(renderRoom165())return;
  if(!session||!cloudReady){updateCamera();renderer.render(scene,camera);return;}
  tickV5(dt);
 
@@ -2366,6 +2367,51 @@ const hud150=document.createElement('div');hud150.style.cssText='position:fixed;
 const name150=document.createElement('div'),bar150=document.createElement('div'),fill150=document.createElement('div'),info150=document.createElement('div');bar150.style.cssText='height:7px;background:#231e25;border:1px solid #b99a61;border-radius:5px;overflow:hidden';fill150.style.cssText='height:100%;background:linear-gradient(90deg,#a52f48,#ed7760);width:100%';bar150.appendChild(fill150);hud150.append(name150,bar150,info150);document.body.appendChild(hud150);
 const tick150=tickV5;tickV5=function(dt){installKnight150();tick150(dt);const e=selected11;const valid=e&&e.root&&e.hp>0&&mobs11.includes(e)&&!dead;hud150.style.display=valid?'block':'none';if(valid){const data=enemyTypes[e.type];const max=Math.max(1,data.hp);name150.textContent=data.name||e.type;fill150.style.width=Math.max(0,Math.min(100,e.hp/max*100))+'%';info150.textContent=Math.ceil(e.hp)+' HP  ·  '+distance11(player.position,e.root.position).toFixed(1)+'m';}};
 $('logo').textContent='PROJECT: DIVINITY · V150';
+
+
+// V151–155: exploration journal, discoverable landmarks and navigation.
+const landmarks155=[['island','旅人の広場',0,8],['island','西の住宅街',-7,-16],['island','東の住宅街',7,-24],['forest','深緑の入口',0,8],['forest','北の森',0,-45],['dungeon','遺跡の入口',0,8],['dungeon','古代の回廊',0,-45]];
+let owner155='',found155=new Set(),goal155=-1,scan155=0;
+function account155(){const id=session?.user?.id||'';if(id===owner155)return;owner155=id;found155=new Set();goal155=-1;if(id){try{const a=JSON.parse(localStorage.getItem('dv-explore155:'+id)||'[]');if(Array.isArray(a))found155=new Set(a.filter(i=>Number.isInteger(i)&&landmarks155[i]));}catch(e){}}}
+function store155(){if(owner155)try{localStorage.setItem('dv-explore155:'+owner155,JSON.stringify([...found155]));}catch(e){}}
+extraPanel('explore155','冒険手帳','<p>各地の名所を訪れて記録しよう。目的地を選択すると方向と距離が表示されます。</p><div id="progress155"></div><div id="list155"></div>');
+function journal155(){account155();$('progress155').textContent='発見 '+found155.size+' / '+landmarks155.length;const list=$('list155');list.replaceChildren();landmarks155.forEach(([zone,name,x,z],i)=>{const c=card10(list,(found155.has(i)?'✓ ':'未発見 · ')+name+' / '+zones[zone].name);btn10(c,goal155===i?'案内を解除':'目的地に設定',()=>{goal155=goal155===i?-1:i;journal155();closePanels();});});}
+extraMenu('冒険手帳',()=>{journal155();openPanel('explore155');});
+const nav155=document.createElement('div');nav155.style.cssText='position:fixed;left:50%;top:65px;transform:translateX(-50%);max-width:38vw;text-align:center;font-size:11px;color:#ffe4a0;text-shadow:0 2px 4px black;pointer-events:none;z-index:10;display:none';document.body.appendChild(nav155);
+const marker155=group(scene);const ring155=mesh(marker155,new THREE.TorusGeometry(.65,.045,6,32),new THREE.MeshBasicMaterial({color:0xffdb75}),0,.1,0);ring155.rotation.x=Math.PI/2;const gem155=mesh(marker155,new THREE.OctahedronGeometry(.24),new THREE.MeshBasicMaterial({color:0xffdb75}),0,2.4,0);marker155.visible=false;
+const tick155=tickV5;tickV5=function(dt){tick155(dt);account155();scan155+=dt;const active=!!owner155&&!dead&&!nest11;marker155.visible=false;nav155.style.display='none';if(!active)return;if(scan155>.35){scan155=0;landmarks155.forEach(([zone,name,x,z],i)=>{if(zone===currentZone&&!found155.has(i)&&Math.hypot(player.position.x-x,player.position.z-z)<4){found155.add(i);store155();say('名所発見：'+name);if(goal155===i)goal155=-1;}});}if(goal155<0)return;const [zone,name,x,z]=landmarks155[goal155];nav155.style.display='block';if(zone!==currentZone){nav155.textContent=name+' · '+zones[zone].name+'へ移動';return;}const dx=x-player.position.x,dz=z-player.position.z;const forward=camera.getWorldDirection(new THREE.Vector3());const angle=Math.atan2(dx,dz)-Math.atan2(forward.x,forward.z);const arrows=['↑','↖','←','↙','↓','↘','→','↗'];nav155.textContent=arrows[(Math.round(angle/(Math.PI/4))+8)%8]+' '+name+' · '+Math.round(Math.hypot(dx,dz))+'m';marker155.visible=true;marker155.position.set(x,GROUND_Y,z);gem155.rotation.y+=dt;gem155.position.y=2.4+Math.sin(clock.elapsedTime*2)*.2;};
+$('logo').textContent='PROJECT: DIVINITY · V155';
+
+// V156–160: sequential main campaign, NPC dialogue and persistent objectives.
+const campaign160=regions.map(([zone,name,lv],i)=>({zone,name,lv,need:[5,8,10,12,15,20][i],gold:[100,200,350,500,750,1000][i],exp:[150,350,700,1200,2000,3500][i],npc:['賢者エリアス','森の案内人','遺跡の研究者','氷の巫女','炎の守人','神界の使者'][i],intro:['神々の異変を調べるため、島の魔物を討伐してほしい。','森を覆う闇の正体を探ろう。','古代の石碑を守る魔物を退けてほしい。','氷の封印を解くため、周辺の魔物を倒そう。','炎帝の領域を突破する準備を整えよう。','神界の魔物を退け、世界に光を取り戻そう。'][i]}));
+function state160(){const s=progress6.campaign160;if(!s||!Number.isInteger(s.chapter)||s.chapter<0||s.chapter>campaign160.length)progress6.campaign160={chapter:0,accepted:false,kills:0};return progress6.campaign160;}
+const spawn160=spawnNPCs;spawnNPCs=function(){spawn160();const i=campaign160.findIndex(c=>c.zone===currentZone);if(i>=2)createNPC(-4,3,campaign160[i].npc,'campaign160');};
+function npc160(n){return n&&(n.kind==='elder'||n.kind==='guide'||n.kind==='campaign160');}
+extraPanel('campaign160','メインストーリー','<div id="campaignBody160"></div>');
+function show160(n=null){const s=state160(),d=$('campaignBody160');d.replaceChildren();campaign160.forEach((c,i)=>{if(i<s.chapter)card10(d,'✓ 第'+(i+1)+'章 '+c.name);});const c=campaign160[s.chapter];if(!c){card10(d,'全6章クリア！ 世界に光が戻った。');openPanel('campaign160');return;}card10(d,'第'+(s.chapter+1)+'章 · '+c.name+' / 推奨 Lv.'+c.lv);card10(d,c.npc+'「'+c.intro+'」');card10(d,'討伐 '+Math.min(c.need,s.kills||0)+' / '+c.need+'　報酬 '+c.gold+'G / EXP '+c.exp);const near=()=>cloudReady&&!dead&&!nest11&&currentZone===c.zone&&npc160(nearestNPC());const ready=near();if(!s.accepted){btn10(d,'依頼を受ける',()=>{if(!near()||state160()!==s||s.accepted)return;s.accepted=true;s.kills=0;saveGame();show160();},!ready);}else if(s.kills>=c.need){btn10(d,'報告して報酬を受け取る',()=>{if(!near()||state160()!==s||campaign160[s.chapter]!==c||!s.accepted||s.kills<c.need)return;s.chapter++;s.accepted=false;s.kills=0;goldCoins+=c.gold;gainEXP(c.exp);updateStatus();saveGame();say('メインストーリー達成！');show160();},!ready);}else card10(d,'依頼進行中：'+c.name+'の魔物を討伐');if(!ready)card10(d,c.name+'の'+c.npc+'に近づいて話しかけよう。');if(n?.kind==='elder')btn10(d,'通常クエスト',()=>{updateQuestUI();openPanel('questPanel');});openPanel('campaign160');}
+const interact160=interactNPC;interactNPC=function(n){if(npc160(n)&&!nest11){show160(n);return;}return interact160(n);};
+extraMenu('メインストーリー',()=>show160());
+const kill160=questKill;questKill=function(type){kill160(type);if(!cloudReady||dead||nest11)return;const s=state160(),c=campaign160[s.chapter];if(c&&s.accepted&&currentZone===c.zone&&pools[c.zone].includes(type)&&s.kills<c.need){s.kills++;if(s.kills===c.need)say('メイン依頼達成！ '+c.npc+'へ報告しよう');}};
+const questHud160=document.createElement('div');questHud160.style.cssText='position:fixed;left:12px;top:42%;max-width:26vw;font-size:10px;color:#ffe4a0;text-shadow:0 2px 4px #000;pointer-events:none;z-index:8;display:none';document.body.appendChild(questHud160);
+const tick160=tickV5;let refresh160=0;tickV5=function(dt){tick160(dt);refresh160+=dt;if(refresh160<.3)return;refresh160=0;const s=state160(),c=campaign160[s.chapter];questHud160.style.display=cloudReady&&!dead&&c&&s.accepted?'block':'none';if(c&&s.accepted)questHud160.textContent=s.kills>=c.need?'◆ '+c.npc+'へ報告':'◆ 第'+(s.chapter+1)+'章 '+c.name+' '+s.kills+'/'+c.need;};
+$('logo').textContent='PROJECT: DIVINITY · V160';
+
+// V161–165: town interiors, local service rooms and entrance interaction.
+const rooms165=[['宿屋',-1,0],['武器屋',1,0],['防具屋',-1,1],['道具屋',1,1],['冒険者休憩所',-1,2],['鍛冶工房',1,2]].map(([name,side,i])=>({name,x:side*7.5,z:-8-i*8}));
+const roomScene165=new THREE.Scene();roomScene165.background=new THREE.Color(0x29232a);const roomCamera165=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,.1,80);roomCamera165.position.set(8,6,10);roomCamera165.lookAt(0,1,0);roomScene165.add(new THREE.HemisphereLight(0xffe4bc,0x53435b,2));const lamp165=new THREE.PointLight(0xffc47d,35,20);lamp165.position.set(0,4,0);roomScene165.add(lamp165);
+const roomRoot165=group(roomScene165);let active165=null;
+const roomFloor165=mat(0x79583d,0,.9),roomCloth165=mat(0x8b354c,0,.8);
+function furniture165(r){roomRoot165.clear();const b=(m,x,y,z,w,h,d)=>block140(roomRoot165,m,x,y,z,w,h,d);b(roomFloor165,0,-.15,0,10,.3,8);b(wall140,0,2,-4,10,4,.3);b(wall140,-5,2,0,.3,4,8);b(roomCloth165,0,.025,0,4,.05,5);for(let x=-4;x<=4;x+=2)b(timber140,x,2,-3.8,.18,4,.2);b(timber140,0,1,-2.6,4,1.8,1);b(gold140,0,1.95,-2.6,4.2,.15,1.2);for(const x of [-3,3]){b(timber140,x,.6,1.5,1.5,1.2,2.5);b(roomCloth165,x,1.25,1.5,1.4,.25,2.3);b(wall140,x,1.45,.65,1.1,.2,.65);}if(r.name==='武器屋'||r.name==='鍛冶工房'){for(let i=0;i<4;i++){const o=b(gold140,-1.5+i,2.9,-3.55,.12,1.4,.12);o.rotation.z=.35;b(timber140,-1.5+i,2.4,-3.5,.5,.1,.2);}}if(r.name==='防具屋'){for(const x of [-2,2]){b(gold140,x,2.6,-3.5,.85,1,.3);b(gold140,x,3.25,-3.5,.5,.45,.4);}}}
+extraPanel('room165','街の施設','<div id="roomBody165"></div>');
+function leave165(){active165=null;closePanels();}
+function showRoom165(){if(!active165)return;const r=active165,d=$('roomBody165');d.replaceChildren();card10(d,r.name+' / 所持 '+goldCoins+'G');const purchase=(name,cost,fn)=>btn10(d,name+' '+cost+'G',()=>{if(active165!==r||!cloudReady||dead||goldCoins<cost)return;goldCoins-=cost;fn();updateStatus();updateInventoryUI();saveGame();showRoom165();},goldCoins<cost);if(r.name==='宿屋'||r.name==='冒険者休憩所'){purchase('HP・MP全回復',30,()=>{character.hp=character.maxHp;character.mp=character.maxMp;});}else if(r.name==='道具屋'){purchase('回復薬 ×1',20,()=>inventory.push('回復薬'));purchase('強化石 ×1',50,()=>inventory.push('強化石'));}else{card10(d,'装備の作成・強化を利用できます。');btn10(d,'装備・鍛冶メニュー',()=>{leave165();updateEquipUI();openPanel('equipPanel');renderPreview();});}btn10(d,'外に出る',leave165);openPanel('room165');}
+$('room165').querySelector('.close').onclick=leave165;
+const entry165=document.createElement('button');entry165.style.cssText='position:fixed;left:50%;bottom:20%;transform:translateX(-50%);z-index:15;display:none';document.body.appendChild(entry165);
+function nearby165(){if(!cloudReady||dead||nest11||currentZone!=='island'||active165)return null;return rooms165.find(r=>Math.hypot(player.position.x-r.x,player.position.z-r.z)<2.2)||null;}
+entry165.onclick=()=>{const r=nearby165();if(!r)return;active165=r;entry165.style.display='none';furniture165(r);showRoom165();};
+const tick165=tickV5;tickV5=function(dt){tick165(dt);const r=nearby165();entry165.style.display=r?'block':'none';if(r)entry165.textContent=r.name+' に入る';};
+function renderRoom165(){if(!active165)return false;if(!session||!cloudReady||dead||$('room165').style.display!=='block'){active165=null;return false;}roomCamera165.aspect=innerWidth/innerHeight;roomCamera165.updateProjectionMatrix();renderer.render(roomScene165,roomCamera165);return true;}
+$('logo').textContent='PROJECT: DIVINITY · V165';
 
 // START
 buildScenery("island");
