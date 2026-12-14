@@ -65,6 +65,9 @@ button:disabled{opacity:.4}
  #interact{bottom:105px}
 }
 </style>
+<style>
+.panel{background:linear-gradient(145deg,rgba(20,32,49,.98),rgba(9,17,30,.98));border-color:#a98b55;box-shadow:0 12px 35px #0009,inset 0 0 0 1px #d9b76b22}.panel .card{background:linear-gradient(120deg,#ffffff09,#bda36a0b);border-color:#bda36a44}.panel button{background:linear-gradient(160deg,#34475f,#19283d);border-color:#a98b55}.panel button:active{filter:brightness(1.3)}.panel button:disabled{filter:none}.panel h2,.panel h3{color:#efd9a4}.action{box-shadow:0 2px 8px #0008}.action:active{filter:brightness(1.3)}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -1201,6 +1204,7 @@ function animate(){
  if(attackTimer>0){
   arms[1].rotation.x=-Math.sin((.35-attackTimer)/.35*Math.PI)*1.1;
  }else arms[1].rotation.x=0;
+ pose175();
 
  const n=nearestNPC();
  $("interact").style.display=n?"block":"none";
@@ -2412,6 +2416,93 @@ entry165.onclick=()=>{const r=nearby165();if(!r)return;active165=r;entry165.styl
 const tick165=tickV5;tickV5=function(dt){tick165(dt);const r=nearby165();entry165.style.display=r?'block':'none';if(r)entry165.textContent=r.name+' に入る';};
 function renderRoom165(){if(!active165)return false;if(!session||!cloudReady||dead||$('room165').style.display!=='block'){active165=null;return false;}roomCamera165.aspect=innerWidth/innerHeight;roomCamera165.updateProjectionMatrix();renderer.render(roomScene165,roomCamera165);return true;}
 $('logo').textContent='PROJECT: DIVINITY · V165';
+
+// V166–170: six job-specific ornamental outfits on the native animated rig.
+const outfits170={warrior:[0x344b65,0xc9ab70],mage:[0x49367e,0x9edfff],rogue:[0x343b39,0x93b58b],ninja:[0x262435,0xb95362],archer:[0x385b43,0xd0b37a],priest:[0xe2dfce,0xe8bd62]};
+const styles170={};
+for(const [job,[base,trim]] of Object.entries(outfits170)){
+ const torso=group(player),cloth=mat(base,.12,.75),metal=mat(trim,.65,.32),dark=mat(0x242735,.1,.8);
+ const parts=[torso];
+ const box=(p,m,x,y,z,w,h,d)=>mesh(p,new THREE.BoxGeometry(w,h,d),m,x,y,z);
+ const gem=mesh(torso,new THREE.OctahedronGeometry(.13),metal,0,1.67,.36);gem.scale.y=1.4;
+ for(const side of [-1,1]){
+  const strap=box(torso,cloth,side*.23,1.55,.32,.15,.69,.075);strap.rotation.z=side*.22;
+  const edge=box(torso,metal,side*.31,1.52,.32,.035,.68,.08);edge.rotation.z=side*.22;
+  const arm=group(arms[side===-1?0:1]);parts.push(arm);
+  const cuff=mesh(arm,new THREE.CylinderGeometry(.18,.17,.22,12),cloth,0,-.58,0);
+  for(const y of [-.47,-.69])mesh(arm,new THREE.CylinderGeometry(.185,.185,.035,12),metal,0,y,0);
+  const leg=group(legs[side===-1?0:1]);parts.push(leg);box(leg,cloth,0,-.32,.14,.26,.4,.12);box(leg,metal,0,-.32,.21,.055,.35,.035);
+ }
+ box(torso,metal,0,1.03,.39,.24,.19,.08);
+ if(job==='mage'||job==='priest'){
+  for(const side of [-1,1]){const skirt=mesh(torso,new THREE.BoxGeometry(.38,.78,.09),cloth,side*.24,.78,-.28);skirt.rotation.z=side*.13;box(torso,metal,side*.24,.43,-.23,.28,.045,.06);}
+  const collar=mesh(torso,new THREE.TorusGeometry(.29,.045,8,24),metal,0,2.12,0);collar.rotation.x=Math.PI/2;
+ }else if(job==='warrior'){
+  for(const side of [-1,1]){const plate=mesh(torso,new THREE.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI*.55),metal,side*.53,1.94,0);plate.scale.set(1.15,.65,1);}
+ }else if(job==='archer'){
+  const quiver=mesh(torso,new THREE.CylinderGeometry(.16,.13,.82,10),cloth,.31,1.62,-.44);quiver.rotation.z=-.25;
+  for(let i=0;i<3;i++){const arrow=box(torso,metal,.27+i*.07,2.07+i*.06,-.45,.025,.46,.025);arrow.rotation.z=-.25;}
+ }else if(job==='rogue'||job==='ninja'){
+  const scarf=mesh(torso,new THREE.TorusGeometry(.31,.09,8,24),cloth,0,2.13,0);scarf.rotation.x=Math.PI/2;
+  for(const side of [-1,1])box(torso,dark,side*.42,1.04,0,.16,.32,.22);
+ }
+ styles170[job]={parts,gem};parts.forEach(p=>p.visible=false);
+}
+function appearance170(){const job=profile.job||'warrior';for(const [k,v] of Object.entries(styles170)){const show=k===job&&!modelRoot;v.parts.forEach(p=>p.visible=show);v.parts[0].visible=show;v.gem.rotation.y=clock.elapsedTime*.7;}}
+const equip170=updateEquipAppearance;updateEquipAppearance=function(){equip170();appearance170();};
+const preview170=renderPreview;renderPreview=function(){appearance170();preview170();};
+const tick170=tickV5;tickV5=function(dt){tick170(dt);appearance170();};
+$('logo').textContent='PROJECT: DIVINITY · V170';
+
+// V171–175: companion and mount detail, job-specific combat poses.
+const metal175=mat(0xc7a66a,.7,.32), leather175=mat(0x382b29,.05,.85), silver175=mat(0xc4d7e8,.55,.35);
+const jewel175=mat(0x59bfe9,.35,.25);
+const sphere175=new THREE.SphereGeometry(1,12,8), box175=new THREE.BoxGeometry(1,1,1), cone175=new THREE.ConeGeometry(1,1,8);
+function detail175(g,geo,m,x,y,z,a,b,c){const o=mesh(g,geo,m,x,y,z);o.scale.set(a,b,c);return o;}
+const tails175=[];
+for(const [key,{g}] of Object.entries(rideModels42)){
+ for(const side of [-1,1]){
+  detail175(g,box175,leather175,side*.43,1.37,-.15,.08,.38,.65);
+  detail175(g,box175,metal175,side*.49,1.18,-.15,.08,.12,.28);
+  detail175(g,sphere175,metal175,side*.29,1.91,1.13,.055,.065,.055);
+  if(key==='dragon')for(let i=0;i<5;i++){const horn=detail175(g,cone175,silver175,side*.17,1.72-i*.055,.45-i*.27,.085,.32,.085);horn.rotation.x=-.3;}
+  if(key==='wolf')for(let i=0;i<4;i++){const fur=detail175(g,cone175,silver175,side*.38,1.32-i*.13,.65-i*.08,.16,.36,.16);fur.rotation.z=side*.85;}
+ }
+ if(key==='horse')for(let i=0;i<6;i++)detail175(g,cone175,leather175,0,1.97-i*.10,.65-i*.11,.13,.34,.13).rotation.x=-.65;
+ const crest=detail175(g,sphere175,jewel175,0,2.04,1.29,.10,.13,.055);
+ const tail=group(g,0,.94,-1.02);for(let i=0;i<4;i++)detail175(tail,sphere175,key==='wolf'?silver175:leather175,0,-i*.12,-i*.17,.12-i*.018,.15,.23);tails175.push(tail);
+}
+for(const [key,g] of Object.entries(petModels115)){
+ if(key==='wolf'||key==='dragon'){
+  for(const side of [-1,1]){detail175(g,sphere175,silver175,side*.17,.61,.42,.12,.09,.11);if(key==='dragon')detail175(g,cone175,metal175,side*.15,.91,.21,.055,.23,.055);}
+  if(key==='dragon')for(let i=0;i<4;i++)detail175(g,cone175,metal175,0,.72-i*.055,.12-i*.16,.06,.18,.06);
+ }else if(key==='slime'){detail175(g,sphere175,silver175,-.15,.54,.22,.09,.035,.05);}
+ else if(key==='spirit'){for(let i=0;i<3;i++)detail175(g,sphere175,jewel175,Math.cos(i*2.094)*.43,.55,Math.sin(i*2.094)*.43,.055,.055,.055);}
+ else if(key==='phoenix'){for(let i=0;i<3;i++)detail175(g,cone175,metal175,(i-1)*.055,1.04,.12,.035,.22,.035);}
+}
+const tick175=tickV5;tickV5=function(dt){tick175(dt);for(const tail of tails175)if(tail.parent.visible&&riding42)tail.rotation.y=Math.sin(clock.elapsedTime*5)*.25;};
+function pose175(){if(modelRoot||riding42||dead)return;const a=arms[0],b=arms[1];if(attackTimer<=0){a.rotation.z=0;b.rotation.z=0;a.rotation.y=0;b.rotation.y=0;return;}const t=Math.max(0,Math.min(1,1-attackTimer/.35)),p=Math.sin(t*Math.PI);switch(profile.job){case 'archer':a.rotation.x=-1.35*p;b.rotation.x=-1.1*p;a.rotation.z=.45*p;b.rotation.z=-.75*p;break;case 'mage':case 'priest':a.rotation.x=-1.2*p;b.rotation.x=-1.65*p;a.rotation.z=.55*p;b.rotation.z=-.55*p;break;case 'rogue':case 'ninja':a.rotation.x=-1.4*p;b.rotation.x=-1.5*p;a.rotation.z=.65*p;b.rotation.z=-.65*p;b.rotation.y=Math.sin(t*6.28)*.65;break;default:b.rotation.x=-1.7*p;b.rotation.z=-.55*p;a.rotation.x=-.5*p;}}
+$('logo').textContent='PROJECT: DIVINITY · V175';
+
+// V180: equipment rarity visuals and equipment overview.
+const rarity180=[0x9ba9b7,0x9ba9b7,0x62dba0,0x64baff,0xc18aff,0xffcf70];
+function grade180(item){return item?Math.max(1,Math.min(5,Number(item.tier)|| (item.relic?4:1))):0;}
+const aura180=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7,depthWrite:false});
+const ornaments180={};
+for(const [job,g] of Object.entries({warrior:swordPivot,...weaponModels34})){
+ const root=group(g);const y=['mage','priest'].includes(job)?1.2:job==='archer'?0:.35;
+ const ring=mesh(root,new THREE.TorusGeometry(.23,.018,6,32),aura180,0,y,0);ring.rotation.x=Math.PI/2;
+ const ring2=mesh(root,new THREE.TorusGeometry(.28,.012,6,32),aura180,0,y,0);ring2.rotation.y=Math.PI/2;
+ const gems=[];for(let i=0;i<4;i++)gems.push(mesh(root,new THREE.OctahedronGeometry(.045),aura180,0,y,0));
+ root.visible=false;ornaments180[job]={root,ring,ring2,gems,y};
+}
+const armorAura180=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false});
+const armorSigil180=mesh(player,new THREE.TorusGeometry(.15,.016,6,24),armorAura180,0,1.65,.43);armorSigil180.visible=false;
+const tick180=tickV5;tickV5=function(dt){tick180(dt);const grade=grade180(equipment.weapon),lv=Number(levels.weapon)||0,t=clock.elapsedTime;const color=rarity180[grade]||0xffffff;aura180.color.setHex(grade>=3?color:lv>=8?0xff9aff:0x64dfff);aura180.opacity=.58+.22*Math.sin(t*3);for(const [job,o] of Object.entries(ornaments180)){o.root.visible=job===profile.job&&(grade>=3||lv>=5);if(!o.root.visible)continue;o.ring.rotation.z=t;o.ring2.rotation.y=t*.8;for(let i=0;i<4;i++){const a=t*1.8+i*Math.PI/2;o.gems[i].position.set(Math.cos(a)*.29,o.y+Math.sin(a)*.29,.08);o.gems[i].rotation.y=t*2;}}const ag=grade180(equipment.armor);armorSigil180.visible=!modelRoot&&!!equipment.armor&&(ag>=3||levels.armor>=5);armorAura180.color.setHex(ag>=3?rarity180[ag]:0xffcf70);armorSigil180.rotation.z=t*.5;};
+extraPanel('gear180','装備コレクション','<div id="gearBody180"></div>');
+function gear180(){const d=$('gearBody180');d.replaceChildren();card10(d,'現在の装備 / 攻撃 '+attackPower()+' / 防御 '+defense());for(const k of Object.keys(slotNames)){const item=equipment[k],g=grade180(item);const c=card10(d,slotNames[k]+'：'+(item?item.name+' +'+levels[k]:'未装備'));if(item){c.style.borderLeft='3px solid #'+rarity180[g].toString(16).padStart(6,'0');const note=document.createElement('div');note.textContent=['','通常','上級','希少','神遺物級','伝説級'][g]+' / 強化 '+levels[k]+'/10';c.appendChild(note);}}const list=Array.isArray(loot34.items)?loot34.items:[];card10(d,'収集武器 '+list.length+' 個 / 希少以上 '+list.filter(x=>grade180(x)>=3).length+' 個');for(const item of [...list].sort((a,b)=>grade180(b)-grade180(a)).slice(0,30)){const c=card10(d,item.name+' / 補正 +'+(item.bonus||0));c.style.borderLeft='3px solid #'+rarity180[grade180(item)].toString(16).padStart(6,'0');}btn10(d,'装備・強化へ',()=>{updateEquipUI();openPanel('equipPanel');renderPreview();});openPanel('gear180');}
+extraMenu('装備コレクション',gear180);
+$('logo').textContent='PROJECT: DIVINITY · V180';
 
 // START
 buildScenery("island");
