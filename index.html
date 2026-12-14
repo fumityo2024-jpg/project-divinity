@@ -1173,7 +1173,7 @@ function animate(){
   const forward=new THREE.Vector3(-Math.sin(cameraAngle),0,-Math.cos(cameraAngle));
   const right=new THREE.Vector3(Math.cos(cameraAngle),0,-Math.sin(cameraAngle));
   const dir=forward.clone().multiplyScalar(-moveZ).add(right.multiplyScalar(moveX)).normalize();
-  player.position.addScaledVector(dir,movement42()*dt);
+  moveSolid141(dir,movement42()*dt);
   player.rotation.y=Math.atan2(dir.x,dir.z);
   const t=clock.elapsedTime*10*speedFactor42();
   legs[0].rotation.x=Math.sin(t)*.62;
@@ -1328,7 +1328,7 @@ const v5Spawn=spawnEnemy;spawnEnemy=function(type){v5Spawn(type);makeExtras();};
 function switchTarget(){if(dead||!enemy.visible||!extraEnemies.length)return;extraEnemies.sort((a,b)=>a.root.position.distanceTo(player.position)-b.root.position.distanceTo(player.position));for(const p of projectiles)scene.remove(p.m);projectiles.length=0;const e=extraEnemies.shift();const pos=enemy.position.clone(),oldType=enemyType,oldHP=enemyHP;const root=group(scene,pos.x,pos.y,pos.z);root.add(enemyVisual.clone(true));extraEnemies.push({root,type:oldType,hp:oldHP,cool:enemyCooldown});enemy.position.copy(e.root.position);enemyType=e.type;enemyHP=e.hp;enemyMax=enemyTypes[e.type].hp;enemyCooldown=e.cool;frozen=0;scene.remove(e.root);createEnemyAppearance(enemyType);updateEnemyUI();say(enemyTypes[enemyType].name+' にロックオン');}
 function actionV5(id,label,fn){const b=document.createElement('button');b.id=id;b.className='action';b.textContent=label;b.onpointerdown=e=>{e.preventDefault();fn();};$('actions').appendChild(b);return b;}
 actionV5('targetV5','TARGET',switchTarget);
-actionV5('dodgeV5','DODGE',()=>{const now=performance.now();if(dead||now-lastDodge<1800)return;lastDodge=now;dodgeUntil=now+450;const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));player.position.addScaledVector(dir,4);burst(player.position.clone(),0xb8eaff);say('回避！');});
+actionV5('dodgeV5','DODGE',()=>{const now=performance.now();if(dead||now-lastDodge<1800)return;lastDodge=now;dodgeUntil=now+450;const dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));moveSolid141(dir,4);burst(player.position.clone(),0xb8eaff);say('回避！');});
 const v5Attack=attack;attack=function(){if(dead||attackTimer>0)return;const now=performance.now();combo=now-lastStrike<1100?(combo+1)%3:0;lastStrike=now;if(enemy.visible){const d=enemy.position.clone().sub(player.position);player.rotation.y=Math.atan2(d.x,d.z);}v5Attack();if(combo===2)say('3 HIT COMBO');};
 let modelRoot=null,modelMixer=null,modelActions={},activeModelAction=null;const originalParts=[...player.children];
 async function loadAvatarModel(url){try{const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');const gltf=await new GLTFLoader().loadAsync(url);const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('モデルサイズ不正');root.scale.multiplyScalar(2.8/size.y);const b=new THREE.Box3().setFromObject(root);root.position.y=-b.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});if(modelRoot)player.remove(modelRoot);modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;for(const clip of gltf.animations){const n=clip.name.toLowerCase();const k=/attack|slash/.test(n)?'attack':/run|walk/.test(n)?'walk':/jump/.test(n)?'jump':/idle/.test(n)?'idle':null;if(k&&!modelActions[k])modelActions[k]=modelMixer.clipAction(clip);}say('外部モデル読み込み成功');}catch(e){say('モデル読み込み失敗：'+e.message);}}
@@ -2303,6 +2303,13 @@ const rainCount140=220,rainPos140=new Float32Array(rainCount140*6),rainGeo140=ne
 extraPanel('world140','環境設定','<p>天候は端末ごとの演出設定です。</p><div id="weather140"></div>');for(const [n,on] of [['晴れ',false],['雨',true]])btn10($('weather140'),n,()=>{rainOn140=on;localStorage.setItem('dv-rain140',on?'1':'0');say(n);});extraMenu('環境設定',()=>openPanel('world140'));
 const tick140=tickV5;tickV5=function(dt){tick140(dt);rain140.visible=rainOn140&&!nest11;if(rain140.visible){for(let i=0;i<rainCount140;i++){const d=drops140[i];d[1]-=dt*13;if(d[1]<0)d[1]+=18;const x=player.position.x+d[0],y=GROUND_Y+d[1],z=player.position.z+d[2];rainPos140.set([x,y,z,x+.12,y-.65,z+.06],i*6);}rainGeo140.attributes.position.needsUpdate=true;}if(fountain140&&decor.visible){fountain140.children.forEach((o,i)=>{const t=(clock.elapsedTime*.65+i/12)%1,a=i*2.399;o.position.set(Math.cos(a)*t*1.6,Math.sin(t*Math.PI)*1.2-t*1.5,Math.sin(a)*t*1.6);});}};
 $('logo').textContent='PROJECT: DIVINITY · V140';
+
+// V141: static obstacle collision, swept movement and wall sliding.
+let solids141=[];
+const scenery141=buildScenery;
+buildScenery=function(type){scenery141(type);solids141=[];decor.updateMatrixWorld(true);decor.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const kind=o.geometry.type;if(!['BoxGeometry','CylinderGeometry','DodecahedronGeometry'].includes(kind))return;const b=new THREE.Box3().setFromObject(o);const w=b.max.x-b.min.x,d=b.max.z-b.min.z,h=b.max.y-b.min.y;if(b.min.y>GROUND_Y+.8||b.max.y<GROUND_Y+.45||w<.3||d<.3||h<.45||w>35||d>35)return;solids141.push(b);});};
+function moveSolid141(dir,amount){if(!decor.visible||nest11){player.position.addScaledVector(dir,amount);return;}const radius=riding42?.85:.38;const dx=dir.x*amount,dz=dir.z*amount;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18));const blocked=(x,z,ox,oz)=>solids141.some(b=>{const depth=(a,c)=>Math.min(a-b.min.x+radius,b.max.x+radius-a,c-b.min.z+radius,b.max.z+radius-c);const n=depth(x,z);return n>0&&n>Math.max(0,depth(ox,oz))+1e-7;});for(let i=0;i<steps;i++){let x=player.position.x,z=player.position.z;if(!blocked(x+dx/steps,z,x,z))player.position.x+=dx/steps;x=player.position.x;if(!blocked(x,z+dz/steps,x,z))player.position.z+=dz/steps;}}
+$('logo').textContent='PROJECT: DIVINITY · V141';
 
 // START
 buildScenery("island");
