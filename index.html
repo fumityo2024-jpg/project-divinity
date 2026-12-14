@@ -2258,7 +2258,40 @@ function spark130(pos,color,count=7){if(sparks130.length>=96)return;const key=Nu
 const burst130=burst;burst=function(pos,color){burst130(pos,color);spark130(pos,color);};
 const tick130=tickV5;tickV5=function(dt){tick130(dt);for(let i=sparks130.length-1;i>=0;i--){const p=sparks130[i];p.life-=dt;if(p.life<=0){scene.remove(p.m);sparks130.splice(i,1);continue;}p.v.y-=dt*7;p.m.position.addScaledVector(p.v,dt);p.m.scale.setScalar(Math.min(1,p.life*4));}};
 const style130=document.createElement('style');style130.textContent='button.action{background:linear-gradient(150deg,#314960,#101c2d);border-color:#bda16b;box-shadow:inset 0 0 8px #d6bd7622,0 2px 6px #0006}button.action:active{filter:brightness(1.3)}';document.head.appendChild(style130);
-$('logo').textContent='PROJECT: DIVINITY · V130';
+// V131: compact map HUD, separate camera controls from combat.
+const mapHud131=document.createElement('div');mapHud131.id='mapHud131';document.body.appendChild(mapHud131);
+const mapRow131=document.createElement('div');mapRow131.id='mapRow131';mapHud131.appendChild(mapRow131);
+mapRow131.append(zoomUI130,map22);mapHud131.appendChild($('area'));
+const mapStyle131=document.createElement('style');mapStyle131.textContent=`
+#mapHud131{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none}
+#mapRow131{display:flex;align-items:center;gap:5px}
+#mapHud131 #area{position:static;max-width:148px;padding:3px 7px;font-size:10px;text-align:center;overflow-wrap:anywhere;line-height:1.2}
+#mapHud131 canvas{position:static!important;width:88px!important;height:88px!important}
+#mapHud131 #zoomUI131{position:static!important;gap:3px!important}
+#mapHud131 #zoomUI131 button{width:30px!important;height:26px!important;padding:0!important;font-size:15px!important;touch-action:manipulation}
+@media(max-height:430px){#mapHud131 canvas{width:68px!important;height:68px!important}#mapHud131 #zoomUI131 button{width:30px!important;height:21px!important;font-size:13px!important}#mapHud131 #area{font-size:9px;padding:2px 5px}}
+`;document.head.appendChild(mapStyle131);zoomUI130.id='zoomUI131';
+const tick131=tickV5;tickV5=function(dt){tick131(dt);mapHud131.style.display=cloudReady?'flex':'none';const a=$('actions').getBoundingClientRect();const h=mapHud131.getBoundingClientRect();if(cloudReady&&a.height&&h.bottom+4>a.top){mapHud131.style.right=Math.max(10,innerWidth-a.left+8)+'px';}else{mapHud131.style.removeProperty('right');}};
+$('logo').textContent='PROJECT: DIVINITY · V131';
+
+// V132–135: bounded cinematic effects, adaptive rendering and world lighting.
+const fx135=[], ringGeo135=new THREE.RingGeometry(.91,1,64), beamGeo135=new THREE.CylinderGeometry(.12,.48,4,12,1,true), slashGeo135=new THREE.TorusGeometry(1.7,.045,6,48,Math.PI*1.5);
+function visual135(geo,color,pos,life,scale,rotation){if(fx135.length>=24)return;const material=new THREE.MeshBasicMaterial({color,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending});const o=new THREE.Mesh(geo,material);o.position.copy(pos);o.scale.setScalar(scale);if(rotation)o.rotation.copy(rotation);scene.add(o);fx135.push({o,life,max:life,scale});}
+const skill135=skill26;skill26=function(){const before=cooldown26;const job=profile.job;const target=['mage','archer'].includes(job)?nearest11(22):null;const center=(target?target.root.position:player.position).clone();skill135();if(before>0||cooldown26<=0)return;const [, , ,r,color]=skills26[job]||skills26.warrior;center.y=GROUND_Y+.18;for(let i=0;i<3;i++)visual135(ringGeo135,color,center.clone().add(new THREE.Vector3(0,i*.12,0)),.65+i*.16,r*(.45+i*.2),new THREE.Euler(-Math.PI/2,0,i));for(let i=0;i<6;i++){const a=i*Math.PI/3;visual135(beamGeo135,color,center.clone().add(new THREE.Vector3(Math.cos(a)*r*.72,2,Math.sin(a)*r*.72)),.65,1);}};
+skillBtn26.onpointerdown=e=>{e.preventDefault();skill26();};
+const attack135=attack;attack=function(){const old=attackTimer;attack135();if(old>0||attackTimer<=0||!selected11||dead)return;if(['warrior','rogue','ninja'].includes(profile.job)){const p=player.position.clone();p.y+=1.3;visual135(slashGeo135,0xffd68a,p,.3,1,new THREE.Euler(Math.PI/2,.35,player.rotation.y));}};
+const cast135=cast;cast=function(k){const mp=character.mp;cast135(k);if(character.mp>=mp||dead)return;const p=player.position.clone();p.y=GROUND_Y+.12;const i=keys30.indexOf(k),color=class30[profile.job]?.[i]?.[5]||0x9deaff;visual135(ringGeo135,color,p,.5,2.2,new THREE.Euler(-Math.PI/2,0,0));};
+let quality135=localStorage.getItem('dv-quality135')||'auto', weather135=localStorage.getItem('dv-light135')||'day', sample135=0,frames135=0,ratio135=Math.min(devicePixelRatio,1.2),lastAdjust135=0;
+const hemi135=scene.children.find(o=>o.isHemisphereLight);
+function light135(){const night=weather135==='night', dusk=weather135==='dusk';sun.color.set(night?0x9ebcff:dusk?0xffad72:0xffe6bd);sun.intensity=night?.65:dusk?1.8:3;if(hemi135){hemi135.intensity=night?1.05:1.8;hemi135.color.set(night?0x91a8e5:0xdaf1ff);}renderer.toneMappingExposure=night?.82:dusk?1:1.05;}
+function qualitySet135(q){quality135=q;localStorage.setItem('dv-quality135',q);ratio135=Math.min(devicePixelRatio,q==='low'?.8:q==='high'?1.5:1.2);renderer.setPixelRatio(ratio135);renderer.shadowMap.enabled=q!=='low';renderer.setSize(innerWidth,innerHeight);}
+extraPanel('graphics135','映像・戦闘設定','<p>画質と時間帯を選択（端末に保存）</p><div id="quality135"></div><div id="light135"></div><p id="fps135"></p>');
+for(const [n,q] of [['自動','auto'],['軽量','low'],['高画質','high']])btn10($('quality135'),n,()=>{qualitySet135(q);say(n+'画質');});
+for(const [n,q] of [['昼','day'],['夕暮れ','dusk'],['夜','night']])btn10($('light135'),n,()=>{weather135=q;localStorage.setItem('dv-light135',q);light135();});
+extraMenu('映像・戦闘設定',()=>openPanel('graphics135'));qualitySet135(quality135);light135();
+const tick135=tickV5;tickV5=function(dt){tick135(dt);for(let i=fx135.length-1;i>=0;i--){const f=fx135[i];f.life-=dt;if(f.life<=0){scene.remove(f.o);f.o.material.dispose();fx135.splice(i,1);continue;}const t=1-f.life/f.max;f.o.material.opacity=.85*(1-t);f.o.scale.setScalar(f.scale*(.75+t*.65));}const now=performance.now();if(!sample135)sample135=now;frames135++;if(now-sample135>=3000){const fps=frames135*1000/(now-sample135);$('fps135').textContent='描画速度：約 '+Math.round(fps)+' FPS';sample135=now;frames135=0;if(quality135==='auto'&&now-lastAdjust135>6000){let next=ratio135;if(fps<27)next=Math.max(.7,ratio135-.15);else if(fps>48)next=Math.min(devicePixelRatio,1.2,ratio135+.1);if(Math.abs(next-ratio135)>.01){ratio135=next;renderer.setPixelRatio(next);renderer.setSize(innerWidth,innerHeight);lastAdjust135=now;}}}};
+$('logo').textContent='PROJECT: DIVINITY · V135';
+
 // START
 buildScenery("island");
 updateStatus();
