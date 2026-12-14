@@ -1334,7 +1334,7 @@ let modelRoot=null,modelMixer=null,modelActions={},activeModelAction=null;const 
 async function loadAvatarModel(url){try{const {GLTFLoader}=await import('https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js');const gltf=await new GLTFLoader().loadAsync(url);const root=gltf.scene;const box=new THREE.Box3().setFromObject(root);const size=box.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<=0)throw Error('モデルサイズ不正');root.scale.multiplyScalar(2.8/size.y);const b=new THREE.Box3().setFromObject(root);root.position.y=-b.min.y;root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});if(modelRoot)player.remove(modelRoot);modelRoot=root;player.add(root);originalParts.forEach(o=>o.visible=false);modelMixer=new THREE.AnimationMixer(root);modelActions={};activeModelAction=null;for(const clip of gltf.animations){const n=clip.name.toLowerCase();const k=/attack|slash/.test(n)?'attack':/run|walk/.test(n)?'walk':/jump/.test(n)?'jump':/idle/.test(n)?'idle':null;if(k&&!modelActions[k])modelActions[k]=modelMixer.clipAction(clip);}say('外部モデル読み込み成功');}catch(e){say('モデル読み込み失敗：'+e.message);}}
 extraPanel('modelV5','3D MODEL LAB','<p>商用利用許可のあるGLB/GLTFのHTTPS URLを入力。外部モデルは試験表示で、装備・顔変更は標準モデルのみ対応。</p><input id="modelUrlV5" type="url" placeholder="https://.../model.glb" style="width:100%"><button id="modelLoadV5">読み込む</button><button id="modelResetV5">標準モデルに戻す</button>');extraMenu('3Dモデル',()=>openPanel('modelV5'));
 $('modelLoadV5').onclick=()=>{const url=$('modelUrlV5').value.trim();if(!url.startsWith('https://'))return say('HTTPS URLを入力');if(typeof reset106==='function')reset106();void loadAvatarModel(url);};$('modelResetV5').onclick=()=>{if(modelRoot)player.remove(modelRoot);modelRoot=null;modelMixer=null;originalParts.forEach(o=>o.visible=true);updateEquipAppearance();applyLook();};
-function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=riding42?'idle':attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?'walk':'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
+function tickV5(dt){targetRing.visible=enemy.visible&&!dead;targetRing.position.set(enemy.position.x,GROUND_Y+.08,enemy.position.z);if(dead)return;if(modelMixer){originalParts.forEach(o=>o.visible=false);const k=riding42?'idle':attackTimer>0?'attack':jumpVelocity!==0?'jump':Math.hypot(moveX,moveZ)>.05?(modelActions.run&&Math.hypot(moveX,moveZ)>.85?'run':'walk'):'idle';const a=modelActions[k]||modelActions.idle;if(a&&a!==activeModelAction){if(activeModelAction)activeModelAction.fadeOut(.12);a.reset().fadeIn(.12).play();activeModelAction=a;}modelMixer.update(dt);}}
 $('logo').textContent='PROJECT: DIVINITY · V5';
 
 
@@ -1413,7 +1413,7 @@ function hit11(e,d,color){if(!e||e.hp<=0)return;if(partyMode74&&!reward74){void 
 attack=function(){if(dead||attackTimer>0||!cloudReady)return;const range=profile.job==='archer'?18:['mage','priest'].includes(profile.job)?12:4;const e=selected11&&selected11.hp>0&&distance11(selected11.root.position,player.position)<range?selected11:nearest11(range);attackTimer=.35;if(!e)return say('敵が近くにいない！');select11(e);const dir=e.root.position.clone().sub(player.position);player.rotation.y=Math.atan2(dir.x,dir.z);const now=performance.now();combo=now-lastStrike<1100?(combo+1)%3:0;lastStrike=now;const d=Math.floor(attackPower()*(Math.random()<Math.min(.5,.05+character.stats.LUC*.005)?2:1)*(1+combo*.15));const arc=mesh(scene,new THREE.TorusGeometry(1.7,.07,6,32,Math.PI*1.25),new THREE.MeshBasicMaterial({color:0xffdf99,transparent:true,opacity:.85}),player.position.x,player.position.y+1.3,player.position.z);arc.rotation.set(Math.PI/2,.2,-player.rotation.y);effects.push({m:arc,life:.22});const hits=range===4?mobs11.filter(m=>m.hp>0&&distance11(m.root.position,player.position)<4):[e];for(const m of hits)hit11(m,d,0xffdf99);};
 const heal11=cast;cast=function(k){if(dead||!cloudReady)return;if(k==='heal')return heal11(k);const e=selected11&&selected11.hp>0&&distance11(selected11.root.position,player.position)<22?selected11:nearest11(22);if(!e)return say('敵が遠すぎます');if(character.mp<spells[k].cost)return say('MPが足りません');character.mp-=spells[k].cost;updateStatus();const d=spellDamage(k),color=k==='fire'?0xff7838:k==='thunder'?0xffef75:0x7deaff;const center=e.root.position.clone();const hits=mobs11.filter(m=>m.hp>0&&distance11(m.root.position,center)<=6);if(k==='fire'){const m=mesh(scene,new THREE.SphereGeometry(.32,16,12),mat(color),player.position.x,player.position.y+2,player.position.z);projectiles.push({m,d,life:3,target:e,center,hits,color});}else{for(const m of hits){if(k==='ice')m.freeze=3;hit11(m,d,color);}}say(spells[k].name+'！');};
 updateEffects=function(dt){for(let i=effects.length-1;i>=0;i--){const e=effects[i];e.life-=dt;e.m.scale.multiplyScalar(Math.exp(dt*2.5));e.m.material.opacity=Math.max(0,e.life*2);if(e.life<=0){scene.remove(e.m);effects.splice(i,1);}}for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];p.life-=dt;const t=p.center.clone().add(new THREE.Vector3(0,1,0));const dir=t.clone().sub(p.m.position);if(dir.length()<=Math.max(.8,20*dt)){for(const m of mobs11.filter(m=>m.hp>0&&distance11(m.root.position,p.center)<=6))hit11(m,p.d,p.color);scene.remove(p.m);projectiles.splice(i,1);}else if(p.life<=0){scene.remove(p.m);projectiles.splice(i,1);}else p.m.position.addScaledVector(dir.normalize(),20*dt);}};
-const oldTick11=tickV5;tickV5=function(dt){if(!dead){for(const e of mobs11){if(e.hp<=0){e.respawn-=dt;if(e.respawn<=0&&!partyMode74){e.hp=enemyTypes[e.type].hp;e.root.position.copy(e.home);e.root.visible=true;e.aggro=false;e.cool=1;e.freeze=0;}continue;}const d=distance11(e.root.position,player.position);e.cool-=dt;e.freeze=Math.max(0,e.freeze-dt);if(d<(nest11?8:6))e.aggro=true;if(distance11(e.root.position,e.home)>18||d>22)e.aggro=false;const goal=e.aggro?player.position:e.home;const dir=goal.clone().sub(e.root.position);dir.y=0;const len=dir.length();if(!partyMode74&&!e.freeze&&len>(e.aggro?2.1:.2)){e.root.position.addScaledVector(dir.normalize(),Math.min(len,dt*(e.aggro?2.5:3)));e.root.rotation.y=Math.atan2(dir.x,dir.z);}if(e.aggro&&d<2.4&&e.cool<=0&&!e.freeze&&performance.now()>dodgeUntil){e.cool=2.2;character.hp=Math.max(0,character.hp-Math.max(1,Math.round(enemyTypes[e.type].damage*(nest11?.55:1))-defense()));updateStatus();if(!character.hp){die();break;}}e.v.position.y=Math.sin(clock.elapsedTime*4+e.home.x)*.055;}if(!selected11||selected11.hp<=0)select11(nearest11());else{enemy.position.copy(selected11.root.position);enemyHP=selected11.hp;}}oldTick11(dt);};
+const oldTick11=tickV5;tickV5=function(dt){if(!dead){for(const e of mobs11){if(e.hp<=0){e.respawn-=dt;if(e.respawn<=0&&!partyMode74){e.hp=enemyTypes[e.type].hp;e.root.position.copy(e.home);e.root.visible=true;e.aggro=false;e.cool=1;e.freeze=0;}continue;}const d=distance11(e.root.position,player.position);e.cool-=dt;e.freeze=Math.max(0,e.freeze-dt);if(d<(nest11?8:6))e.aggro=true;if(distance11(e.root.position,e.home)>18||d>22)e.aggro=false;const goal=e.aggro?player.position:e.home;const dir=goal.clone().sub(e.root.position);dir.y=0;const len=dir.length();if(!partyMode74&&!e.freeze&&len>(e.aggro?2.1:.2)){moveMob142(e,dir.normalize(),Math.min(len,dt*(e.aggro?2.5:3)));e.root.rotation.y=Math.atan2(dir.x,dir.z);}if(e.aggro&&d<2.4&&e.cool<=0&&!e.freeze&&performance.now()>dodgeUntil&&(partyMode74||sight143(e.root.position,player.position))){e.cool=2.2;character.hp=Math.max(0,character.hp-Math.max(1,Math.round(enemyTypes[e.type].damage*(nest11?.55:1))-defense()));updateStatus();if(!character.hp){die();break;}}e.v.position.y=Math.sin(clock.elapsedTime*4+e.home.x)*.055;}if(!selected11||selected11.hp<=0)select11(nearest11());else{enemy.position.copy(selected11.root.position);enemyHP=selected11.hp;}}oldTick11(dt);};
 const zone11=buildZone;buildZone=function(type){nest11=false;zone11(type);};
 extraMenu('モンスターの巣',()=>{nest11=true;player.position.set(0,GROUND_Y,5);spawnEnemy(nextMonster());$('area').textContent=zones[currentZone].name+' / モンスターの巣';closePanels();say('巣に突入！ 範囲攻撃で討伐しよう');});extraMenu('巣から帰還',()=>{buildZone(currentZone);closePanels();});
 // Auth gate uses existing account panel and requires a successful cloud load.
@@ -2308,8 +2308,64 @@ $('logo').textContent='PROJECT: DIVINITY · V140';
 let solids141=[];
 const scenery141=buildScenery;
 buildScenery=function(type){scenery141(type);solids141=[];decor.updateMatrixWorld(true);decor.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const kind=o.geometry.type;if(!['BoxGeometry','CylinderGeometry','DodecahedronGeometry'].includes(kind))return;const b=new THREE.Box3().setFromObject(o);const w=b.max.x-b.min.x,d=b.max.z-b.min.z,h=b.max.y-b.min.y;if(b.min.y>GROUND_Y+.8||b.max.y<GROUND_Y+.45||w<.3||d<.3||h<.45||w>35||d>35)return;solids141.push(b);});};
-function moveSolid141(dir,amount){if(!decor.visible||nest11){player.position.addScaledVector(dir,amount);return;}const radius=riding42?.85:.38;const dx=dir.x*amount,dz=dir.z*amount;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18));const blocked=(x,z,ox,oz)=>solids141.some(b=>{const depth=(a,c)=>Math.min(a-b.min.x+radius,b.max.x+radius-a,c-b.min.z+radius,b.max.z+radius-c);const n=depth(x,z);return n>0&&n>Math.max(0,depth(ox,oz))+1e-7;});for(let i=0;i<steps;i++){let x=player.position.x,z=player.position.z;if(!blocked(x+dx/steps,z,x,z))player.position.x+=dx/steps;x=player.position.x;if(!blocked(x,z+dz/steps,x,z))player.position.z+=dz/steps;}}
+function moveSolid141(dir,amount){if(!decor.visible||nest11){player.position.addScaledVector(dir,amount);return;}const radius=riding42?.85:.38;const dx=dir.x*amount,dz=dir.z*amount;const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.18));const blocked=(x,z,ox,oz)=>nearby143(x,z).some(b=>{const depth=(a,c)=>Math.min(a-b.min.x+radius,b.max.x+radius-a,c-b.min.z+radius,b.max.z+radius-c);const n=depth(x,z);return n>0&&n>Math.max(0,depth(ox,oz))+1e-7;});for(let i=0;i<steps;i++){let x=player.position.x,z=player.position.z;if(!blocked(x+dx/steps,z,x,z))player.position.x+=dx/steps;x=player.position.x;if(!blocked(x,z+dz/steps,x,z))player.position.z+=dz/steps;}}
 $('logo').textContent='PROJECT: DIVINITY · V141';
+
+// V142: local monster obstacle avoidance with wall sliding and short detours.
+function moveMob142(e,dir,amount){
+ const p=e.root.position;if(!decor.visible||nest11){p.addScaledVector(dir,amount);return;}
+ const radius=enemyTypes[e.type].boss?.9:.42;
+ const depth=(b,x,z)=>Math.min(x-b.min.x+radius,b.max.x+radius-x,z-b.min.z+radius,b.max.z+radius-z);
+ const blocked=(x,z)=>nearby143(x,z).some(b=>depth(b,x,z)>Math.max(0,depth(b,p.x,p.z))+1e-6);
+ const steps=Math.max(1,Math.ceil(amount/.16));
+ for(let i=0;i<steps;i++){
+  const step=amount/steps,dx=dir.x*step,dz=dir.z*step,ox=p.x,oz=p.z;
+  if(!blocked(p.x+dx,p.z+dz)){p.x+=dx;p.z+=dz;continue;}
+  if(!blocked(p.x+dx,p.z))p.x+=dx;
+  if(!blocked(p.x,p.z+dz))p.z+=dz;
+  if(Math.hypot(p.x-ox,p.z-oz)<step*.2){
+   const sign=e.detour142||1;let moved=false;
+   for(const side of [sign,-sign]){const x=p.x-dir.z*step*side,z=p.z+dir.x*step*side;if(!blocked(x,z)){p.x=x;p.z=z;e.detour142=side;moved=true;break;}}
+   if(!moved)e.detour142=-sign;
+  }
+ }
+}
+$('logo').textContent='PROJECT: DIVINITY · V142';
+
+// V143–145: obstacle-aware combat and camera, spatial collision index.
+const grid143=new Map(), cell143=8;
+const key143=(x,z)=>x+':'+z;
+const build143=buildScenery;
+buildScenery=function(type){build143(type);grid143.clear();for(const b of solids141){for(let x=Math.floor((b.min.x-1)/cell143);x<=Math.floor((b.max.x+1)/cell143);x++)for(let z=Math.floor((b.min.z-1)/cell143);z<=Math.floor((b.max.z+1)/cell143);z++){const k=key143(x,z);if(!grid143.has(k))grid143.set(k,[]);grid143.get(k).push(b);}}};
+function nearby143(x,z){return grid143.get(key143(Math.floor(x/cell143),Math.floor(z/cell143)))||[];}
+function segment143(a,b,margin=0){if(nest11||!decor.visible)return 1;const dx=b.x-a.x,dz=b.z-a.z,dy=b.y-a.y;let best=1;const seen=new Set();const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/3));for(let i=0;i<=steps;i++)for(const box of nearby143(a.x+dx*i/steps,a.z+dz*i/steps)){if(seen.has(box))continue;seen.add(box);let lo=0,hi=best;for(const [v,d,min,max] of [[a.x,dx,box.min.x-margin,box.max.x+margin],[a.y,dy,box.min.y-margin,box.max.y+margin],[a.z,dz,box.min.z-margin,box.max.z+margin]]){if(Math.abs(d)<1e-8){if(v<min||v>max){lo=2;break;}}else{const t=(min-v)/d,u=(max-v)/d;lo=Math.max(lo,Math.min(t,u));hi=Math.min(hi,Math.max(t,u));if(lo>hi)break;}}if(lo<=hi&&lo>.015)best=Math.min(best,lo);}return best;}
+function sight143(a,b){return segment143(new THREE.Vector3(a.x,GROUND_Y+1.1,a.z),new THREE.Vector3(b.x,GROUND_Y+1.1,b.z))>=.999;}
+const hit143=hit11;let notice143=0;
+hit11=function(e,d,c){if(e&&!partyMode74&&!reward74&&!sight143(player.position,e.root.position)){const now=performance.now();if(now-notice143>1800){notice143=now;say('障害物に攻撃が遮られた');}return;}return hit143(e,d,c);};
+const camera143=updateCamera;
+updateCamera=function(){camera143();const focus=player.position.clone().add(new THREE.Vector3(0,2,0));const t=segment143(focus,camera.position,.2);if(t<1){camera.position.lerpVectors(focus,camera.position,Math.max(.04,t-.035));camera.lookAt(focus);}};
+$('logo').textContent='PROJECT: DIVINITY · V145';
+
+
+// V146–150: knight skeletal combat, sprint animation, target and combat HUD.
+let rig150=null;
+function installKnight150(){
+ if(!avatar106Mode||!modelRoot||!modelMixer||rig150===modelRoot)return;
+ rig150=modelRoot;
+ const tracks=[],times=[0,.09,.19,.35];
+ const poses={Chest:[[0,0,0],[0,-.32,0],[0,.42,0],[0,0,0]],UpperArm_R:[[0,0,0],[-.65,0,-.45],[.55,0,.65],[0,0,0]],LowerArm_R:[[0,0,0],[-.65,0,0],[.25,0,0],[0,0,0]],UpperArm_L:[[0,0,0],[.15,0,.2],[-.25,0,-.2],[0,0,0]],Spine:[[0,0,0],[.08,-.12,0],[-.12,.18,0],[0,0,0]]};
+ for(const [name,frames] of Object.entries(poses)){
+  const bone=modelRoot.getObjectByName(name);if(!bone||!bone.isBone)continue;
+  const base=bone.quaternion.clone(),values=[];
+  for(const angles of frames){const q=base.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(...angles)));values.push(q.x,q.y,q.z,q.w);}
+  tracks.push(new THREE.QuaternionKeyframeTrack(name+'.quaternion',times,values));
+ }
+ if(tracks.length){const a=modelMixer.clipAction(new THREE.AnimationClip('KnightStrike150',.35,tracks));a.setLoop(THREE.LoopOnce,1);a.clampWhenFinished=true;modelActions.attack=a;}
+}
+const hud150=document.createElement('div');hud150.style.cssText='position:fixed;top:12px;left:50%;transform:translateX(-50%);width:min(220px,30vw);pointer-events:none;z-index:12;text-align:center;color:#fff;text-shadow:0 1px 4px #000;font-size:11px;display:none';
+const name150=document.createElement('div'),bar150=document.createElement('div'),fill150=document.createElement('div'),info150=document.createElement('div');bar150.style.cssText='height:7px;background:#231e25;border:1px solid #b99a61;border-radius:5px;overflow:hidden';fill150.style.cssText='height:100%;background:linear-gradient(90deg,#a52f48,#ed7760);width:100%';bar150.appendChild(fill150);hud150.append(name150,bar150,info150);document.body.appendChild(hud150);
+const tick150=tickV5;tickV5=function(dt){installKnight150();tick150(dt);const e=selected11;const valid=e&&e.root&&e.hp>0&&mobs11.includes(e)&&!dead;hud150.style.display=valid?'block':'none';if(valid){const data=enemyTypes[e.type];const max=Math.max(1,data.hp);name150.textContent=data.name||e.type;fill150.style.width=Math.max(0,Math.min(100,e.hp/max*100))+'%';info150.textContent=Math.ceil(e.hp)+' HP  ·  '+distance11(player.position,e.root.position).toFixed(1)+'m';}};
+$('logo').textContent='PROJECT: DIVINITY · V150';
 
 // START
 buildScenery("island");
